@@ -1,22 +1,27 @@
 @echo off
-rem Build (first time) and start TankSoar with the GUI on Windows.
-rem Usage: set SOAR_HOME=C:\path\to\SoarSuite_9.6.x-Multiplatform
-rem        scripts\TankSoar.bat [config.cnf]      (default: environment\config\tanksoar.cnf)
-rem Needs a Java JDK (javac) on the PATH. Not yet tested on Windows.
+rem Start TankSoar with its GUI on Windows.
+rem Usage: scripts\TankSoar.bat [SoarSuite folder] [config.cnf]
+rem   SoarSuite folder: a SoarSuite 9.6.x-Multiplatform folder (default: %SOAR_SUITE%).
+rem   config.cnf: default config\tanksoar-gui.cnf (paths in it are relative to environment\).
+rem Needs Java 8 or later (javaw on the PATH). Uses the prebuilt bin\TankSoar.jar.
 setlocal
-if "%SOAR_HOME%"=="" (echo Set SOAR_HOME to the SoarSuite folder & exit /b 1)
 set REPO=%~dp0..
-set ENV=%REPO%\environment
-set NATIVE=%SOAR_HOME%\bin\win_x86-64
-set CP=%SOAR_HOME%\bin\java\*;%ENV%\lib\commons-logging-1.1.1.jar;%ENV%\lib\log4j-1.2.15.jar;%ENV%\lib\stopwatch-0.4-with-deps.jar;%NATIVE%\swt.jar
-if not exist "%REPO%\build\classes" (
-  mkdir "%REPO%\build\classes"
-  dir /s /b "%ENV%\src\main\java\*.java" > "%REPO%\build\sources.txt"
-  javac -nowarn -d "%REPO%\build\classes" -cp "%CP%" @"%REPO%\build\sources.txt" || exit /b 1
-  xcopy /e /i /q /y "%ENV%\src\main\resources" "%REPO%\build\classes" > nul
+set SUITE=%~1
+if "%SUITE%"=="" set SUITE=%SOAR_SUITE%
+if "%SUITE%"=="" (echo Give the SoarSuite folder as the first argument or set SOAR_SUITE & pause & exit /b 1)
+
+rem The suite's first run of setup.bat (or of VisualSoar.bat / SoarJavaDebugger.bat) moves the
+rem Windows files from bin\win_x86-64 into bin, and swt.jar into bin\java.
+if exist "%SUITE%\bin\Soar.dll" (
+  set NATIVE=%SUITE%\bin
+  set SWT=%SUITE%\bin\java\swt.jar
+) else (
+  set NATIVE=%SUITE%\bin\win_x86-64
+  set SWT=%SUITE%\bin\win_x86-64\swt.jar
 )
-set CNF=%~f1
-if "%CNF%"=="" set CNF=%ENV%\config\tanksoar.cnf
+if not exist "%NATIVE%\Java_sml_ClientInterface.dll" (echo No Soar Java library in %NATIVE% & pause & exit /b 1)
+
+if "%~2"=="" (set CNF=%REPO%\config\tanksoar-gui.cnf) else (set CNF=%~f2)
 set PATH=%NATIVE%;%PATH%
-cd /d "%ENV%"
-java -Djava.library.path="%NATIVE%" -cp "%CP%;%REPO%\build\classes" edu.umich.soar.gridmap2d.Gridmap2D "%CNF%"
+cd /d "%REPO%\environment"
+start "TankSoar" javaw -Djava.library.path="%NATIVE%" -cp "%SUITE%\bin\java\*;%SWT%;%REPO%\bin\TankSoar.jar" edu.umich.soar.gridmap2d.Gridmap2D "%CNF%"

@@ -24,7 +24,7 @@ blocks-world, water-jug and similar agents, and no environments). Its source is 
 - Run without the GUI: `scripts/run-headless.sh <config.cnf>`, for example
   `config/headless-example.cnf` (obscure-bot against mapping-bot, 300 updates, seed 1). Paths in a
   configuration are relative to `environment/`. Tested on Linux with Soar 9.6.5.
-- Run with the GUI on Windows: `scripts\TankSoar.bat [config.cnf]` (needs a JDK; not yet tested).
+- Run with the GUI on Windows: `scripts\TankSoar.bat <SoarSuite folder> [config.cnf]` (needs Java 8 or later; uses the prebuilt `bin/TankSoar.jar`).
 - One fix to the environment (commit 2): `Soar.seed()` sent `srand <seed>` to the kernel with no
   agent, which crashes Soar 9.6.5 (`CommandLineInterface::DoDecide`); each agent is now seeded when
   it is created.
