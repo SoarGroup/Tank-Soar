@@ -116,8 +116,12 @@ public class Soar implements CognitiveArchitecture, Kernel.UpdateEventInterface,
 		return debug;
 	}
 	
+	private Integer seed = null;
+
 	public void seed(int seed) {
-		kernel.ExecuteCommandLine("srand " + seed, null) ;
+		// Soar 9.6: "srand" sent to the kernel with no agent crashes it (DoDecide on a null agent),
+		// so the seed is kept and given to each agent when it is created.
+		this.seed = seed;
 	}
 	
 	public void doBeforeClients() {
@@ -318,6 +322,10 @@ public class Soar implements CognitiveArchitecture, Kernel.UpdateEventInterface,
 			return null;
 		}
 		
+		if (seed != null) {
+			agent.ExecuteCommandLine("srand " + seed);
+		}
+
 		// now load the productions
 		File productionsFile = new File(productions);
 		if (!agent.LoadProductions(productionsFile.getAbsolutePath())) {
