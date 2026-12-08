@@ -14,6 +14,7 @@ are L20). Values marked *(to set)* are for JL to choose.
 | L10-021 (environment interface stated in the description) | `english/tanksoar-environment.md` is the statement: every input-link attribute and output command with its values. |
 | L10-018 (declared output map), L10-002 (generic external application) | Decision 4 needs **no new convention**: the map already allows `^command-is-action-handle true` (the action handle is the command, e.g. `^move`) and per-action `^action` entries with their own argument fields. TankSoar's map: move -> `^move.direction`, turn -> `^rotate.direction`, fire -> `^fire.weapon`, radar -> `^radar.switch`, radar-power -> `^radar-power.setting`, shields -> `^shields.switch`; done/success status `complete`, error status `error`. |
 | L10-004 (non-object arguments passed unchanged) | Directions, on/off and range values are written as themselves. |
+| L10-014 (command removed once answered) | Applies unchanged (decision 7, revised); see TS-004 for what to check. |
 | L10-019, L10-020 (output errors) | `^status error` records a failed operator and rejects it (decision 7). |
 | L10-009, L10-017 | No look-ahead in mea-bot: real states have `^internal-actions false`; no internal application rules are needed for it. |
 | L8-031 (run mode) | `^flags.run-mode ongoing`. See TS-014 for the conflict with standing desireds. |
@@ -34,10 +35,10 @@ are L20). Values marked *(to set)* are for JL to choose.
   (`^shield-status`, `^radar-status`, `^radar-setting`). At most one command of each kind per turn.
 - **TS-003 Move and turn exclude each other.** No operator or setting rule writes both `^move` and
   `^rotate` in one turn (TankSoar turns and reports the move as an error).
-- **TS-004 Command clean-up with the next command (decision 7).** Answered commands are removed only
-  in the decision that writes the next command. This is an exception to L10-014, under a new flag
-  (e.g. `^flags.output-clean-up with-next-command` *(name to set)*): a removal on its own would end a
-  turn with no action.
+- **TS-004 Command clean-up (decision 7, revised).** L10-014 applies unchanged: agent-world removes a
+  command as soon as its `^status complete` arrives. To check in the first runs: if the removal
+  reaches the output-link in a decision before the next command is written, TankSoar ends that turn
+  with no action (TS-001), and the tank acts only every other turn.
 - **TS-005 Wait is an action (decision 6).** A TankSoar wait is the command `^move.direction none`.
   The task proposes an external wait operator with a worst preference on the top state, so a turn
   with nothing better still produces output. It is a different operator from the library's internal
@@ -98,14 +99,16 @@ are L20). Values marked *(to set)* are for JL to choose.
   2. health at least H;
   3. energy at least E;
   4. missiles at least M;
-  5. an enemy destroyed: an enemy is ahead on the radar and is fired at.
+  5. an enemy found: an enemy tank is on the radar (JL, 8 Dec 2026: a desired to find an enemy);
+  6. the enemy destroyed: the enemy found is in the centre column ahead and is fired at.
   When several are unachieved, the earlier one is pursued first (desired preferences).
 - **MB-003 Operators** (each a task operator with an action handle, one command per turn):
   move toward a remembered charger (health or energy) by the step that shortens the distance and is
   not blocked or a remembered obstacle; turn toward a sound, smell or charger; fire when an enemy is
   in the centre column ahead and missiles remain; move sideways when a missile is incoming from ahead
-  or behind; wander (move forward if open, else turn) when nothing else is proposed; wait
-  (TS-005).
+  or behind; for the desired to find an enemy: turn toward the sound, or toward the smell, and move
+  forward if open (else turn) when neither tells a direction; turn or move to bring a found enemy
+  into the centre column; wait (TS-005).
 - **MB-004 Settings** (TS-002) *(values to set)*: shields on while a missile is incoming or an enemy
   is on the radar within D cells, off otherwise; radar on with range R while energy is above E2,
   off below it.
@@ -122,7 +125,6 @@ are L20). Values marked *(to set)* are for JL to choose.
 
 | Item | Where |
 |---|---|
-| TS-004 output clean-up with the next command (exception to L10-014) | agent-world output rules, new flag; World-Conventions |
 | TS-005 external wait as a task action | generator (WorldSpec/English) and the output map |
 | TS-002 / TS-010 rules that fire with any selected task operator | generator form for "setting rules" and "map rules"; World-Conventions |
 | TS-014 standing desireds | agent-world goal completion (L19-001 to L19-004, L8-031); World-Conventions |
