@@ -7,11 +7,12 @@ The eight questions at the end of `TankSoar-IO-and-Actions.md`, answered by JL o
 | 1 | Goal form: a game has no end state, only a score | First bot, **mea-bot**: one ongoing task (`^flags.run-mode ongoing`) whose desireds are standing conditions to keep true (e.g. health above a threshold, energy above a threshold, the enemy in front); operators are chosen by means-ends analysis to restore whichever desired is unachieved. (8 Dec 2026) |
 | 2 | World map: a tank senses only part of the world | mea-bot remembers, by x and y, the obstacles and the two chargers once seen (they never move); it acts on current senses for tanks, missiles and missile packs. |
 | 3 | Look-ahead | No look-ahead: means-ends analysis and preferences only, no internal simulation (`^internal-actions false` throughout). |
-| 4 | Output form: commands carry one named parameter each | Per-action output map: each action names its own command and parameter attribute (e.g. move -> `^move.direction <argument1>`), stated in English as one `Output for <action>:` line per action. Needs a new convention extending L10-018. |
+| 4 | Output form: commands carry one named parameter each | Per-action output map: each action names its own command and parameter attribute (e.g. move -> `^move.direction <argument1>`), stated in English as one `Output for <action>:` line per action. Already covered by L10-018 (`^command-is-action-handle true` and per-action `^action` entries); no new convention (see `conventions.md`). |
 | 5 | Several commands in one turn | The selected operator gives the move, turn, wait or fire; rules that fire with its application add the standing settings (shields on when a missile is incoming, radar on and its range as needed) in the same decision. Needs a new convention for parallel commands. |
 | 6 | Turns with no action ready | A wait operator (`^move.direction none`) is proposed with a worst preference, so a turn with nothing better still produces output; max-nil-output-cycles stays at its default. |
 | 7 | Command status and clean-up | An operator is done when its command has `^status complete`; `^status error` rejects the operator (L19-007). Answered commands are removed only in the decision that adds the next command, so every output change carries a new command (a lone removal would end a turn with no action). |
 | 8 | Inputs that change every turn | Current senses are used through i-supported elaborations (e.g. "enemy in front at distance 3"); only the map is o-supported: a fixed object seen by radar is recorded once at its computed x and y, never tied to radar identifiers. `^clock` and `^random` are tested only where needed. |
 
-All eight decided 8 December 2026. Decisions 4, 5, 6 and 7 change or extend the library and its
-conventions (World-Conventions); 1, 2, 3 and 8 are stated in mea-bot's English.
+All eight decided 8 December 2026. Decisions 1 (standing desireds), 5, 6 and 7 need changes to the library or the generator and new
+World-Conventions; 2, 3, 4 and 8 are stated in mea-bot's English and its output map. Conventions:
+`conventions.md`.
