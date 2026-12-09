@@ -49,3 +49,13 @@ sp {apply*operator*remove-empty-command
 -->
    (<ol> ^<att> <value> -)}
 
+
+### Added 9 Dec 2026: TankSoar marks a rejected command ^status error and never removes it,
+### so remove it here (a second radar command in one turn is rejected).
+sp {apply*operator*remove-command*error
+   :o-support
+   (state <s> ^io.output-link <ol>)
+   (<ol> ^<att> <value>)
+   (<value> ^status error)
+-->
+   (<ol> ^<att> <value> -)}

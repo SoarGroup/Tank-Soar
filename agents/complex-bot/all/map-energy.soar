@@ -22,8 +22,7 @@ sp {map*energy*spread*init
    (state <s> ^map.square <sq>)
    (<sq> ^ {<< north south east west >> <dir>} <sq2>
          ^energy-temp-info <eti>)
-   (<eti> ^direction <dir>
-         -^distance < <dir>)
+   (<eti> ^direction <dir>)
    (<sq2> ^energy-info.distance <d>)
 -->
    (<eti> ^distance (+ <d> 1))}
