@@ -73,9 +73,12 @@ from the world after the agent's action.
 Why: look-ahead-bot predicted the enemy's reply after its own move, so it never predicted both tanks entering one cell:
 6 collisions a game against obscure-bot (mea-bot3: 0.3). look-ahead-bot is to be changed to simultaneous.
 
-**O-08. Standing desireds are evaluated with numbers.**
-Proposed: a task with standing desireds (L8-038) that uses look-ahead gives each outcome a `^numeric-value` and sets
-`^better higher` or `^better lower` on its desireds. The scoring is part of the task's English.
+**O-08. Standing desireds are evaluated with numbers.** ACCEPTED (JL, 9 Dec 2026), revised from the first proposal.
+(1) A task with standing desireds (L8-038) that uses look-ahead defines the value of an outcome; the English states it as
+a scoring rule. (2) The value is put on the evaluation state as `^numeric-value` once the step's outcome is known (after
+the other agent's action, O-07); the task's desireds declare `^better higher` or `^better lower`. (3) The value is
+computed from the world copy, not the input (O-01). No library default value (achieved standing desireds would miss
+what matters most in TankSoar, hits).
 Why: standing desireds never succeed or fail, so look-ahead has nothing else to compare. look-ahead-bot: 10 per hit
 made, -10 per hit taken, +/-3 for lines of fire, -2 per collision.
 
