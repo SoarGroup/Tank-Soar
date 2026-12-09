@@ -1,0 +1,15 @@
+
+#
+### turn and fire if smell is one and sound is heard
+#sp {propose*attack*blind-fire
+#   (state <s> ^name attack
+#              ^io.input-link <il>)
+#   (<il> ^sound {<< left right >> <dir>}
+#         ^smell 1)
+#-->
+#   (<s> ^operator <o> +)
+#   (<o> ^name attack*blind-fire
+#        ^actions <a>)
+#   (<a> ^rotate.direction <dir>
+#        ^fire.weapon missile)
+#}

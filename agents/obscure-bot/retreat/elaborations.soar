@@ -1,0 +1,41 @@
+echo "\nLoading abc/elaborations.soar"
+
+##################################
+## Compute enemy direction from sound, radar, or incoming
+##################################
+
+sp {abc*oojjeewg*sound-direction
+   (state <s> ^yyjjkk abc
+              ^superstate <ss>)
+   (<ss> ^sound.absolute-direction <abs-sound>
+         ^rrrrgg.<direction>.<rel-sound> <abs-sound>
+         ^io.input-link.direction <direction>)
+-->
+   (<s> ^direction <rel-sound>)}
+
+sp {abc*oojjeewg*radar*front
+   (state <s> ^yyjjkk abc
+              ^io.input-link.radar.tank)
+-->
+   (<s> ^direction forward)}
+
+sp {abc*oojjeewg*incoming*direction
+   (state <s> ^yyjjkk abc
+              ^io.input-link.incoming.<dir> yes)
+-->
+   (<s> ^direction <dir>)}
+
+sp {abc*oojjeewg*smell
+   (state <s> ^yyjjkk abc
+              ^io.input-link <il>)
+   (<il> ^blocked.<dir> yes
+         ^smell.distance 1)
+-->
+   (<s> ^direction <dir>)}
+
+sp {abc*oojjeewg*radar*direction
+   (state <s> ^yyjjkk abc
+              ^io.input-link.radar.tank.position { <dir> <> center })
+-->
+   (<s> ^three-four <dir>)}
+

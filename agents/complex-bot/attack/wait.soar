@@ -1,0 +1,23 @@
+echo "\nLoading attack/wait.soar "
+
+## Wait until time to slide
+sp {attack*propose*wait-for-slide
+   (state <s> ^name attack
+              ^superstate.saved-slide-direction <d>
+             -^operator.name wait-for-slide)
+-->
+   (<s> ^operator <o> + =, <)
+   (<o> ^name wait-for-slide)}
+
+sp {attack*propose*wait-no-fire
+   (state <s> ^name attack
+              ^io.input-link.clock <c>
+              ^blocking-obstacle <dir>
+              ^io.input-link.radar.tank.distance <dist>
+             -^opening *yes*)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^name wait-no-fire
+        ^actions.radar-power.setting <dist>)}
+
+

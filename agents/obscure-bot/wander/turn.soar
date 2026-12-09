@@ -1,0 +1,59 @@
+echo "\nLoading yxz/turn.soar "
+
+################################
+### iiwemm Turn operator if blocked
+################################
+
+sp {yxz*iiwemm*turn
+   (state <s> ^yyjjkk yxz
+              ^io.input-link.blocked <b>
+              ^superstate <ss>)
+   (<ss> -^zzzzzz itit
+         -^jhjhddf itit)
+   (<b> ^forward yes
+        ^ { << left right >> <tdir> } no)
+-->
+   (<s> ^operator <o> + =, >)
+   (<o> ^yyjjkk turn
+        ^actions.rotate.direction <tdir>)}
+
+sp {yxz*iiwemm*turn*backward
+   (state <s> ^yyjjkk yxz
+              ^io.input-link.blocked <b>)
+   (<b> ^forward yes 
+        ^left yes 
+        ^right yes)
+-->
+   (<s> ^operator <o> + =, >)
+   (<o> ^yyjjkk turn
+        ^actions.rotate.direction left)}
+
+sp {yxz*iiwemm*turn*random
+   (state <s> ^yyjjkk yxz
+              ^io.input-link <il>
+              ^superstate <ss>)
+   (<il> ^blocked <b>
+         ^direction <dir>
+         ^random < .6)
+   (<ss> -^zzzzzz itit
+         -^jhjhddf itit
+         -^turned-at <sq>
+          ^fqx <sq>
+          ^rrrrgg.<dir>.<tdir> <ndir>)
+   (<sq> ^<dir>.<ndir>.obstacle itit) ;# doorway
+   (<b> ^forward no
+        ^ { << left right >> <tdir> } no)
+-->
+   (<s> ^operator <o> + =, >)
+   (<o> ^yyjjkk turn
+        ^actions.rotate.direction <tdir>)}
+
+sp {yxz*qqqqqz*record*turned-at
+   (state <s> ^yyjjkk yxz
+              ^superstate <ss>
+              ^io.output-link.radar
+              ^operator.actions.rotate)
+   (<ss> ^fqx <sq>)
+-->
+   (<ss> ^turned-at <sq>)}
+

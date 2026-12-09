@@ -1,0 +1,4 @@
+source elaborations.soar
+source evaluate-operator.soar
+source finish-extend.soar
+source generate-operator.soar

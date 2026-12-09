@@ -1,0 +1,57 @@
+#Elaborate radar blocks.
+
+sp {wander*elaborate*blocked
+   (state <s> ^io.input-link.radar.obstacle <o>)
+   (<o> ^position <pos>
+        ^distance <dis>)
+   (<s> ^rblocks <b>)
+-->
+   (<b> ^<pos> <dis>)
+}
+
+#Create dist 15 dummies
+sp {wander*elaborate*blocked-set-radar-dist-limit
+   (state <s> ^rblocks <b>
+              ^io.input-link.radar-setting <d>)
+   (<s> ^io.input-link.radar-status on)
+-->
+   (<b> ^left <d>)
+   (<b> ^center <d>)
+   (<b> ^right <d>)
+}
+
+#ELABORATE TURN OPERATOR WITH desired tile hitcount
+sp {wander*elaborate*operator-turn-desired-hitcount
+   :i-support
+   (state <s> ^name wander
+              ^operator <o> +)
+   (<o> ^name turn
+        ^actions.rotate.direction <dir>)
+   (<s> ^superstate.cardinal.<dir> <cdir>)
+   (<s> ^superstate.cardinal.<cdir>.x <x>)
+   (<s> ^superstate.cardinal.<cdir>.y <y>)
+   (<s> ^superstate.wandermap.tile <t>)
+   (<t> ^x <x>
+        ^y <y>
+        ^hitcount <h>)
+-->
+   #Multiply add 1 to make move preferred
+   (<o> ^target-hitcount (+ 1 <h> ) )
+}
+
+#ELABORATE MOVE OPERATOR WITH desired tile hitcount
+sp {wander*elaborate*operator-move-desired-hitcount
+   :i-support
+   (state <s> ^name wander
+              ^operator <o> +)
+   (<o> ^name move)
+   (<s> ^superstate.cardinal.forward <cdir>)
+   (<s> ^superstate.cardinal.<cdir>.x <x>)
+   (<s> ^superstate.cardinal.<cdir>.y <y>)
+   (<s> ^superstate.wandermap.tile <t>)
+   (<t> ^x <x>
+        ^y <y>
+        ^hitcount <h>)
+-->
+   (<o> ^target-hitcount <h>)
+}

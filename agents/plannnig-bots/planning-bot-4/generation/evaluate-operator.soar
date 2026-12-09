@@ -1,0 +1,121 @@
+echo "\nLoading generation/evaluate-operator.soar"
+
+### Create evaluate operator in selection problem space.
+
+sp {generation*propose*evaluate-operator
+   (state <s> ^name generation
+              ^superoperator <so>)
+   (<so> ^extended true)
+  -{(<s> ^evaluation <e>)
+    (<e> ^superoperator <so>
+         ^value true)}
+-->
+   (<s> ^operator <o> + =, >)
+   (<o> ^name evaluate-operator
+        ^superoperator <so>)}
+
+sp {generation*monitor*evaluate-operator
+   (state <s> ^name generation
+              ^operator <o>)
+   (<o> ^name evaluate-operator
+        ^superoperator.actions.<att>.<att2> <value>)
+   -->
+   (write (crlf) |Evaluate: | <att> | | <att2> | | <value>)}
+
+### Make them indifferent if not ^operator-selection not-indifferent.
+
+sp {selection*select*evaluate-operator*indifferent
+   :default
+   (state <s>  ^name generation
+              -^operator-selection not-indifferent
+               ^operator <o> +)
+   (<o> ^name evaluate-operator)
+-->
+   (<s> ^operator <o> =)}
+
+sp {selection*apply*state*evaluation
+   :default
+   (state <s> ^name generation
+              ^operator <o>)
+   (<o> ^name evaluate-operator
+        ^superoperator <ob>)
+-->
+   (<o> ^evaluation <e>)
+   (<s> ^evaluation <e>)
+   (<e> ^superoperator <ob>
+        ^dimensions <d>)
+   (<d> ^die false
+        ^collide false
+       # ^noop false
+        ^energy 0
+        ^health 0
+        ^exploration 0
+        ^facing-clear 0
+        ^missiles 0
+        ^hit-enemy unknown)}
+        
+sp {evaluate-operator*elaborate*evaluation-structure
+   :default
+   (state <s> ^name generation 
+              ^operator <o>
+              ^evaluation <e>)
+   (<o> ^name evaluate-operator
+        ^superoperator <ob>
+        ^evaluation <e>)
+-->
+   (<e> ^evaluation-structure <es1>
+        ^current-evaluation-structure <es1>)
+   (<es1> ^type shields
+          ^checked false
+          ^next <es2>)
+   (<es2> ^type explore
+          ^checked false
+          ^next <es3>)
+   (<es3> ^type radar
+          ^checked false
+          ^next <es4>)
+   (<es4> ^type wall-collision
+          ^checked false
+          ^next <es5>)
+   (<es5> ^type energy-recharger
+          ^checked false
+          ^next <es6>)
+   (<es6> ^type health-recharger
+          ^checked false
+          ^next <es7>)
+   (<es7> ^type incoming
+          ^checked false
+          ^next <es8>)
+   (<es8> ^type missile-hit
+          ^checked false 
+          ^next <es9>)
+   (<es9> ^type facing
+          ^checked false
+          ^next <es10>)
+   (<es10> ^type missile-count
+           ^checked false)
+#           ^next <es11>)
+#   (<es11> ^type noop
+#           ^checked false)
+}
+
+sp {apply*tank-soar-operator*evaluate-dimension*next
+   (state <s> ^name generation
+              ^operator <o>)
+   (<o> ^name evaluate-operator
+        ^evaluation <e>)
+   (<e> ^current-evaluation-structure <ces>)
+   (<ces> ^next <next>
+          ^checked true)
+   -->
+   (<e> ^current-evaluation-structure <ces> -
+                                       <next>)
+}
+
+sp {selection*elaborate*evaluate-operator*superstate
+   (state <s> ^name generation
+              ^operator <o>
+              ^superstate <ss>)
+   (<o> ^name evaluate-operator)
+-->
+   (<o> ^superstate <ss>)}

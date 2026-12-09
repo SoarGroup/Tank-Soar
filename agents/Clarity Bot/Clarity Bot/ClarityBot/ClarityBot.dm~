@@ -1,0 +1,378 @@
+179
+SOAR_ID 0
+SOAR_ID 1
+SOAR_ID 2
+SOAR_ID 3
+ENUMERATION 4 1 state
+ENUMERATION 5 1 nil
+ENUMERATION 6 3 clarity-tank tanksoar-default wander
+SOAR_ID 7
+SOAR_ID 8
+SOAR_ID 9
+SOAR_ID 10
+SOAR_ID 11
+SOAR_ID 12
+ENUMERATION 13 1 complete
+ENUMERATION 14 1 missile
+ENUMERATION 15 4 backward forward left right
+ENUMERATION 16 2 off on
+INTEGER_RANGE 17 -2147483648 2147483647
+ENUMERATION 18 2 left right
+SOAR_ID 19
+INTEGER_RANGE 20 -2147483648 2147483647
+ENUMERATION 21 4 east north south west
+ENUMERATION 22 2 no yes
+INTEGER_RANGE 23 -2147483648 2147483647
+INTEGER_RANGE 24 -2147483648 2147483647
+ENUMERATION 25 2 no yes
+ENUMERATION 26 2 no yes
+ENUMERATION 27 2 no yes
+ENUMERATION 28 2 no yes
+ENUMERATION 29 2 no yes
+INTEGER_RANGE 30 -2147483648 2147483647
+ENUMERATION 31 6 black green orange purple red yellow
+INTEGER_RANGE 32 -2147483648 2147483647
+INTEGER_RANGE 33 -2147483648 2147483647
+ENUMERATION 34 2 off on
+FLOAT_RANGE 35 -Infinity Infinity
+ENUMERATION 36 2 no yes
+ENUMERATION 37 2 off on
+ENUMERATION 38 5 backward forward left right silent
+INTEGER_RANGE 39 -2147483648 2147483647
+INTEGER_RANGE 40 -2147483648 2147483647
+SOAR_ID 41
+SOAR_ID 42
+INTEGER_RANGE 43 -2147483648 2147483647
+SOAR_ID 44
+ENUMERATION 45 1 initialize-tanksoar-default
+SOAR_ID 46
+SOAR_ID 47
+SOAR_ID 48
+ENUMERATION 49 1 complete
+ENUMERATION 50 1 missile
+SOAR_ID 51
+ENUMERATION 52 3 center left right
+INTEGER_RANGE 53 0 13
+SOAR_ID 54
+ENUMERATION 55 1 Wander
+SOAR_ID 56
+ENUMERATION 57 1 state
+ENUMERATION 58 1 Wander
+ENUMERATION 59 1 Move
+SOAR_ID 60
+ENUMERATION 61 1 Turn
+SOAR_ID 62
+ENUMERATION 63 1 Recharge
+SOAR_ID 64
+ENUMERATION 65 1 Get
+SOAR_ID 66
+SOAR_ID 67
+ENUMERATION 68 1 initialize-clarity-tank
+SOAR_ID 69
+ENUMERATION 70 1 wander
+SOAR_ID 71
+ENUMERATION 72 2 off on
+SOAR_ID 73
+SOAR_ID 74
+INTEGER_RANGE 75 -2147483648 2147483647
+SOAR_ID 76
+INTEGER_RANGE 77 -2147483648 2147483647
+SOAR_ID 78
+SOAR_ID 79
+SOAR_ID 80
+SOAR_ID 81
+SOAR_ID 82
+SOAR_ID 83
+SOAR_ID 84
+SOAR_ID 85
+SOAR_ID 86
+SOAR_ID 87
+SOAR_ID 88
+SOAR_ID 89
+ENUMERATION 90 1 true
+SOAR_ID 91
+SOAR_ID 92
+SOAR_ID 93
+ENUMERATION 94 1 on
+SOAR_ID 95
+SOAR_ID 96
+SOAR_ID 97
+SOAR_ID 98
+SOAR_ID 99
+SOAR_ID 100
+SOAR_ID 101
+SOAR_ID 102
+ENUMERATION 103 3 forward left right
+ENUMERATION 104 3 forward left right
+ENUMERATION 105 3 forward left right
+ENUMERATION 106 3 forward left right
+ENUMERATION 107 2 energy health
+ENUMERATION 108 2 energy health
+ENUMERATION 109 2 energy health
+ENUMERATION 110 2 energy health
+INTEGER_RANGE 111 -2147483648 2147483647
+SOAR_ID 112
+ENUMERATION 113 1 yes
+ENUMERATION 114 2 energy health
+ENUMERATION 115 2 energy health
+ENUMERATION 116 2 energy health
+ENUMERATION 117 2 energy health
+ENUMERATION 118 1 yes
+INTEGER_RANGE 119 -2147483648 2147483647
+ENUMERATION 120 2 no yes
+ENUMERATION 121 2 no yes
+ENUMERATION 122 1 no
+ENUMERATION 123 2 no yes
+SOAR_ID 124
+SOAR_ID 125
+SOAR_ID 126
+SOAR_ID 127
+INTEGER_RANGE 128 -2147483648 2147483647
+SOAR_ID 129
+SOAR_ID 130
+SOAR_ID 131
+SOAR_ID 132
+SOAR_ID 133
+SOAR_ID 134
+ENUMERATION 135 2 off on
+ENUMERATION 136 2 off on
+ENUMERATION 137 2 off on
+ENUMERATION 138 2 off on
+SOAR_ID 139
+SOAR_ID 140
+SOAR_ID 141
+SOAR_ID 142
+ENUMERATION 143 1 left
+ENUMERATION 144 1 left
+ENUMERATION 145 1 left
+ENUMERATION 146 1 left
+SOAR_ID 147
+SOAR_ID 148
+SOAR_ID 149
+INTEGER_RANGE 150 -2147483648 2147483647
+INTEGER_RANGE 151 -2147483648 2147483647
+INTEGER_RANGE 152 -2147483648 2147483647
+INTEGER_RANGE 153 -2147483648 2147483647
+SOAR_ID 154
+ENUMERATION 155 1 Seek
+SOAR_ID 156
+ENUMERATION 157 1 SeekEnergy
+SOAR_ID 158
+ENUMERATION 159 1 state
+ENUMERATION 160 1 SeekEnergy
+ENUMERATION 161 1 Move
+SOAR_ID 162
+SOAR_ID 163
+ENUMERATION 164 1 SeekHealth
+SOAR_ID 165
+ENUMERATION 166 1 state
+ENUMERATION 167 1 SeekHealth
+ENUMERATION 168 1 Move
+SOAR_ID 169
+SOAR_ID 170
+ENUMERATION 171 1 Hunt
+SOAR_ID 172
+ENUMERATION 173 1 Attack
+SOAR_ID 174
+ENUMERATION 175 1 state
+ENUMERATION 176 1 Attack
+ENUMERATION 177 1 Move
+SOAR_ID 178
+197
+0 currenttile 89
+0 io 1
+0 name 6
+0 operator 44
+0 operator 46
+0 operator 54
+0 operator 67
+0 operator 69
+0 operator 154
+0 operator 156
+0 operator 163
+0 operator 170
+0 operator 172
+0 superstate 5
+0 superstate 87
+0 top-state 0
+0 type 4
+0 wandermap 73
+1 input-link 2
+1 output-link 3
+2 blocked 19
+2 clock 20
+2 direction 21
+2 energy 23
+2 energyrecharger 22
+2 health 24
+2 healthrecharger 25
+2 incoming 19
+2 missiles 30
+2 my-color 31
+2 radar 41
+2 radar-distance 32
+2 radar-setting 33
+2 radar-status 34
+2 random 35
+2 resurrect 36
+2 rwaves 19
+2 shield-status 37
+2 smell 42
+2 sound 38
+2 x 39
+2 y 40
+3 fire 48
+3 move 8
+3 radar 9
+3 radar-power 10
+3 rotate 11
+3 shields 12
+7 status 13
+7 weapon 14
+8 direction 15
+8 status 13
+9 status 13
+9 switch 16
+10 setting 17
+10 status 13
+11 direction 18
+11 status 13
+12 status 13
+12 switch 16
+19 backward 26
+19 forward 27
+19 left 28
+19 right 29
+41 energy 51
+41 health 51
+41 missiles 51
+41 obstacle 51
+41 open 51
+41 tank 51
+42 color 31
+42 distance 43
+44 name 45
+46 actions 47
+47 fire 7
+47 shields 71
+48 status 49
+48 weapon 50
+51 distance 53
+51 position 52
+54 name 55
+56 io 92
+56 name 58
+56 operator 60
+56 operator 62
+56 operator 64
+56 operator 66
+56 superstate 0
+56 top-state 0
+56 type 57
+60 actions 98
+60 item 110
+60 name 59
+60 resource 117
+62 actions 95
+62 item 107
+62 name 61
+62 resource 114
+64 actions 97
+64 item 109
+64 name 63
+64 resource 116
+66 actions 96
+66 item 108
+66 name 65
+66 resource 115
+67 name 68
+69 name 70
+71 switch 72
+73 tile 78
+73 xi 74
+73 xi 75
+73 yi 76
+73 yi 77
+78 Xe 84
+78 Yn 79
+78 east 85
+78 hitcount 128
+78 north 82
+78 south 83
+78 west 86
+78 x 80
+78 y 81
+87 wandermap 88
+88 tile 129
+89 hitcount 91
+89 hitflag 90
+92 input-link 93
+93 blocked 112
+93 energy 119
+93 energyrecharger 118
+93 health 111
+93 healthrecharger 113
+93 radar 130
+93 radar-status 94
+95 move 102
+95 radar 134
+95 radar-power 142
+95 rotate 127
+96 move 101
+96 radar 133
+96 radar-power 141
+96 rotate 126
+97 move 100
+97 radar 132
+97 radar-power 140
+97 rotate 125
+98 move 99
+98 radar 131
+98 radar-power 139
+98 rotate 124
+99 direction 106
+100 direction 103
+101 direction 104
+102 direction 105
+112 backward 122
+112 forward 123
+112 left 120
+112 right 121
+124 direction 145
+125 direction 144
+126 direction 146
+127 direction 143
+129 hitcount 149
+129 x 147
+129 y 148
+131 switch 136
+132 switch 138
+133 switch 135
+134 switch 137
+139 setting 151
+140 setting 152
+141 setting 150
+142 setting 153
+154 name 155
+156 name 157
+158 name 160
+158 operator 162
+158 superstate 0
+158 top-state 0
+158 type 159
+162 name 161
+163 name 164
+165 name 167
+165 operator 169
+165 superstate 0
+165 top-state 0
+165 type 166
+169 name 168
+170 name 171
+172 name 173
+174 name 176
+174 operator 178
+174 superstate 0
+174 top-state 0
+174 type 175
+178 name 177

@@ -1,0 +1,31 @@
+#echo "\nLoading yxz/remove-sound.soar "
+
+######## REMOVE SOUND ##########
+
+sp {all*iiwemm*remove-sound
+   (state <s> ^yyjjkk << yxz jkl abc x1 >>
+              ^superstate.sound.expire-time <clock>
+              ^io.input-link.clock > <clock>)
+-->
+   (<s> ^operator <o> + =, >)
+   (<o> ^yyjjkk remove-sound)}
+
+sp {all*iiwemm*remove-sound*changed-direction
+   (state <s> ^yyjjkk << yxz jkl abc >>
+              ^superstate <ss>
+              ^io.input-link <il>)
+   (<ss> ^sound.absolute-direction <abs-sound>
+         ^rrrrgg.<direction>.<rel-sound> <abs-sound>)
+   (<il> ^sound { <> silent <> <rel-sound> }
+         ^direction <direction>)
+-->
+   (<s> ^operator <o> + =, >)
+   (<o> ^yyjjkk remove-sound)}
+
+sp {all*qqqqqz*remove-sound
+   (state <s> ^operator.yyjjkk remove-sound
+              ^superstate <ss>)
+   (<ss> ^sound <sd>)
+-->
+   (<ss> ^sound <sd> -)}
+

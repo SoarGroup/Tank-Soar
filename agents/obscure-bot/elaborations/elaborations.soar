@@ -1,0 +1,160 @@
+echo "\nLoading complex/elaborations.soar"
+
+sp {oojjeewg*state*top-state
+   (state <s> ^superstate.top-state <ts>)
+-->
+   (<s> ^top-state <ts>)}
+
+sp {oojjeewg*state*io
+   (state <s> ^superstate.io <io>)
+-->
+   (<s> ^io <io>)}
+
+sp {oojjeewg*state*operator*yyjjkk
+   (state <s> ^superstate.operator.yyjjkk <yyjjkk>)
+-->
+   (<s> ^yyjjkk <yyjjkk>)}
+
+## These are used in abc/move.soar
+sp {oojjeewg*sidestep-directions
+   (state <s> ^yyjjkk yuuumq)
+-->
+   (<s> ^one-two <sd>)
+   (<sd> ^forward right left
+         ^backward right left
+         ^right forward backward
+         ^left forward backward)}
+
+sp {oojjeewg*directions
+   (state <s> ^superstate nil)
+-->
+   (<s> ^rrrrgg <tns>
+        ^bo-bo-do <dirp>
+        ^mamama-direction <opp>)
+   (<tns> ^north <north>
+          ^south <south>
+          ^west <west>
+          ^east <east>)
+   (<north> ^right east  ^left west  ^backward south ^forward north)
+   (<south> ^right west  ^left east  ^backward north ^forward south)
+   (<west>  ^right north ^left south ^backward east  ^forward west)
+   (<east>  ^right south ^left north ^backward west  ^forward east)
+   (<dirp> ^north <northp>
+           ^south <southp>
+           ^west <westp>
+           ^east <eastp>)
+   (<northp> ^center <cr> ^right <nr> ^left <nl> ^sx 0 ^sy -1)
+   (<southp> ^center <cr> ^right <sr> ^left <sl> ^sx 0 ^sy 1)
+   (<westp>  ^center <cr> ^right <wr> ^left <wl> ^sx -1 ^sy 0)
+   (<eastp>  ^center <cr> ^right <er> ^left <el> ^sx 1 ^sy 0)
+   (<cr>  ^x   0 ^y  0)
+   (<nr>  ^x   1 ^y  0)
+   (<nl>  ^x  -1 ^y  0)
+   (<sr>  ^x  -1 ^y  0)
+   (<sl>  ^x   1 ^y  0)
+   (<wr>  ^x   0 ^y  -1)
+   (<wl>  ^x   0 ^y   1)
+   (<er>  ^x   0 ^y   1)
+   (<el>  ^x   0 ^y  -1)
+   (<opp> ^forward backward
+          ^backward forward
+          ^left right
+          ^right left)
+}
+
+############# Sensor Data #################
+
+sp {oojjeewg*state*under-x1*direction
+   (state <s> ^yyjjkk yuuumq
+              ^io.input-link.incoming.<dir> yes)
+-->
+   (<s> ^nnnnn <dir>)}
+
+sp {oojjeewg*state*ttt
+   (state <s> ^yyjjkk yuuumq
+              ^io.input-link.rwaves.<dir> yes)
+-->
+   (<s> ^ttt itit)}
+
+##### Classify missile numbers
+
+sp {oojjeewg*state*mongo-missiles
+   (state <s> ^yyjjkk yuuumq
+              ^io.input-link <il>)
+   (<il> -^missiles < 22)
+-->
+   (<s> ^pppp mongo)}
+
+sp {oojjeewg*state*lots-o-missiles
+   (state <s> ^yyjjkk yuuumq
+              ^io.input-link <il>)
+   (<il> -^missiles < 8)
+-->
+   (<s> ^pppp lots)}
+
+sp {oojjeewg*state*some-missiles
+   (state <s> ^yyjjkk yuuumq
+              ^io.input-link <il>)
+   (<il> -^missiles >= 8
+         -^missiles 0)
+-->
+   (<s> ^pppp some)}
+
+sp {oojjeewg*state*none
+   (state <s> ^yyjjkk yuuumq
+              ^io.input-link <il>)
+   (<il> ^missiles 0)
+-->
+   (<s> ^pppp none)}
+
+sp {oojjeewg*state*about-to-die
+   (state <s> ^yyjjkk yuuumq
+              ^io.input-link <il>)
+   (<il> -^health > 600
+         -^energy >= 50)
+-->
+   # (write(crlf) |******ABOUT TO DIE********|)
+   (<s> ^about-to-die itit)}
+
+#### Detect if on charger and need to charge
+
+sp {oojjeewg*state*healthyyuuddsw
+   (state <s> ^yyjjkk yuuumq
+              ^io.input-link <il>)
+   (<il> -^health >= 970
+          ^healthrecharger yes)
+-->
+   (<s> ^yyuuddsw itit)}
+
+sp {oojjeewg*state*energyyyuuddsw
+   (state <s> ^yyjjkk yuuumq
+              ^io.input-link <il>)
+   (<il> -^energy >= 970
+          ^energyrecharger yes)
+-->
+   (<s> ^yyuuddsw itit)}
+
+#### Enemy Tank Detected
+
+sp {oojjeewg*hghg
+   (state <s> ^yyjjkk yuuumq
+              ^io.input-link.radar.tank)
+-->
+   (<s> ^hghg itit)}
+
+sp {oojjeewg*hghg*smell
+   (state <s> ^yyjjkk yuuumq
+              ^io.input-link <il>)
+   (<il> ^smell.distance 1)
+-->
+   (<s> ^hghg itit)}
+
+###### jklable Enemy tank
+
+sp {oojjeewg*jklable
+   (state <s> ^yyjjkk yuuumq
+             -^omnhh-zzzzzz itit
+             -^pppp none
+             -^hghg itit)
+-->
+   (<s> ^jklable itit)}

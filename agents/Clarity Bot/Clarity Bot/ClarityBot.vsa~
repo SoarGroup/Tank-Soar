@@ -1,0 +1,34 @@
+VERSION 4
+\ClarityBot\ClarityBot.dm
+0	ROOT ClarityBot ClarityBot 1
+1	0	FOPERATOR _firstload _firstload.soar 2
+2	0	FOLDER all all 3
+3	2	FOPERATOR output output.soar 4
+4	2	FOPERATOR preferences preferences.soar 5
+5	2	FOPERATOR ShieldSmarts ShieldSmarts.soar 6
+6	0	FOLDER elaborations elaborations 7
+7	6	FOPERATOR _all _all.soar 8
+8	6	FOPERATOR top-state top-state.soar 9
+9	6	FOPERATOR wandermap wandermap.soar 10
+10	0	HLOPERATOR Attack Attack.soar Attack 174 11
+11	10	FOPERATOR elaborations elaborations.soar 12
+12	10	FOPERATOR Parallel Parallel.soar 13
+13	10	OPERATOR Move Move.soar 14
+14	0	OPERATOR Hunt Hunt.soar 15
+15	0	OPERATOR initialize-tanksoar-default initialize-tanksoar-default.soar 16
+16	0	HLOPERATOR SeekEnergy SeekEnergy.soar SeekEnergy 158 17
+17	16	FOPERATOR elaborations elaborations.soar 18
+18	16	FOPERATOR preferences preferences.soar 19
+19	16	OPERATOR Move Move.soar 20
+20	0	HLOPERATOR SeekHealth SeekHealth.soar SeekHealth 165 21
+21	20	FOPERATOR elaborations elaborations.soar 22
+22	20	FOPERATOR preferences preferences.soar 23
+23	20	OPERATOR Move Move.soar 24
+24	0	HLOPERATOR Wander Wander.soar Wander 56 25
+25	24	FOPERATOR elaborations elaborations.soar 26
+26	24	FOPERATOR Parallel Parallel.soar 27
+27	24	FOPERATOR preferences preferences.soar 28
+28	24	OPERATOR Move Move.soar 29
+29	24	OPERATOR Recharge Recharge.soar 30
+30	24	OPERATOR Turn Turn.soar 31
+END

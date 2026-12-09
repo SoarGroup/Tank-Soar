@@ -1,0 +1,7 @@
+source elaborations.soar
+source game-constants.soar
+source monitor.soar
+source output.soar
+source radar.soar
+source search-control.soar
+source top-state.soar

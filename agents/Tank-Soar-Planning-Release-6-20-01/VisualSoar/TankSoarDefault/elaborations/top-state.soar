@@ -1,0 +1,11 @@
+sp {elaborate*top-state*name
+  (state <s> ^superstate nil)
+-->
+  (<s> ^name TankSoarDefault)
+}
+
+sp {elaborate*top-state*top-state
+   (state <s> ^name TankSoarDefault)
+-->
+   (<s> ^top-state <s>)
+}

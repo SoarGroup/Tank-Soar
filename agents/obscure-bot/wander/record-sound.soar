@@ -1,0 +1,25 @@
+#echo "\nLoading yxz/record-sound.soar "
+
+######## RECORD SOUND ##########
+
+sp {yxz*iiwemm*record-sound
+   (state <s> ^yyjjkk yxz
+              ^io.input-link.sound <> silent
+             -^superstate.sound)
+-->
+   (<s> ^operator <o> + >, =)
+   (<o> ^yyjjkk record-sound)}
+
+sp {yxz*qqqqqz*record-sound
+   (state <s> ^operator.yyjjkk record-sound
+              ^io.input-link <il>
+              ^superstate <ss>)
+   (<il> ^sound <rel-sound>
+         ^direction <direction>
+         ^clock <clock>)
+   (<ss> ^rrrrgg.<direction>.<rel-sound> <abs-sound>)
+   -->
+   (<ss> ^sound <sd>)
+   (<sd> ^absolute-direction <abs-sound>
+         ^expire-time (+ <clock> 5))}
+

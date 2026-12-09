@@ -1,0 +1,34 @@
+#If blocked forward and two turns proposed
+#make them indifferent
+sp {wander*prefer*turns-indiff
+   (state <s> ^name wander
+              ^operator <oa> +
+              ^operator <ob> +)
+   (<oa> ^name turn)
+   (<ob> ^name turn)
+-->
+   (<s> ^operator <oa> = <ob>)
+}
+
+#Prefer a less known square
+sp {wander*prefer*rotate-to-rotate-wandermap
+   (state <s> ^name wander
+              ^operator <oa> +
+              ^operator { <ob> <> <oa> } +)
+   (<oa> ^name << turn move >>
+         ^target-hitcount <hc>)
+   (<ob> ^name << turn move >>
+         ^target-hitcount < <hc>)
+-->
+   (<s> ^operator <ob> > <oa>)
+}
+
+#DEBUGGING ONLY
+#set all to indifferent
+sp {wander*prefer*indiff
+   (state <s> ^name wander
+              ^operator <oa> +
+              ^operator <ob> +)
+-->
+   (<s> ^operator <oa> = <ob>)
+}

@@ -1,0 +1,9 @@
+source init.soar
+source map.soar
+source map-energy.soar
+source map-health.soar
+source map-open-time.soar
+source record-health.soar
+source remove-sound.soar
+source resurrect.soar
+source wait.soar

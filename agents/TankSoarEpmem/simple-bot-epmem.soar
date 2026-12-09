@@ -1,0 +1,3 @@
+pushd simple-bot-epmem
+source simple-bot-epmem_source.soar
+popd

@@ -1,0 +1,29 @@
+gp {attack*RL*operators*Move-slide-turn
+   (state <s> ^operator <o> +
+              ^io.input-link.radar.tank.position [ left center right ]
+              ^tank-distance [ short medium long ])
+   (<o> ^name [ move slide turn ])
+   -->
+   (<s> ^operator <o> = 0)}
+
+gp {attack*RL*operators*Move-slide-turn*distance
+   (state <s> ^operator <o> +
+              ^io.input-link.radar.tank.position [ left center right ]
+              ^tank-distance [ short medium long ])
+   (<o> ^name [ move slide turn ])
+   -->
+   (<s> ^operator <o> = 0)}
+
+sp {attack*elaborate*reward
+   (state <s> ^name attack
+              ^reward-link <reward>
+              ^superstate.performance.reward <r>)
+-->
+   (<reward> ^reward.value <r>)}
+              
+sp {attack*monitor*reward
+   (state <s> ^name attack
+              ^reward-link.reward.value <reward>)
+-->
+   (write (crlf) |**Reward: | <reward>)}
+              

@@ -1,0 +1,46 @@
+VERSION 3
+\planning-bot-3\planning-bot-3.dm
+0	ROOT planning-bot-3 planning-bot-3 1
+1	0	OPERATOR _first-load _first-load.soar 2
+2	0	FOLDER all all 3
+3	2	OPERATOR init init.soar 4
+4	2	OPERATOR map map.soar 5
+5	2	OPERATOR map-open-time map-open-time.soar 6
+6	2	OPERATOR record-health record-health.soar 7
+7	2	OPERATOR wait wait.soar 8
+8	0	FOLDER elaborations elaborations 9
+9	8	FILE elaborations elaborations.soar 10
+10	8	FILE game-constants game-constants.soar 11
+11	8	FILE monitor monitor.soar 12
+12	8	FILE output output.soar 13
+13	8	FILE radar radar.soar 14
+14	8	FILE search-control search-control.soar 15
+15	8	FILE top-state top-state.soar 16
+16	0	HLOPERATOR generation generation.soar generation 116 17
+17	16	OPERATOR compute-negative-preferences compute-negative-preferences.soar 18
+18	16	OPERATOR compute-positive-preferences compute-positive-preferences.soar 19
+19	16	OPERATOR compute-zero-preferences compute-zero-preferences.soar 20
+20	16	FILE elaborations elaborations.soar 21
+21	16	HLOPERATOR evaluate-operator evaluate-operator.soar evaluate-operator 103 22
+22	21	FILE elaborations elaborations.soar 23
+23	21	OPERATOR fire fire.soar 24
+24	21	OPERATOR move move.soar 25
+25	21	OPERATOR no-rotate-no-move no-rotate-no-move.soar 26
+26	21	OPERATOR radar radar.soar 27
+27	21	OPERATOR radar-power radar-power.soar 28
+28	21	OPERATOR rotate rotate.soar 29
+29	21	OPERATOR shields shields.soar 30
+30	21	HLOPERATOR tank-soar-operator tank-soar-operator.soar tank-soar-operator 177 31
+31	30	FILE elaborations elaborations.soar 32
+32	30	HLOPERATOR evaluate-dimension evaluate-dimension.soar evaluate-dimension 226 33
+33	32	FILE elaborations elaborations.soar 34
+34	32	OPERATOR end-radar end-radar.soar 35
+35	32	OPERATOR radar-square radar-square.soar 36
+36	30	OPERATOR no-change no-change.soar 37
+37	16	HLOPERATOR extend-operator extend-operator.soar extend-operator 244 38
+38	37	FILE elaborations elaborations.soar 39
+39	37	OPERATOR evaluate-operator evaluate-operator.soar 40
+40	37	OPERATOR finish-extend finish-extend.soar 41
+41	37	OPERATOR generate-operator generate-operator.soar 42
+42	16	OPERATOR generate-operator generate-operator.soar 43
+END

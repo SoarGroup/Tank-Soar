@@ -1,0 +1,7 @@
+sp {elaborations*state*clear
+   (state <s> ^name blocks-world
+              ^object <obj>)
+  -(<s> ^ontop.bottom-object <obj>)
+   -->
+   (<s> ^clear.object <obj>)
+}

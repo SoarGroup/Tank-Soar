@@ -1,0 +1,15 @@
+#echo "\nLoading all/resurrect.soar "
+
+sp {all*iiwemm*resurrect
+   (state <s> ^yyjjkk yuuumq
+              ^pppdddyeyeye
+              ^io.input-link.resurrect yes)
+-->
+   (<s> ^operator <o> !)
+   (<o> ^yyjjkk resurrect)}
+
+sp {all*qqqqqz*resurrect
+   (state <s> ^operator.yyjjkk resurrect
+              ^pppdddyeyeye <x>)
+-->
+   (<s> ^pppdddyeyeye <x> -)}

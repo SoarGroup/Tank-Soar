@@ -1,0 +1,19 @@
+sp {parallel*add-shields-to-operator
+   :i-support
+   (state <s> ^operator <o>
+              ^name clarity-tank
+              ^io.input-link.incoming.<dir> yes
+              ^io.input-link.shield-status off)
+-->
+   (<o> ^actions.shields.switch on)
+}
+
+sp {parallel*add-shields-to-operator*off
+   :i-support
+   (state <s> ^operator <o>
+              ^name clarity-tank
+              ^io.input-link.incoming.<dir> no
+              ^io.input-link.shield-status on)
+-->
+   (<o> ^actions.shields.switch off)
+}

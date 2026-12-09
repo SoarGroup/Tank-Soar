@@ -1,0 +1,21 @@
+
+sp {elaborate*state*game-constants
+   (state <s> ^name tanksoar)
+-->
+   (<s> ^game-constants <gc>)
+   (<gc> ^energy-per-turn 2
+         ^health-per-turn 0
+         ^energy-shields 20
+         ^energy-shields-hit 200
+         ^health-hit 400
+         ^energy-radar-per-square 10
+         ^energy-recharge-per-turn 400
+         ^health-recharge-per-turn 150
+         ^max-health 1000
+         ^max-energy 1000
+         ^min-health 0
+         ^min-energy 0
+         ^facing-clear 10
+         ^move-advantage 20
+         ^explore-advantage 22
+         ^noop-cost 500)}

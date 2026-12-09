@@ -1,0 +1,8 @@
+#Turn on radar
+sp {attack*radar-on
+   (state <s> ^name attack
+              ^io.input-link.radar-status off
+              ^operator <o>)
+-->
+   (<o> ^actions.radar.switch on)
+}

@@ -1,0 +1,25 @@
+#Prefer closer ones
+sp {prefer*seekhealth-prefer-closer
+   (state <s> ^name SeekHealth
+              ^operator <oa> +
+              ^operator <ob> +)
+   (<oa> ^name Move
+         ^distance <da>)
+   (<ob> ^name Move
+         ^distance < <da>)
+-->
+   (<s> ^operator <ob> > <oa>)
+}
+
+#Indifferent equal ones
+sp {prefer*seekhealth-equal-indiff
+   (state <s> ^name SeekHealth
+              ^operator <oa> +
+              ^operator <ob> +)
+   (<oa> ^name Move
+         ^distance <da>)
+   (<ob> ^name Move
+         ^distance <da>)
+-->
+   (<s> ^operator <oa> = <ob>)
+}

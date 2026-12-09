@@ -1,0 +1,8 @@
+sp {wander*propose*move
+   (state <s> ^name wander
+              ^io.input-link.blocked.forward no)
+-->
+   (<s> ^operator <o> +)
+   (<o> ^name move
+        ^actions.move.direction forward)
+}

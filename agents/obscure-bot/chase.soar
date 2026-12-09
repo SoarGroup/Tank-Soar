@@ -1,0 +1,28 @@
+echo "\nLoading complex/jkl.soar"
+
+################################
+### iiwemm jkl operator
+################################
+sp {iiwemm*jkl
+   (state <s> ^yyjjkk yuuumq
+              ^sound
+              ^jklable itit)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^yyjjkk jkl)}
+
+sp {iiwemm*jkl*rwaves
+   (state <s> ^yyjjkk yuuumq
+              ^ttt itit
+              ^jklable itit)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^yyjjkk jkl)}
+
+sp {iiwemm*jkl*incoming
+   (state <s> ^yyjjkk yuuumq
+              ^nnnnn
+              ^jklable itit)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^yyjjkk jkl)}

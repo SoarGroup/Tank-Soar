@@ -1,0 +1,21 @@
+
+sp {all*distance-to-edge
+   (state <s> ^name tanksoar)
+   -->
+   (<s> ^distance-to-edge <dte>)}
+
+sp {all*radar-power*distance-to-edge*x
+   (state <s> ^io.input-link.x <x>
+              ^distance-to-edge <dte>)
+-->
+   (<dte> ^east (- 14 <x>)
+          ^west (- <x> 1))
+}
+
+sp {all*radar-power*distance-to-edge*y
+   (state <s> ^io.input-link.y <y>
+              ^distance-to-edge <dte>)
+-->
+   (<dte> ^south (- 14 <y>)
+          ^north (- <y> 1))
+}

@@ -1,0 +1,9 @@
+echo "\nLoading retreat/wait.soar"
+
+sp {retreat*propose*wait
+   (state <s> ^name retreat
+             -^io.incoming.<dir> *yes*
+              ^io.input-link.clock)
+   -->
+   (<s> ^operator <o> + <)
+   (<o> ^name wait)}

@@ -1,0 +1,6 @@
+source elaborations.soar
+source RL.soar
+source fire-missile.soar
+source move.soar
+source slide.soar
+source turn.soar

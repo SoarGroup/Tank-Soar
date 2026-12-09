@@ -1,0 +1,25 @@
+#Prefer closer ones
+sp {prefer*seekenergy-prefer-closer
+   (state <s> ^name SeekEnergy
+              ^operator <oa> +
+              ^operator <ob> +)
+   (<oa> ^name Move
+         ^distance <da>)
+   (<ob> ^name Move
+         ^distance < <da>)
+-->
+   (<s> ^operator <ob> > <oa>)
+}
+
+#Indifferent equal ones
+sp {prefer*seekenergy-equal-indiff
+   (state <s> ^name SeekEnergy
+              ^operator <oa> +
+              ^operator <ob> +)
+   (<oa> ^name Move
+         ^distance <da>)
+   (<ob> ^name Move
+         ^distance <da>)
+-->
+   (<s> ^operator <oa> = <ob>)
+}

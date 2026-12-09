@@ -1,0 +1,33 @@
+###Propose Fire Operator
+##  If the state is attack and there is a tank on radar in the center,
+##  then propose the fire missile operator. 
+
+sp {attack*propose*fire-missile
+   (state <s> ^name attack
+              ^superstate.io.input-link.missiles > 0)
+   -->
+   (<s> ^operator <o> +)
+   (<o> ^name fire-missile
+        ^actions.fire.weapon missile)}
+
+gp {attack*RL*fire-missile*tank-position
+   (state <s> ^operator <o> +
+              ^io.input-link.radar.tank.position [ left center right ])
+   (<o> ^name fire-missile)
+   -->
+   (<s> ^operator <o> = 0)}
+
+gp {attack*RL*fire-missile*tank-distance
+   (state <s> ^operator <o> +
+              ^tank-distance [ short medium long ])
+   (<o> ^name fire-missile)
+   -->
+   (<s> ^operator <o> = 0)}
+
+gp {attack*RL*fire-missile*tank-both
+   (state <s> ^operator <o> +
+              ^tank-distance [ short medium long ]
+              ^io.input-link.radar.tank.position [ left center right ])
+   (<o> ^name fire-missile)
+   -->
+   (<s> ^operator <o> = 0)}

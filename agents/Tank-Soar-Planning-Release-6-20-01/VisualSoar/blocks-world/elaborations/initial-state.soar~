@@ -1,0 +1,21 @@
+sp {elaborations*initial-state
+   (state <s> ^name blocks-world
+              ^superstate nil)
+   -->
+   (<s> ^ontop <ot1> <ot2> <ot3>
+        ^object <a> <b> <c> <d>)
+   (<ot1> ^bottom-object <table>
+          ^top-object <c>)
+   (<ot1> ^bottom-object <table>
+          ^top-object <b>)
+   (<ot1> ^bottom-object <table>
+          ^top-object <a>)
+   (<table> ^name ralph
+            ^type table)
+   (<a> ^name a
+        ^type block)
+   (<b> ^name b
+        ^type block)
+   (<c> ^name c
+        ^type block)
+}

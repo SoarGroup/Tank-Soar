@@ -1,0 +1,29 @@
+#echo "\nLoading all/oopp.soar"
+
+sp {all*oojjeewg*oopp
+   :i-support
+   (state <s> ^yyjjkk << jkl x1 abc >>
+              ^operator <o>
+             -^pppp none
+              ^nnnnn forward)
+   (<o> -^yyjjkk xuxuxux1
+         ^actions <a>)
+-->
+   (<a> ^fire.weapon missile)}
+
+sp {x1*iiwemm*oopp*blind
+   (state <s> ^yyjjkk << jkl x1 yxz abc >>
+              ^io.input-link <il>
+              ^superstate <ss>)
+   (<ss> ^fqx.<odir>.open itit
+         ^rrrrgg.<dir>.forward <odir>)
+   (<il> ^direction <dir>
+         ^smell.distance 1
+         ^blocked.forward yes
+        -^radar.tank
+         ^missiles { > 0 <m> })
+-->
+   # (write(crlf) |Shoot in front at enemy - blocked in open space.|)
+   (<s> ^operator <o> + =, >)
+   (<o> ^yyjjkk oopp
+        ^actions.fire.weapon missile)}

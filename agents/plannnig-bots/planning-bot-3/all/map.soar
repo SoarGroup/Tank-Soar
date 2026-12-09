@@ -1,0 +1,133 @@
+#echo "\nLoading all/map.soar"
+
+##### compute current square 
+
+sp {all*map*curent-square
+   (state <s> ^superstate nil
+              ^io.input-link <il>
+              ^map.square <cs>)
+   (<il> ^x <x>
+         ^y <y>)
+   (<cs> ^x <x>
+         ^y <y>)
+-->
+   (<s> ^square <cs>)}
+
+######################mark using radar
+
+sp {map*mark-object
+   (state <s> ^superstate nil
+              ^map <m>
+              ^io.input-link <io>
+              ^square <cs>
+              ^radar-map.<dir> <dirr>
+             -^predicting true)
+   (<dirr> ^<pos> <pss>
+           ^sx <sx>
+           ^sy <sy>)
+   (<pss> ^x <dx>
+          ^y <dy>)
+   (<io> ^radar.{ <type> << tank energy health missiles obstacle open >> } <ob>
+         ^direction <dir>)
+   (<ob> ^distance <d>
+         ^position <pos>)
+   (<cs> ^x <x>
+         ^y <y>)
+-->
+   (<m> ^<type> <obs>)
+   (<obs> ^x (+ (+ <x> (* <sx> <d>)) <dx>)
+          ^y (+ (+ <y> (* <sy> <d>)) <dy>))}
+
+sp {map*mark-object*set
+   :o-support
+   (state <s> ^map <m>
+             -^predicting true)
+   (<m> ^{<type> << obstacle health energy open tank missiles >>} <obs>
+        ^square <sq>)
+   (<sq> ^x <x> 
+         ^y <y>
+        -^<type> *yes*)
+   (<obs> ^x <x> 
+          ^y <y>)
+-->
+   (<sq> ^<type> *yes*)}
+
+sp {map*clean*missiles
+   :o-support
+   (state <s> ^superstate nil
+              ^map <m>)
+   (<m> ^square <sq>
+        ^open <obs>)
+ -{(<m> ^missiles <mm>)
+   (<mm> ^x <x> 
+         ^y <y>)}
+   (<sq> ^x <x> 
+         ^y <y>
+         ^missiles *yes*)
+   (<obs> ^x <x> 
+          ^y <y>)
+-->
+   (<sq> ^missiles *yes* -)}
+
+sp {map*clean*tank
+   :o-support
+   (state <s> ^superstate nil
+              ^map <m>)
+   (<m> ^square <sq>
+        ^open <obs>)
+ -{(<m> ^tank <mm>)
+   (<mm> ^x <x> 
+         ^y <y>)}
+   (<sq> ^x <x> 
+         ^y <y>
+         ^tank *yes*)
+   (<obs> ^x <x> 
+          ^y <y>)
+-->
+   (<sq> ^tank *yes* -)}
+
+sp {map*clean*missile*occupied
+   :o-support
+   (state <s> ^superstate nil
+              ^io.input-link <il>
+              ^square <cs>)
+   (<cs> ^missiles *yes*)
+-->
+   (<cs> ^missiles *yes* -)}
+
+sp {map*clean*tank*occupied
+   :o-support
+   (state <s> ^superstate nil
+              ^io.input-link <il>
+              ^square <cs>)
+   (<cs> ^tank *yes*)
+-->
+   (<cs> ^tank *yes* -)}
+
+
+sp {map*mark-open*set*there
+   :o-support
+   (state <s> ^superstate nil
+              ^square <sq>)
+   (<sq> -^open *yes*)
+-->
+   (<sq> ^open *yes*)}
+
+sp {map*mark-energy*set*there
+   :o-support
+   (state <s> ^superstate nil
+              ^io.input-link.energyrecharger yes
+              ^square <sq>)
+   (<sq> -^energy *yes*)
+-->
+   (<sq> ^energy *yes*)}
+
+sp {map*mark-health*set*there
+   :o-support
+   (state <s> ^superstate nil
+              ^io.input-link.healthrecharger yes
+              ^square <sq>)
+   (<sq> -^health *yes*)
+-->
+   (<sq> ^health *yes*)}
+

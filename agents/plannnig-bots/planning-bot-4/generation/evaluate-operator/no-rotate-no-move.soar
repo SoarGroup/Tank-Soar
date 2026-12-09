@@ -1,0 +1,71 @@
+echo "\nLoading evaluate-operator/no-rotate-no-move.soar"
+                
+sp {apply*no-rotate-no-move*blocked-incoming
+   (state <s> ^predicting true
+              ^operator <o1>
+              ^square <sq>
+              ^world-dynamics <wd>)
+   (<o1> ^name tank-soar-operator
+         ^actions.move none
+         ^actions.rotate none)
+-->
+   (write (crlf) |move none, rotate none.| <sq>)
+   (<wd> ^blocked <b>
+         ^new-square <sq>
+         ^incoming <ii>)}
+
+sp {apply*no-move*incoming*remove
+   (state <s> ^predicting true
+              ^operator <o1>
+              ^io.input-link.incoming <i>
+              ^world-dynamics <wd>)
+   (<o1> ^name tank-soar-operator
+         ^actions.move none
+         ^actions.rotate none)
+   (<i> ^<att> <val>)
+   (<wd> ^incoming <ii>)
+  -(<ii> ^<att>)
+   -->
+#   (write | Incoming NOT move | <att> |: | <val>)
+   (<i> ^<att> <val> -)
+   (<ii> ^<att> <val>)}
+
+sp {apply*move*incoming*no-rotate-no-move
+   (state <s> ^predicting true
+              ^operator <o1>
+              ^io.input-link.incoming <i>
+              ^world-dynamics.incoming <ii>)
+   (<o1> ^name tank-soar-operator
+         ^actions.move none
+         ^actions.rotate none)
+   (<ii> ^<att> <val>)
+   -->
+   (<i> ^<att> <val>)}
+
+sp {apply*move*blocked*remove*no-rotate-no-move
+   (state <s> ^predicting true
+              ^operator <o1>
+              ^world-dynamics.blocked <bb>
+              ^io.input-link.blocked <b>)
+   (<o1> ^name tank-soar-operator
+         ^actions.move none
+         ^actions.rotate none)
+   (<b> ^<att> <value>)
+  -(<bb> ^<att>)
+   -->
+   (<b> ^<att> <value> -)
+   (<bb> ^<att> <value>)
+} 
+
+sp {apply*move*blocked*add*none
+   (state <s> ^predicting true
+              ^operator <o1>
+              ^world-dynamics.blocked <bb>
+              ^io.input-link.blocked <b>)
+   (<o1> ^name tank-soar-operator
+         ^actions.move none
+         ^actions.rotate none)
+   (<bb> ^<att> <value>)
+   -->
+   (<b> ^<att> <value>)
+}  

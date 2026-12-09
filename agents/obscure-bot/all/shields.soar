@@ -1,0 +1,21 @@
+#echo "\nLoading all/shields.soar "
+
+sp {oojjeewg*shields-on
+   :i-support
+   (state <s> ^yyjjkk << yxz abc jkl >>
+              ^operator.actions <a>
+              ^io.input-link <il>)
+   (<il> ^incoming.<dir> yes
+         ^shield-status off)
+-->
+   (<a> ^shields.switch on)}
+
+sp {oojjeewg*shields-off
+   :i-support
+   (state <s> ^yyjjkk << yxz abc jkl >>
+              ^operator.actions <a>
+              ^io.input-link <il>)
+   (<il> -^incoming.<dir> yes
+          ^shield-status on)
+-->
+   (<a> ^shields.switch off)}

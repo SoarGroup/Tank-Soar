@@ -1,0 +1,11 @@
+source _first-load.soar
+pushd all
+source all_source.soar
+popd
+pushd elaborations
+source elaborations_source.soar
+popd
+source generation.soar
+pushd generation
+source generation_source.soar
+popd

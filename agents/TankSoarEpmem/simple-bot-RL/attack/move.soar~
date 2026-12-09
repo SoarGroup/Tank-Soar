@@ -1,0 +1,34 @@
+sp {attack*propose*move
+   (state <s> ^name attack
+              ^io.input-link <input>)
+   (<input> ^blocked.forward no)
+-->
+   (<s> ^operator <o> +)
+   (<o> ^name move
+        ^actions.move.direction forward)}
+
+gp {attack*RL*move*incoming
+   (state <s> ^name attack
+              ^tank-distance [ short medium long ]
+              ^operator <o> +
+              ^io.input-link <input>)
+   (<o> ^name move)
+   (<input> ^blocked <b> 
+            ^incoming <in> 
+            ^radar.tank.position [ left center right ])
+   (<b> ^[ left right backward ] [ yes no ])
+   (<in> ^[ left right forward backward ] yes)
+-->
+   (<s> ^operator <o> = 0)}
+
+gp {attack*RL*move*not-incoming
+   (state <s> ^name attack
+              ^tank-distance [ short medium long ]
+              ^operator <o> +
+              ^io.input-link <input>)
+   (<o> ^name move)
+   (<input> ^blocked.[ left right backward ] [ yes no ]
+           -^incoming.<dir> yes
+            ^radar.tank.position [ left center right ])
+-->
+   (<s> ^operator <o> = 0)}

@@ -1,0 +1,3 @@
+pushd TankSoarDefault
+source TankSoarDefault_source.soar
+popd

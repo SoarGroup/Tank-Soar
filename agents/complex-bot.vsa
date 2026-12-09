@@ -1,0 +1,45 @@
+VERSION 4
+\complex-bot\complex-bot.dm
+0	ROOT complex-bot complex-bot 1
+1	0	FOLDER all all 2
+2	1	OPERATOR fire-missile fire-missile.soar 3
+3	1	OPERATOR init init.soar 4
+4	1	OPERATOR map map.soar 5
+5	1	OPERATOR map-energy map-energy.soar 6
+6	1	OPERATOR map-health map-health.soar 7
+7	1	OPERATOR radar radar.soar 8
+8	1	OPERATOR remove-sound remove-sound.soar 9
+9	1	OPERATOR resurrect resurrect.soar 10
+10	1	OPERATOR shields shields.soar 11
+11	1	OPERATOR turn turn.soar 12
+12	1	OPERATOR wait wait.soar 13
+13	0	FOLDER elaborations elaborations 14
+14	13	FOPERATOR elaborations elaborations.soar 15
+15	13	FOPERATOR output output.soar 16
+16	13	FOPERATOR top-state top-state.soar 17
+17	0	OPERATOR _first-load _first-load.soar 18
+18	0	HLOPERATOR attack attack.soar attack 131 19
+19	18	FOPERATOR elaborations elaborations.soar 20
+20	18	OPERATOR fire-missile fire-missile.soar 21
+21	18	OPERATOR move move.soar 22
+22	18	OPERATOR slide-out-of-attack slide-out-of-attack.soar 23
+23	18	OPERATOR turn turn.soar 24
+24	18	OPERATOR wait wait.soar 25
+25	0	HLOPERATOR chase chase.soar chase 120 26
+26	25	FOPERATOR elaborations elaborations.soar 27
+27	25	OPERATOR move move.soar 28
+28	25	OPERATOR turn turn.soar 29
+29	0	HLOPERATOR retreat retreat.soar retreat 126 30
+30	29	FOPERATOR elaborations elaborations.soar 31
+31	29	OPERATOR move move.soar 32
+32	29	OPERATOR wait wait.soar 33
+33	0	HLOPERATOR wander wander.soar wander 18 34
+34	33	FOPERATOR elaborations elaborations.soar 35
+35	33	OPERATOR charge charge.soar 36
+36	33	OPERATOR move move.soar 37
+37	33	OPERATOR move-to-energy move-to-energy.soar 38
+38	33	OPERATOR move-to-health move-to-health.soar 39
+39	33	OPERATOR move-to-missiles move-to-missiles.soar 40
+40	33	OPERATOR record-sound record-sound.soar 41
+41	33	OPERATOR turn turn.soar 42
+END

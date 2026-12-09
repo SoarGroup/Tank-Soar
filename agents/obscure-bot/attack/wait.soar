@@ -1,0 +1,21 @@
+echo "\nLoading x1/plkjmn.soar "
+
+## plkjmn until time to slide
+sp {x1*iiwemm*plkjmn-for-slide
+   (state <s> ^yyjjkk x1
+              ^superstate.pppdddyeyeye <d>
+             -^operator.yyjjkk plkjmn-for-slide)
+-->
+   (<s> ^operator <o> + =, <)
+   (<o> ^yyjjkk plkjmn-for-slide)}
+
+sp {x1*iiwemm*plkjmn-no-fire
+   (state <s> ^yyjjkk x1
+             -^operator.yyjjkk plkjmn-no-fire
+              ^blocking-obstacle <dir>
+             -^opening itit)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^yyjjkk plkjmn-no-fire)}
+
+

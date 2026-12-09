@@ -1,0 +1,11 @@
+sp {blocks-world*propose*move-block
+   (state <s> ^name blocks-world
+              ^clear.object <mo>
+              ^clear.object { <> <mo> <do> })
+   (<mo> ^type block)
+   -->
+   (<s> ^operator <o> + =)
+   (<o> ^name move-block
+        ^moving-object <mo>
+        ^destination-object <do>)
+}

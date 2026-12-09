@@ -1,0 +1,38 @@
+###Propose Move Operator
+## If the state is attack and there is a tank on radar that is not in the center, and there is not a tank in the
+## center, then propose the move operator in the direction of the tank.
+
+
+sp {attack*propose*slide
+   (state <s> ^name attack
+              ^io.input-link.blocked.<dir> no)
+-->
+   (<s> ^operator <o> +)
+   (<o> ^name slide
+        ^actions.move.direction <dir>)}
+
+gp {attack*RL*slide
+   (state <s> ^name attack
+              ^tank-distance [ short medium long ]
+              ^operator <o> +
+              ^io.input-link <input>)
+   (<o> ^name slide
+        ^actions.move.direction [ left right forward backward ])
+   (<input> ^blocked.[ left right backward ] [ yes no ]
+            ^incoming.[ left right forward backward ] yes
+            ^radar.tank.position [ left center right ])
+-->
+   (<s> ^operator <o> = 0)}
+
+gp {attack*RL*slide*not-incoming
+   (state <s> ^name attack
+              ^tank-distance [ short medium long ]
+              ^operator <o> +
+              ^io.input-link <input>)
+   (<o> ^name slide
+        ^actions.move.direction [ left right forward backward ])
+   (<input> ^blocked.[ left right backward ] [ yes no ]
+           -^incoming.<dir> yes
+            ^radar.tank.position [ left center right ])
+-->
+   (<s> ^operator <o> = 0)}

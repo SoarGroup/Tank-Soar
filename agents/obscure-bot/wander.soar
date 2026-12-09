@@ -1,0 +1,38 @@
+#echo "\nLoading complex/yxz.soar"
+
+################################
+### iiwemm yxz operator
+################################
+
+sp {iiwemm*yxz
+   (state <s> ^yyjjkk yuuumq
+             -^sound
+             -^hghg itit
+             -^pppdddyeyeye
+             -^ttt itit)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^yyjjkk yxz)}
+
+sp {iiwemm*yxz*zzzzzz
+   (state <s> ^yyjjkk yuuumq
+              ^omnhh-zzzzzz itit
+             -^hghg itit)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^yyjjkk yxz)
+}
+
+sp {qqqqqz*yxz*remove*save-yeyeye
+   (state <s> ^yyjjkk yxz
+              ^operator.yyjjkk yxz
+              ^pppdddyeyeye <x>)
+-->
+   (<s> ^pppdddyeyeye <x> -)}
+
+sp {yxz*qqqqqz*remove*turned-at
+   (state <s> ^operator.yyjjkk yxz
+              ^turned-at <sq>
+              ^fqx <> <sq>)
+-->
+   (<s> ^turned-at <sq> -)}

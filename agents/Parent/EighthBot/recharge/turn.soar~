@@ -1,0 +1,43 @@
+#echo "\nLoading recharge/turn.soar"
+#
+#################################
+#### Propose Turn operator if sitting on resource and health/energy is not at least 95% (flexible)
+####    Be carefule though, as setting to 100% may make it wait forever, as a tax may cause it to never leave
+####   
+#################################
+#
+### NOTE: may need to bump test to below 1000 if energy is close enough (mabye 950?)
+#
+#sp {recharge*propose*turn
+#   (state <s> ^name recharge
+#              ^io.input-link <il>)
+#   (<il>  ^blocked <b>)
+#   (<b>  ^ { << left right >> <dir> } no)
+#-->
+#   (<s> ^operator <o> + =)
+#   (<o> ^name turn
+#        ^actions.rotate.direction <dir>)
+#   (write | <crlf> Turning while recharging to scan for enemies|)}
+#
+##if left & right squares are blocked, just wait (turning is useless)
+#sp {recharge*propose*wait
+#   (state <s> ^name recharge
+#              ^io.input-link.blocked <b>)
+#   (<b> ^left yes ^right yes)
+#-->
+#   (<s> ^operator <o> + =)
+#   (<o> ^name wait)
+#   (write | <crlf> Waiting while recharging|)}
+#
+##
+##sp {explore*propose*default-wait*health-gathering
+##   (state <s> ^name explore
+##              ^io.input-link <il>)
+##   (<il> ^healthrecharger yes
+##         ^health < 950
+##        -^blocked << left right >>  yes)
+##-->
+##   (<s> ^operator <o> + >)
+##   (<o> ^name wait)
+##   (write |Recharging Health - waiting|)}
+#

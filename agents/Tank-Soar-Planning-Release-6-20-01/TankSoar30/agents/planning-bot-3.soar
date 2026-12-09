@@ -1,0 +1,3 @@
+pushd planning-bot-3
+source planning-bot-3_source.soar
+popd

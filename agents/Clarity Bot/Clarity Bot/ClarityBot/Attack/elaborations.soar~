@@ -1,0 +1,8 @@
+sp {attack*firemissile
+   :i-support
+   (state <s> ^name attack
+              ^io.input-link.missiles > 0
+              ^operator <o>)
+-->
+   (<o> ^actions.fire.weapon missile)
+}

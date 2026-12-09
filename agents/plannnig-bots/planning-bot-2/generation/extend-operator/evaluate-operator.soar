@@ -1,0 +1,12 @@
+
+sp {generation*propose*evaluate-operator*extensions
+   (state <s> ^name extend-operator
+              ^superoperator <so>)
+   (<so> ^created true)
+  -{(<s> ^evaluation <e>)
+    (<e> ^superoperator <so>
+         ^value true)}
+-->
+   (<s> ^operator <o> + =, >)
+   (<o> ^name evaluate-operator
+        ^superoperator <so>)}

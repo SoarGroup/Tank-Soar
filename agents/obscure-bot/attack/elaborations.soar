@@ -1,0 +1,35 @@
+echo "\nLoading x1/elaborations.soar"
+
+
+sp {x1*oojjeewg*blocking*obstacle
+   (state <s> ^yyjjkk x1
+              ^io.input-link.radar <r>)
+   (<r> ^tank <t>
+       -^tank.position center
+        ^obstacle <ob>)
+   (<t> ^position { << left right >> <dir> }
+        ^distance <d>)
+   (<ob> ^position <dir>
+         ^distance < <d>)
+-->
+   (<s> ^blocking-obstacle <dir>)}
+
+sp {x1*oojjeewg*opening*ahead
+   (state <s> ^yyjjkk x1
+              ^io.input-link.radar <r>)
+   (<r> ^tank.distance <d>
+        ^open <op>)
+   (<op> ^position << left right >>
+         ^distance { > 0 < <d> })
+-->
+   (<s> ^opening itit)}
+
+sp {x1*oojjeewg*shields-on
+   :i-support
+   (state <s> ^yyjjkk x1
+              ^operator.actions <a>
+              ^io.input-link.shield-status off)
+-->
+   (<a> ^shields.switch on)}
+
+

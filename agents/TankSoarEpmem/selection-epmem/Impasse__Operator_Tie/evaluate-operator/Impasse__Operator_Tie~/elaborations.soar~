@@ -1,0 +1,11 @@
+sp {evaluate-operator*double*tie
+   (state <s> ^impasse tie
+              ^quiescence t
+              ^attribute operator
+              ^superstate <ss>)
+   (<ss> ^name evaluate-operator
+         ^desired <d>)
+-->
+   (write (crlf) |Partial Failure - a second tie|)
+   (<ss> ^partial-failure <d>)
+}

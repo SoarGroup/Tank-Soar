@@ -1,0 +1,3 @@
+pushd ClarityBot
+source ClarityBot_source.soar
+popd

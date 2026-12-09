@@ -1,0 +1,28 @@
+echo "\nLoading abc/move.soar"
+
+sp {abc*iiwemm*move
+   (state <s> ^yyjjkk abc
+              ^direction <dir>
+              ^top-state.one-two.<dir> <ndir>
+             -^direction <ndir>
+             -^three-four <ndir>
+              ^io.input-link.blocked.<ndir> no)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^yyjjkk move
+        ^actions.move.direction <ndir>)}
+
+sp {abc*iiwemm*move*away
+   (state <s> ^yyjjkk abc
+              ^direction <dir>)
+  -(<s> ^top-state.one-two.<dir> <ndir>
+       -^direction <ndir>
+       -^three-four <ndir>
+        ^io.input-link.blocked.<ndir> no)
+   (<s> ^top-state.mamama-direction.<dir> <odir>
+        ^io.input-link.blocked.<odir> no)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^yyjjkk move
+        ^actions.move.direction <odir>)}
+

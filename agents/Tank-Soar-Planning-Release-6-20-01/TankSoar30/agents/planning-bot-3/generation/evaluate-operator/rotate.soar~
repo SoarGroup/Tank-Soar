@@ -1,0 +1,226 @@
+sp {apply*rotate
+   (state <s> ^predicting true
+              ^operator <o1>
+              ^io.input-link <io>
+              ^direction-map.<dir>.<tdir> <ndir>
+              ^world-dynamics <wd>)
+   (<o1> ^name tank-soar-operator
+         ^direction <dir>
+         ^actions.rotate.direction <tdir>)
+   (<io> ^direction <dir>)
+   -->
+   (<wd> ^updated-direction yes
+         ^incoming <i>
+         ^blocked <b>)
+   (<io> ^direction <dir> -
+         ^direction <ndir>)
+}
+sp {apply*rotate*none
+   (state <s> ^predicting true
+              ^operator <o1>
+              ^io.input-link <io>
+              ^world-dynamics <wd>)
+   (<o1> ^name tank-soar-operator
+         ^actions.rotate none)
+   (<io> ^direction <dir>)
+  -(<wd> ^new-direction)
+   -->
+   (<wd> ^updated-direction yes
+         ^new-direction <dir>)
+   (<io> ^direction <dir> -)
+}
+
+sp {apply*rotate-direction*no-rotate
+   (state <s> ^predicting true
+              ^operator <o1>
+              ^io.input-link <io>
+              ^world-dynamics.new-direction <ns>)
+   (<o1> ^name tank-soar-operator
+         ^actions.rotate none)
+   -->
+   (write (crlf) |Re-establish | <ns>)
+   (<io> ^direction <ns>)}
+####### BLOCKED 
+
+
+sp {apply*rotate*blocked*remove
+   (state <s> ^predicting true
+              ^operator <o>
+              ^io.input-link.blocked <b>
+              ^world-dynamics <wd>)
+   (<o> ^name tank-soar-operator
+        ^actions.rotate.direction)
+   (<b> ^<att> <val>)
+   (<wd> ^blocked <bb>)
+  -(<bb> ^<att>)
+   -->
+#  (write | Blocked rotate | <att> |: | <val>)
+   (<b> ^<att> <val> -)
+   (<bb> ^<att> <val>)
+}
+
+sp {apply*rotate*blocked*left*forward
+   (state <s> ^predicting true
+              ^world-dynamics.blocked.left <l>
+              ^operator <o1>
+              ^io.input-link.blocked <blocked>)
+   (<o1> ^name tank-soar-operator
+         ^direction <dir>
+         ^actions.rotate.direction left)
+-->
+   (<blocked> ^forward <l>)
+}
+
+sp {apply*rotate*blocked*left*left
+   (state <s> ^predicting true
+              ^world-dynamics.blocked.backward <b>
+              ^operator <o1>
+              ^io.input-link.blocked <blocked>)
+   (<o1> ^name tank-soar-operator
+         ^direction <dir>
+         ^actions.rotate.direction left)
+-->
+   (<blocked> ^left  <b>)
+}
+
+sp {apply*rotate*blocked*left*backward
+   (state <s> ^predicting true
+              ^world-dynamics.blocked.right <r>
+              ^operator <o1>
+              ^io.input-link.blocked <blocked>)
+   (<o1> ^name tank-soar-operator
+         ^direction <dir>
+         ^actions.rotate.direction left)
+-->
+   (<blocked> ^backward <r>)
+}
+
+sp {apply*rotate*blocked*left*right
+   (state <s> ^predicting true
+              ^world-dynamics.blocked.forward <f>
+              ^operator <o1>
+              ^io.input-link.blocked <blocked>)
+   (<o1> ^name tank-soar-operator
+         ^direction <dir>
+         ^actions.rotate.direction left)
+-->
+   (<blocked> ^right <f>)
+}
+
+sp {apply*rotate*blocked*right*forward
+   (state <s> ^predicting true
+              ^world-dynamics.blocked.right <r>
+              ^operator <o1>
+              ^io.input-link.blocked <blocked>)
+   (<o1> ^name tank-soar-operator
+         ^direction <dir>
+         ^actions.rotate.direction right)
+-->
+   (<blocked> ^forward <r>)
+}
+
+sp {apply*rotate*blocked*right*right
+   (state <s> ^predicting true
+              ^world-dynamics.blocked.backward <b>
+              ^operator <o1>
+              ^io.input-link.blocked <blocked>)
+   (<o1> ^name tank-soar-operator
+         ^direction <dir>
+         ^actions.rotate.direction right)
+-->
+   (<blocked> ^right <b>)
+}
+
+sp {apply*rotate*blocked*right*backward
+   (state <s> ^predicting true
+              ^world-dynamics.blocked.left <l>
+              ^operator <o1>
+              ^io.input-link.blocked <blocked>)
+   (<o1> ^name tank-soar-operator
+         ^direction <dir>
+         ^actions.rotate.direction right)
+-->
+   (<blocked> ^backward <l>)
+}
+
+sp {apply*rotate*blocked*right*left
+   (state <s> ^predicting true
+              ^world-dynamics.blocked.forward <f>
+              ^operator <o1>
+              ^io.input-link.blocked <blocked>)
+   (<o1> ^name tank-soar-operator
+         ^direction <dir>
+         ^actions.rotate.direction right)
+-->
+   (<blocked> ^left <f>)
+}
+
+#### Incoming
+
+sp {apply*rotate*incoming*remove
+   (state <s> ^predicting true
+              ^operator <o>
+              ^io.input-link.incoming <i>
+              ^world-dynamics <wd>)
+   (<o> ^name tank-soar-operator
+         ^actions.rotate.direction)
+   (<i> ^<att> <val>)
+   (<wd> ^incoming <ii>)
+  -(<ii> ^<att>)
+   -->
+ #  (write | Incoming rotate | <att> |: | <val>)
+   (<i> ^<att> <val> -)
+   (<ii> ^<att> <val>)
+}
+
+sp {apply*rotate*incoming*right
+   (state <s> ^predicting true
+              ^operator <o>
+              ^io.input-link.incoming <i>
+              ^world-dynamics.incoming <ii>)
+   (<o> ^name tank-soar-operator
+        ^actions.rotate.direction right)
+   (<ii> ^forward <f>
+         ^left <l>
+         ^right <r>
+         ^backward <b>)
+   -->
+   (write | Rotate Incomings right.|)
+   (<i> ^forward <r>
+        ^left <f>
+        ^right <b>
+        ^backward <l>)
+}
+
+sp {apply*rotate*incoming*left
+   (state <s> ^predicting true
+              ^operator <o>
+              ^io.input-link.incoming <i>
+              ^world-dynamics.incoming <ii>)
+   (<o> ^name tank-soar-operator
+        ^actions.rotate.direction left)
+   (<ii> ^forward <f>
+         ^left <l>
+         ^right <r>
+         ^backward <b>)
+   -->
+   (write | Rotate Incomings left.|)
+   (<i> ^forward <l>
+        ^left <b>
+        ^right <f>
+        ^backward <r>)
+}
+
+
+#######Tank Detected#########
+sp {apply*rotate*remove*radar
+   (state <s> ^predicting true
+              ^operator <o>
+              ^io.input-link <il>
+              ^world-dynamics.bounced false)
+   (<il> ^radar <r>)
+   (<o> ^name tank-soar-operator
+        ^actions.rotate.direction << left right >>)
+   -->
+   (<il> ^radar <r> -)
+}

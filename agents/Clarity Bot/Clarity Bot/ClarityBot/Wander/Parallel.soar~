@@ -1,0 +1,9 @@
+#Turn off radar if it's on and we're wandering
+sp {wander*radar-off
+   :i-support
+   (state <s> ^name wander
+              ^operator <o>
+              ^io.input-link.radar-status on)
+-->
+   (<o> ^actions.radar.switch off)
+}

@@ -1,0 +1,63 @@
+echo "\nLoading evaluate-operator/shields"
+
+sp {apply*shields*wd*change
+   (state <s> ^predicting true
+              ^operator <o1>
+              ^io.input-link <io>
+              ^world-dynamics <wd>)
+  -(<wd> ^shields)
+   (<io> ^shield-status <ss>)
+   (<o1> ^name tank-soar-operator
+         ^actions.shields.switch { <> <ss> <nss> })
+   -->
+   (<wd> ^shields <nss>)
+   (<io> ^shield-status <ss> -)}
+
+sp {apply*shields*wd*nochange
+   (state <s> ^predicting true
+              ^operator <o1>
+              ^io.input-link <io>
+              ^world-dynamics <wd>)
+  -(<wd> ^shields)
+   (<io> ^shield-status <ss>)
+   (<o1> ^name tank-soar-operator
+         ^actions.shields.switch <ss>)
+   -->
+   (<wd> ^shields <ss>)
+   (<io> ^shield-status <ss> -)}
+
+sp {apply*shields*wd*none
+   (state <s> ^predicting true
+              ^operator <o1>
+              ^io.input-link <io>
+              ^world-dynamics <wd>)
+  -(<wd> ^shields)
+   (<io> ^shield-status <ss>)
+   (<o1> ^name tank-soar-operator
+         ^actions.shields none)
+   -->
+   (<wd> ^shields <ss>)
+   (<io> ^shield-status <ss> -)}
+
+sp {apply*shields*change
+   (state <s> ^predicting true
+              ^operator <o>
+              ^io.input-link <io>
+              ^world-dynamics.shields <ss>)
+   (<o> ^name tank-soar-operator
+        ^actions.shields)
+   -->
+   (<io> ^shield-status <ss>)}
+
+sp {apply*shields*on*consume-energy*already-on
+   (state <s> ^predicting true
+              ^operator <o1>
+              ^io.input-link <io>
+              ^world-dynamics.shields on)
+   (<io> ^energy <e>
+         ^energyrecharger no)
+   (<o1> ^name tank-soar-operator
+         ^energy <e>)
+   -->
+   (<io> ^energy <e> -
+                (- <e> 20))}

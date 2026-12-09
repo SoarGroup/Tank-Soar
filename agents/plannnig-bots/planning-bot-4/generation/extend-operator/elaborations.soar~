@@ -1,0 +1,54 @@
+sp {extend-operator*elaborate*state*superoperator
+   (state <s> ^name extend-operator
+              ^superstate.operator.superoperator <so>)
+  -->
+   (<s> ^supersuperoperator <so>)}
+   
+#Fake out subgoal so thinks it is just below top state.
+sp {extend-operator*elaborate*state*superstate
+   (state <s> ^name extend-operator
+              ^superstate.superstate { <> nil <ss> })
+  -->
+   (<s> ^superstate <ss>)}
+   
+sp {extend-operator*elaborate*state
+   (state <s> ^name extend-operator)
+-->
+   (<s> ^name generation
+        ^secondary-action-schema  <af>
+                                       <arp>
+                                       <as>
+        ^radar-power-values 0 13)
+   (<arp> ^action radar-power
+          ^other-action fire shields
+          ^parameter none
+          ^attribute setting
+          ^values 0 
+                   # 1 2 3 4 5 6 7 8 9 10 11 12 
+                                                13
+                                                )
+  (<af> ^action fire
+        ^other-action radar-power shields
+        ^parameter missiles
+        ^attribute weapon
+        ^values missile none)
+  (<as> ^action shields
+        ^other-action radar-power fire
+        ^parameter energy
+        ^attribute switch
+        ^values off on)
+}
+
+
+sp {elaborate*finish-extend*final
+   (state <s> ^name extend-operator
+             #^operator.name finish-extend
+              ^superstate.operator.superoperator <so>)
+   (<so> ^actions.shields
+         ^actions.fire
+         ^actions.radar-power
+         ^actions.move
+         ^actions.rotate)
+   -->
+   (<so> ^extended true)
+}

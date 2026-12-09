@@ -1,0 +1,139 @@
+sp {tanksoar*compare*equal-evaluation-indifferent 
+   :default
+   (state <s> ^name tanksoar 
+              ^desired <d>
+              ^operator <o1> +
+              ^operator { <> <o1> <o2> } +)
+   (<o1> ^numeric-value { <> 0 <v> })
+   (<o2> ^numeric-value <v>)
+ - (<d> ^equal not-indifferent)
+   -->
+   (<s> ^operator <o1> = <o2>)}   
+
+###
+### Generate operator preferences based on their evaluations and info 
+### as to whether higher or lower evaluations are better.
+
+sp {tanksoar*reject*none
+   :default
+   (state <s> ^name tanksoar 
+              ^io.input-link <il>
+              ^superstate nil
+              ^operator <o> +)
+   (<il> -^energyrecharger yes
+         -^healthrecharger yes)
+   (<o> ^actions <a1> <a2> <a3> <a4> <a5>)
+   (<a1> ^rotate none)
+   (<a2> ^shields none)
+   (<a3> ^radar-power none)
+   (<a4> ^move none)
+   (<a5> ^fire none)
+   -->
+   (<s> ^operator <o> -)}
+
+sp {tanksoar*compare*higher-evaluation-better*higher 
+   :default
+   (state <s> ^name tanksoar 
+              ^operator <o1> +
+              ^operator { <> <o1> <o2> } +
+              ^desired.better higher)
+   (<o1> ^numeric-value <v>)
+   (<o2> ^numeric-value < <v>)
+   -->
+   (<s> ^operator <o2> < <o1>)}
+
+sp {tanksoar*compare*higher-evaluation-better*lower
+   :default
+   (state <s> ^name tanksoar 
+              ^operator <o1> +
+              ^operator { <> <o1> <o2> } +
+              ^desired.better lower)
+   (<o1> ^numeric-value <v>)
+   (<o2> ^numeric-value < <v>)
+   -->
+   (<s> ^operator <o2> > <o1>)}
+
+###
+###      7.3.3.3 Computing symbolic evaluations
+###
+
+
+sp {tanksoar*compare*same-symbolic-evaluations-are-indifferent
+   :default
+   (state <s> ^name tanksoar 
+              ^operator <o1> +
+              ^operator { <> <o1> <o2> } +)
+   (<o1> ^symbolic-value <v>)
+   (<o2> ^symbolic-value <v>)
+   -->
+   (<s> ^operator <o1> = <o2>)}  
+
+sp {tanksoar*compare*success-evaluation-better-than-partial
+   :default
+   (state <s> ^name tanksoar 
+              ^operator <o1> +
+              ^operator { <> <o1> <o2> } +)
+   (<o1> ^symbolic-value success)
+   (<o2> ^symbolic-value partial-success)
+   -->
+   (<s> ^operator <o1> > <o2>)}  
+
+sp {tanksoar*compare*partial-failure-evaluation-better-than-failure
+   :default
+   (state <s> ^name tanksoar 
+              ^operator <o1> +
+              ^operator { <> <o1> <o2> } +)
+   (<o1> ^symbolic-value partial-failure)
+   (<o2> ^symbolic-value failure)
+   -->
+   (<s> ^operator <o1> > <o2>)}  
+
+sp {tanksoar*select*required-success-evaluation-becomes-required-preference
+   :default
+   (state <s> ^name tanksoar 
+              ^operator <o1> +)
+   (<o1> ^symbolic-value required-success)
+   -->
+   (<s> ^operator <o1> !)}
+
+sp {tanksoar*select*success-evaluation-becomes-best-preference
+   :default
+   (state <s> ^name tanksoar 
+              ^operator <o1> +)
+   (<o1> ^symbolic-value << partial-success success >>)
+   -->
+   (<s> ^operator <o1> >)}
+
+
+sp {tanksoar*select*indifferent-evaluation-becomes-indifferent-preference
+   :default
+   (state <s> ^name tanksoar 
+              ^operator <o1> +)
+   (<o1> ^symbolic-value indifferent)
+   -->
+   (<s> ^operator <o1> =)}
+
+sp {tanksoar*select*partial-failure-evaluation-becomes-worst-preference
+   :default
+   (state <s> ^name tanksoar 
+              ^operator <o1> +)
+   (<o1> ^symbolic-value partial-failure)
+   -->
+   (<s> ^operator <o1> <)}
+
+sp {tanksoar*select*failure-evaluation-becomes-reject-preference
+   :default
+   (state <s> ^name tanksoar 
+              ^operator <o1> +)
+   (<o1> ^symbolic-value failure)
+   -->
+   (<s> ^operator <o1> -)}
+
+sp {tanksoar*select*prohibit-failure-evaluation-becomes-prohibit-preference
+   :default
+   (state <s> ^name tanksoar 
+              ^operator <o1> +)
+   (<o1> ^symbolic-value prohibit-failure)
+   -->
+   (<s> ^operator <o1> ~)}
+

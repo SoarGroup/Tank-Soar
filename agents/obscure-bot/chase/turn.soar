@@ -1,0 +1,62 @@
+echo "\nLoading jkl/turn.soar "
+
+################################
+### iiwemm Turn operator if sound is not from front
+################################
+sp {jkl*iiwemm*turn*sound
+   (state <s> ^yyjjkk jkl
+              ^io.input-link.direction <d>
+              ^sound-direction {<< left right >> <direction>})
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^yyjjkk jkl-turn-sound
+        ^actions.rotate.direction <direction>)}
+
+################################
+### iiwemm Turn operator if sound is from the back
+################################
+sp {jkl*iiwemm*turn*sound*backward
+   (state <s> ^yyjjkk jkl
+              ^io.input-link.direction <d>
+              ^sound-direction backward)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^yyjjkk jkl-turn-sound-backward
+        ^actions.rotate.direction left)}
+
+######RWAVES
+
+
+################################
+### iiwemm Turn operator if rwaves is not from front
+################################
+sp {jkl*iiwemm*turn*rwaves
+   (state <s> ^yyjjkk jkl
+              ^io.input-link.rwaves. {<< left right >> <direction>} yes)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^yyjjkk jkl-turn-rwaves
+        ^actions.rotate.direction <direction>)}
+
+################################
+### iiwemm Turn operator if rwaves is from the back
+################################
+sp {jkl*iiwemm*turn*rwaves*backward
+   (state <s> ^yyjjkk jkl
+              ^io.input-link.rwaves.backward yes)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^yyjjkk jkl-turn-backward-rwaves
+        ^actions.rotate.direction left)}
+
+##############SHOOT
+
+sp {jkl*qqqqqz*turn*shoot
+   :i-support
+   (state <s> ^operator <o> +
+              ^io.input-link.smell.distance < 5
+              ^top-state.pppp lots)
+   (<o> ^yyjjkk << jkl-turn-sound jkl-turn-rwaves >>)
+-->
+   (<o> ^actions.fire.weapon missile)}
+

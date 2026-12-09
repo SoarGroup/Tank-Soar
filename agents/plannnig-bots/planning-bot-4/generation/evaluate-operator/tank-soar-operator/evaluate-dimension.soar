@@ -1,0 +1,651 @@
+echo "\nLoading tank-soar-operator/evaluate-dimension.soar"
+
+sp {tank-soar-operator*propose*evaluate-dimension
+   (state <s> ^name tank-soar-operator
+              ^superstate.evaluation.current-evaluation-structure <ces>)
+   (<ces> ^type <type>
+          ^checked false)
+   -->
+   (write |Dimension: | <type> | |)
+   (<s> ^operator <o> + =)
+   (<o> ^name evaluate-dimension
+        ^type <type>)
+}
+
+############ADD that you die if on recharger and get hit....
+#
+
+# Dimensions:
+#   (<d> ^die false
+#        ^energy 0
+#        ^exploration 0
+#        ^health 0
+#        ^hit-enemy false)
+##########################   SHIELDS
+
+sp {apply*evaluate-dimension*shields*on
+   (state <s> ^operator.name evaluate-dimension
+              ^superstate <ss>)
+   (<ss> ^io.input-link.shield-status on
+         ^game-constants.energy-shields <gces>
+         ^evaluation <e>)
+   (<e> ^dimensions <evd>
+        ^current-evaluation-structure <ces>)
+   (<evd> ^energy <energy>)
+   (<ces> ^checked false
+          ^type shields)
+   -->
+   (write |Shields -| <gces>)
+   (<evd> ^energy <energy> -
+          (- <energy> <gces>))
+   (<ces> ^checked false -
+                   true)
+}
+
+sp {apply*evaluate-dimension*shields*off
+   (state <s> ^operator.name evaluate-dimension
+              ^superstate <ss>)
+   (<ss> ^evaluation.current-evaluation-structure <ces>
+         ^io.input-link.shield-status off)
+   (<ces> ^checked false
+          ^type shields)
+   -->
+   (<ces> ^checked false -
+                   true)
+}
+
+###################       INCOMING
+
+sp {apply*evaluate-dimension*incoming
+   (state <s> ^operator.name evaluate-dimension
+              ^superstate <ss>)
+   (<ss> ^io.input-link.shield-status on
+         ^idirection yes
+         ^world-dynamics.updated-direction yes
+         ^game-constants.energy-shields-hit <gces>
+         ^evaluation <e>)
+   (<e> ^dimensions <evd>
+        ^current-evaluation-structure <ces>)
+   (<evd> ^energy <energy>)
+   (<ces> ^checked false
+          ^type incoming)
+   -->
+   (<evd> ^energy <energy> -
+                  (- <energy> <gces>))
+   (<ces> ^checked false -
+                   true)
+}
+
+sp {apply*evaluate-dimension*incoming*not
+   (state <s> ^operator.name evaluate-dimension
+              ^superstate <ss>)
+   (<ss>  ^io.input-link.incoming <in>
+          ^world-dynamics.updated-direction yes
+          ^evaluation.current-evaluation-structure <ces>)
+   (<in> ^backward no ^forward no ^right no ^left no)
+   (<ces> ^checked false
+          ^type incoming)
+   -->
+   (<ces> ^checked false -
+                   true)
+}
+
+sp {apply*evaluate-dimension*incoming*no-shields
+   (state <s> ^operator.name evaluate-dimension
+              ^superstate <ss>)
+   (<ss> ^io.input-link.shield-status off
+         ^idirection yes
+         ^world-dynamics.updated-direction yes
+         ^game-constants.health-hit <hh>
+         ^evaluation <e>)
+   (<e> ^dimensions <evd>
+        ^current-evaluation-structure <ces>)
+   (<evd> ^health <health>)
+   (<ces> ^checked false
+          ^type incoming)
+   -->
+   (<evd> ^health <health> -
+                  (- <health> <hh>))
+   (<ces> ^checked false -
+                   true)
+}
+
+################          WALL COLLISIONS
+sp {apply*evaluate-dimension*wall-collision*blocked
+   (state <s> ^operator.name evaluate-dimension
+              ^superstate <ss>)
+   (<ss> ^world-dynamics.bounced <> false
+         ^evaluation <e>)
+   (<e> ^dimensions <evd>
+        ^current-evaluation-structure <ces>)
+   (<ces> ^checked false
+          ^type wall-collision)
+   -->
+   (write | Collide with Wall. |)
+   (<evd> ^collide false -
+                         true)
+   (<ces> ^checked false -
+                   true)
+}
+
+sp {apply*evaluate-dimension*wall-collision*nomoved*open
+   (state <s> ^operator.name evaluate-dimension
+              ^superstate <ss>)
+   (<ss> ^evaluation.current-evaluation-structure <ces>
+         ^world-dynamics <wd>)
+   (<wd> ^bounced false
+         ^move-direction <> forward)
+   (<ces> ^checked false
+          ^type wall-collision)
+   -->
+   (<ces> ^checked false -
+                   true)
+}
+
+sp {apply*evaluate-dimension*wall-collision*nomove
+   (state <s> ^operator.name evaluate-dimension
+              ^superstate <ss>)
+   (<ss> ^evaluation.current-evaluation-structure <ces>
+         ^world-dynamics <wd>)
+   (<wd> ^bounced false
+         ^move-direction none)
+   (<ces> ^checked false
+          ^type wall-collision)
+   -->
+   (<ces> ^checked false -
+                   true)
+}
+
+# If move forward, give a boost
+
+sp {apply*evaluate-dimension*wall-collision*open*moved
+   (state <s> ^operator.name evaluate-dimension
+              ^superstate <ss>)
+   (<ss> ^game-constants.move-advantage <ma>
+         ^world-dynamics <wd>
+         ^evaluation <e>)
+   (<wd> ^move-direction forward
+         ^bounced false)
+   (<e> ^dimensions <evd>
+        ^current-evaluation-structure <ces>)
+   (<evd> ^exploration <energy>)
+   (<ces> ^checked false
+          ^type wall-collision)
+   -->
+   (<evd> ^exploration <energy> -
+          (+ <energy> <ma>))
+   (<ces> ^checked false -
+                   true)
+}
+
+## Add in some penalty to move to unknown square
+## Add in picking up missiles...
+
+################          ENERGY RECHARGER
+   
+sp {apply*evaluate-dimension*energy-recharger  
+   (state <s> ^operator.name evaluate-dimension
+              ^superstate <ss>)
+   (<ss> ^io.input-link.energy <= 900
+         ^game-constants.energy-recharge-per-turn <etd>
+         ^square.energy *yes*
+         ^evaluation <e>)
+   (<e> ^dimensions <evd>
+        ^current-evaluation-structure <ces>)
+   (<evd> ^energy <energy>)
+   (<ces> ^checked false
+          ^type energy-recharger)
+   -->
+   (write | Sitting on the recharger for +| <etd> | energy.|)
+   (<evd> ^energy <energy> -
+          (+ <energy> <etd>))
+   (<ces> ^checked false -
+                   true)
+}
+
+sp {apply*evaluate-dimension*energy-recharger*not-blocked
+   (state <s> ^operator.name evaluate-dimension
+              ^superstate <ss>)
+   (<ss> ^evaluation.current-evaluation-structure <ces>
+         ^square <sq>)
+   (<sq> -^energy *yes*)
+   (<ces> ^checked false
+          ^type energy-recharger)
+   -->
+   (write | Not on recharger.|)
+   (<ces> ^checked false -
+                   true)
+}
+
+sp {apply*evaluate-dimension*energy-recharger*full
+   (state <s> ^operator.name evaluate-dimension
+              ^superstate <ss>)
+   (<ss> ^evaluation.current-evaluation-structure <ces>
+         ^square.energy *yes*
+         ^io.input-link.energy > 900)
+   (<ces> ^checked false
+          ^type energy-recharger)
+   -->
+   (write | Sitting on the recharger but energy near 100%.|)
+   (<ces> ^checked false -
+                   true)
+}
+################           HEALTH RECHARGER
+   
+sp {apply*evaluate-dimension*health-recharger   
+   (state <s> ^operator.name evaluate-dimension
+              ^superstate <ss>)
+   (<ss> ^square.health *yes*
+         ^io.input-link.health < 900
+         ^game-constants.health-recharge-per-turn <etd>
+         ^evaluation <e>)
+   (<e> ^dimensions <evd>
+        ^current-evaluation-structure <ces>)
+   (<evd> ^health <health>)
+   (<ces> ^checked false
+          ^type health-recharger)
+   -->
+   (<evd> ^health <health> -
+          (+ <health> <etd>))
+   (<ces> ^checked false -
+                   true)
+}
+
+sp {apply*evaluate-dimension*health-recharger*not-blocked
+   (state <s> ^operator.name evaluate-dimension
+              ^superstate <ss>)
+   (<ss> ^evaluation.current-evaluation-structure <ces>
+         ^square <sq>)
+   (<sq> -^health *yes*)
+   (<ces> ^checked false
+          ^type health-recharger)
+   -->
+   (<ces> ^checked false -
+                   true)
+}
+
+sp {apply*evaluate-dimension*health-recharger*high-health
+   (state <s> ^operator.name evaluate-dimension
+              ^superstate <ss>)
+   (<ss> ^evaluation.current-evaluation-structure <ces>
+         ^square.health *yes*
+         ^io.input-link.health > 900)
+   (<ces> ^checked false
+          ^type health-recharger)
+   -->
+   (<ces> ^checked false -
+                   true)
+}
+
+################          RADAR
+#
+sp {apply*evaluate-dimension*radar*on
+   (state <s> ^operator.name evaluate-dimension
+              ^superstate <ss>)
+   (<ss> ^io.input-link <il>         
+         ^world-dynamics.updated-direction yes
+         ^game-constants.energy-radar-per-square <gces>
+         ^evaluation <e>)
+     (<e> ^dimensions <evd>
+          ^current-evaluation-structure <ces>)
+   (<il> ^radar-status on
+         ^radar-setting { <> 0 <n>})
+   (<evd> ^energy <energy>)
+   (<ces> ^checked false
+          ^type radar)
+   -->
+   (write |Compute Radar Energy Cost: | (- <energy> (* <n> <gces>)))
+   (<evd> ^energy <energy> -
+          (- <energy> (* <n> <gces>)))
+   (<ces> ^checked false -
+                   true)
+}
+sp {apply*evaluate-dimension*radar*on-nopower
+   (state <s> ^operator.name evaluate-dimension
+              ^superstate <ss>)
+   (<ss> ^io.input-link <il>
+          ^evaluation.current-evaluation-structure <ces>)
+   (<il> ^radar-status on
+         ^radar-setting 0)
+   (<ces> ^checked false
+          ^type radar)
+   -->
+   (write |Compute Radar Energy Cost: zero |)
+   (<ces> ^checked false -
+                   true)
+}
+
+
+sp {apply*evaluate-dimension*radar*off
+   (state <s> ^operator.name evaluate-dimension
+              ^superstate <ss>)
+   (<ss> ^evaluation.current-evaluation-structure <ces>
+         ^io.input-link.radar-status off)
+   (<ces> ^checked false
+          ^type << explore radar >>)
+   -->
+   (write | Radar Off |)
+   (<ces> ^checked false -
+                   true)
+}
+
+sp {apply*evaluate-dimension*radar*off*energy-0
+   (state <s> ^operator.name evaluate-dimension
+              ^superstate <ss>)
+   (<ss> ^evaluation.current-evaluation-structure <ces>
+         ^io.input-link.energy 0)
+   (<ces> ^checked false
+          ^type << explore radar >>)
+   -->
+   (write | Radar Distance 0 |)
+   (<ces> ^checked false -
+                   true)
+}
+
+####################             EXPLORE
+
+## This is used when there is no history of using radar 
+## in that direction from this square - so don't really
+## know how far it will go. 
+## Just assume goes to edge
+#sp {apply*evaluate-dimension*explore*on*first*dte
+#   (state <s> ^operator.name evaluate-dimension
+#              ^superstate <ss>)
+#   (<ss> ^distance-to-edge.<dir> <dte>
+#         ^io.input-link <il>
+#         ^square <sq>
+#         ^evaluation <e>)
+#   (<e> ^dimensions <evd>
+#        ^current-evaluation-structure <ces>)
+#   (<il> ^radar-status on
+#         ^direction <dir>
+#         ^radar-setting { >= <dte> <n> })
+#   (<evd> ^exploration <ex>)
+#   (<ces> ^checked false
+#          ^type explore)
+#   -->
+#   (write |Compute Exploration Addition: | (+ <ex> (* <dte> 20)) (crlf))
+#   (<evd> ^exploration <ex> -
+#                       (+ <ex> (* <dte> 20)))
+#   (<ces> ^checked false -
+#                   true)}
+
+sp {apply*evaluate-dimension*explore*on*first*zero
+   (state <s> ^operator.name evaluate-dimension
+              ^superstate <ss>)
+   (<ss> ^distance-to-edge.<dir> 0
+         ^io.input-link <il>
+         ^evaluation.current-evaluation-structure <ces>)
+   (<il> ^radar-status on
+         ^direction <dir>)
+   (<ces> ^checked false
+          ^type explore)
+   -->
+   (write |Compute Exploration Addition: zero | (crlf))
+   (<ces> ^checked false -
+                   true)}
+
+sp {apply*evaluate-dimension*explore*on*first*radar-short*zero
+   (state <s> ^operator.name evaluate-dimension
+              ^superstate <ss>)
+   (<ss> ^io.input-link <il>  
+         ^evaluation.current-evaluation-structure <ces>)
+   (<il> ^radar-status on
+         ^radar-setting 0)
+   (<ces> ^checked false
+          ^type explore)
+   -->
+   (write |Compute Exploration Short Addition: zero | (crlf))
+   (<ces> ^checked false -
+                   true)
+}
+
+
+############                MISSILE-HITS
+ 
+sp {apply*evaluate-dimension*missile-hit*miss*no-tank
+   (state <s> ^operator.name evaluate-dimension
+              ^superstate <ss>)
+   (<ss> ^evaluation.dimensions <evd>
+         ^tank-detected *no*
+         ^evaluation.current-evaluation-structure <ces>
+         ^world-dynamics.missile-active true)
+   (<evd> ^missiles <m>
+          ^hit-enemy unknown)
+   (<ces> ^checked false
+          ^type missile-hit)
+   -->
+   (write | Missile will miss - no tank detected no incoming.|)
+   (<evd> ^missiles <m> -
+          ^missiles (- <m> 1)
+          ^hit-enemy unknown -
+                             false)
+   (<ces> ^checked false -
+                   true)
+}
+
+sp {apply*evaluate-dimension*missile-hit*miss*no-radar
+   (state <s> ^operator.name evaluate-dimension
+              ^superstate <ss>)
+   (<ss> ^evaluation.dimensions <evd>
+        -^tank-detected 
+        -^io.input-link.radar
+         ^evaluation.current-evaluation-structure <ces>
+         ^world-dynamics.missile-active true)
+   (<evd> ^missiles <m>
+          ^hit-enemy unknown)
+   (<ces> ^checked false
+          ^type missile-hit)
+   -->
+   (write | Missile will miss - no tank detected no incoming.|)
+   (<evd> ^missiles <m> -
+          ^missiles (- <m> 1)
+          ^hit-enemy unknown -
+                             false)
+   (<ces> ^checked false -
+                   true)
+}
+sp {apply*evaluate-dimension*missile-hit*center
+   (state <s> ^operator.name evaluate-dimension
+              ^superstate <ss>)
+   (<ss> ^evaluation.dimensions <evd>
+         ^io.input-link.radar.tank.position center
+         ^evaluation.current-evaluation-structure <ces>
+         ^world-dynamics.missile-active true)
+   (<evd> ^hit-enemy unknown
+          ^missiles <m>)
+   (<ces> ^checked false
+          ^type missile-hit)
+   -->
+   (<evd> ^missiles <m> -
+          ^missiles (- <m> 1))
+   (write | Missile will hit.|)
+   (<evd> ^hit-enemy false -
+                           true)
+   (<ces> ^checked false -
+                   true)
+}
+sp {apply*evaluate-dimension*missile-hit*side
+   (state <s> ^operator.name evaluate-dimension
+              ^superstate <ss>)
+   (<ss> ^evaluation.dimensions <evd>
+         ^io.input-link.radar.tank.position << left right >>
+         ^evaluation.current-evaluation-structure <ces>
+         ^world-dynamics.missile-active true)
+   (<evd> ^hit-enemy unknown
+          ^missiles <m>)
+   (<ces> ^checked false
+          ^type missile-hit)
+   -->
+   (<evd> ^missiles <m> -
+          ^missiles (- <m> 1))
+   (write | Missile may hit - off center.|)
+   (<evd> ^hit-enemy false -
+                           maybe)
+   (<ces> ^checked false -
+                         true)
+}
+
+sp {apply*evaluate-dimension*missile-hit*detected
+   (state <s> ^operator.name evaluate-dimension
+              ^superstate <ss>)
+   (<ss> ^evaluation.dimensions <evd>
+         ^tank-detected *yes*
+         ^evaluation.current-evaluation-structure <ces>
+         ^world-dynamics.missile-active true)
+   (<evd> ^hit-enemy unknown
+          ^missiles <m>)
+   (<ces> ^checked false
+          ^type missile-hit)
+   -->
+   (<evd> ^missiles <m> -
+          ^missiles (- <m> 1)  
+          ^hit-enemy false -
+                           unknown -
+                           true)
+   (write | Missile will hit - found on simulated radar.|)
+   (<ces> ^checked false -
+                         true)
+}
+
+sp {apply*evaluate-dimension*missile-hit*no-missile
+   (state <s> ^operator.name evaluate-dimension
+              ^superstate <ss>)
+   (<ss> ^evaluation.current-evaluation-structure <ces>  
+         ^evaluation.dimensions <evd>
+         ^world-dynamics.missile-active false)
+   (<evd> ^hit-enemy unknown)
+   (<ces> ^checked false
+          ^type missile-hit)
+   -->
+   (write | No Missile Active.|)
+   (<evd> ^hit-enemy unknown -
+                             false)
+   (<ces> ^checked false -
+                         true)
+}
+
+############           FACING
+   
+sp {apply*evaluate-dimension*facing
+   (state <s> ^operator.name evaluate-dimension
+              ^superstate <ss>)
+   (<ss> ^evaluation.dimensions <evd>
+         ^world-dynamics.updated-direction yes
+         ^game-constants.facing-clear <fcnum>
+         ^io.input-link.blocked.forward yes
+         ^evaluation.current-evaluation-structure <ces>)
+   (<evd> ^facing-clear <fc>)
+   (<ces> ^checked false
+          ^type facing)
+   -->
+   (<evd> ^facing-clear <fc> -
+                             (- <fc> <fcnum>))
+   (<ces> ^checked false -
+                   true)
+}
+   
+sp {apply*evaluate-dimension*facing*maybe
+   (state <s> ^operator.name evaluate-dimension
+              ^superstate <ss>)
+   (<ss> ^evaluation.dimensions <evd>
+         ^blocked *maybe* 
+         ^world-dynamics.updated-direction yes
+         ^evaluation.current-evaluation-structure <ces>)
+   (<evd> ^facing-clear <fc>)
+   (<ces> ^checked false
+          ^type facing)
+   -->
+   (<evd> ^facing-clear <fc> -
+                             (- <fc> 5))
+   (<ces> ^checked false -
+                   true)
+}
+
+sp {apply*evaluate-dimension*facing-clear
+   (state <s> ^operator.name evaluate-dimension
+              ^superstate <ss>)
+   (<ss> ^evaluation.current-evaluation-structure <ces>  
+         ^world-dynamics.updated-direction yes
+         ^io.input-link.blocked.forward no)
+   (<ces> ^checked false
+          ^type facing)
+   -->
+   (<ces> ^checked false -
+                   true)
+}
+
+################           Missile-counts
+   
+sp {apply*evaluate-dimension*missile-count  
+   (state <s> ^operator.name evaluate-dimension
+              ^superstate <ss>)
+   (<ss> ^square.missiles *yes*
+         ^evaluation <e>)
+   (<e> ^dimensions <evd>
+        ^current-evaluation-structure <ces>)
+   (<evd> ^missiles <missiles>)
+   (<ces> ^checked false
+          ^type missile-count)
+   -->
+   (<evd> ^missiles <missiles> -
+          (+ <missiles> 7))
+   (<ces> ^checked false -
+                   true)
+}
+
+sp {apply*evaluate-dimension*missile-count*no-missiles
+   (state <s> ^operator.name evaluate-dimension
+              ^superstate <ss>)
+   (<ss> ^square <sq> 
+         ^evaluation.current-evaluation-structure <ces>)
+  -(<sq> ^missiles *yes*)
+   (<ces> ^checked false
+          ^type missile-count)
+   -->
+   (<ces> ^checked false -
+                   true)
+}
+#############                  Noop
+#   
+#sp {apply*evaluate-dimension*noop-true
+#   (state <s> ^operator.name evaluate-dimension
+#              ^superstate <ss>)
+#   (<ss> ^evaluation.dimensions <evd>
+#         ^evaluation.current-evaluation-structure <ces>
+#         ^world-dynamics.noop true)
+#   (<evd> ^noop false)
+#   (<ces> ^checked false
+#          ^type noop)
+#   -->
+#   (<evd> ^noop false -
+#                true)
+#   (<ces> ^checked false -
+#                   true)
+#}
+#
+#sp {apply*evaluate-dimension*noop-false
+#   (state <s> ^operator.name evaluate-dimension
+#              ^superstate <ss>)
+#   (<ss> ^evaluation.current-evaluation-structure <ces>
+#         ^world-dynamics.noop false)
+#   (<ces> ^checked false
+#          ^type noop)
+#   -->
+#   (<ces> ^checked false -
+#                   true)
+#}
+#
+#sp {apply*evaluate-dimension*noop-not-false-true
+#   (state <s> ^operator.name evaluate-dimension
+#              ^superstate <ss>)
+#   (<ss> ^evaluation.current-evaluation-structure <ces>
+#         ^world-dynamics <wd>)
+#   (<wd> -^noop false
+#         -^noop true)
+#   (<ces> ^checked false
+#          ^type noop)
+#   -->
+#   (<ces> ^checked false -
+#                   true)
+#}

@@ -1,0 +1,11 @@
+
+sp {wander*elaborate*fire-missile
+   :i-support
+   (state <s> ^name << chase wander >>
+              ^operator <o>
+              ^top-state <ts>)
+   (<ts> ^missile-number mongo)
+   (<o> ^actions <a>)
+   (<a> ^rotate)
+-->
+   (<a> ^fire.weapon missile)}

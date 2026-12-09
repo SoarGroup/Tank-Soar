@@ -1,0 +1,26 @@
+
+sp {yxz*iiwemm*move*health
+   (state <s> ^yyjjkk yxz
+             -^io.input-link.healthrecharger yes
+              ^io.input-link.direction <dir>
+              ^superstate <ss>)
+   (<ss> ^jhjhddf itit
+         ^fqx.health-info.direction <ndir>
+         ^rrrrgg.<dir>.<tdir> <ndir>)
+-->
+   (<s> ^operator <o> + =, >, <)
+   (<o> ^yyjjkk kkjdfalkjsdf-health
+        ^actions.move.direction <tdir>)}
+
+sp {yxz*iiwemm*move-memory*left-right*health
+   (state <s> ^yyjjkk yxz
+              ^top-state <ts>)
+   (<ts> ^fqx.<odir>.health itit
+         ^rrrrgg.<dir>.<ndir> <odir>
+        -^yyuuddsw itit
+         ^io.input-link.direction <dir>
+         ^io.input-link.health < 950)
+-->
+   (<s> ^operator <o> + =, >)
+   (<o> ^yyjjkk kkjdfalkjsdf-health
+        ^actions.move.direction <ndir>)}

@@ -1,0 +1,62 @@
+
+sp {map*mark-open*set*time*current-square
+   :o-support
+   (state <s> ^square <sq>
+              ^old-cell <oc>
+              ^very-old-cell <voc>
+             -^predicting true
+              ^io.input-link.clock <clock>)
+   (<sq> ^x <x> 
+         ^y <y>
+#         ^very-old-cell-time <voct>
+         ^old-cell-time { < <clock> <oct> })
+-->
+   (<sq> ^old-cell-time <oct> -
+               (+ <clock> <oc>)
+#         ^very-old-cell-time <voct> -
+#                             (+ <clock> <voc>)
+                             )
+}
+sp {map*mark-open*set*time
+   :o-support
+   (state <s> ^map <m>
+              ^old-cell <oc>
+              ^very-old-cell <voc>
+             -^predicting true
+              ^io.input-link.clock <clock>)
+   (<m> ^open <obs>
+        ^square <sq>)
+   (<sq> ^x <x> 
+         ^y <y>
+#         ^very-old-cell-time <voct>
+         ^old-cell-time { < <clock> <oct> })
+   (<obs> ^x <x> 
+          ^y <y>)
+-->
+   (<sq> ^old-cell-time <oct> -
+               (+ <clock> <oc>)
+#         ^very-old-cell-time <voct> -
+#                             (+ <clock> <voc>)
+                             )
+}
+
+sp {map*mark-past-old-cell-time*true
+   (state <s> -^io.input-link.clock < <clock>
+              ^map.square <sq>)
+   (<sq> ^old-cell-time <clock>)
+   -->
+   (<sq> ^past-old-time true)}
+
+sp {map*mark-past-old-cell-time*false
+   (state <s> -^io.input-link.clock >= <clock>
+              ^map.square <sq>)
+   (<sq> ^old-cell-time <clock>)
+   -->
+   (<sq> ^past-old-time false)}
+#
+#sp {map*mark-past-very-old-cell-time
+#   (state <s> -^io.input-link.clock < <clock>
+#              ^map.square <sq>)
+#   (<sq> ^very-old-cell-time <clock>)
+#   -->
+#   (<sq> ^past-very-old-time true)}

@@ -1,0 +1,41 @@
+echo "\nLoading evaluate-operator/radar"
+#sp {apply*radar*change
+#   (state <s> ^predicting true
+#              ^operator <o1>
+#              ^io.input-link <io>
+#              ^world-dynamics <wd>)
+#   (<io> ^radar-status <ss>)
+#   (<o1> ^name tank-soar-operator
+#         ^actions.radar.switch { <> <ss> <nss> })
+#   -->
+#   (<wd> ^noop false
+#               true -)
+#   (<io> ^radar-status <ss> -
+#                       <nss>)}
+#
+#sp {apply*radar*noop
+#   (state <s> ^predicting true
+#              ^operator <o1>
+#              ^io.input-link <io>
+#              ^world-dynamics <wd>)
+#   (<io> ^radar-status <ss>)
+#   (<o1> ^name tank-soar-operator
+#         ^actions.radar.switch <ss>)
+#   (<wd> -^noop false)
+#   -->
+#   (<wd> ^noop true)}
+#
+#sp {apply*radar*on*consume-energy
+#   (state <s> ^predicting true
+#              ^operator <o1>
+#              ^io.input-link <io>)
+#   (<io> ^energy <e>
+#        -^energyrecharger yes
+#         ^radar-status on)
+#   (<o1> ^name tank-soar-operator
+#         ^energy <e>
+#         ^actions.radar.none none)
+#   -->
+#   (<io> ^energy <e> -
+#                (- <e> 20))}
+#

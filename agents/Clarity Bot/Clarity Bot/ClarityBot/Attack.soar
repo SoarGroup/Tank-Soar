@@ -1,0 +1,10 @@
+#We know the X,Y of enemy tank...
+sp {propose*attack
+   (state <s> ^name clarity-tank
+              ^radarxy.tank <t>
+             -^needhealth true
+             -^needenergy true
+             -^needmissiles true)
+-->
+   (<s> ^operator.name attack)
+}

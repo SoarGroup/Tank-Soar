@@ -1,0 +1,64 @@
+sp {compute*performance*initial
+   :o-support
+   (state <s> ^superstate nil
+             -^performance)
+-->
+   (<s> ^performance <p>)
+   (<p> #^clock 0
+        ^total-score 0
+        ^my-score 0
+        ^enemy-score 0)}
+
+sp {compute*performance*change*reward
+   :o-support
+   (state <s> ^superstate nil
+              ^io.input-link <input>
+              ^performance <p>)
+  -(<p> ^enemy-score <enemy-score>
+        ^my-score <my-score>)
+   (<p> ^total-score <total-score-old>
+        ^enemy-score <enemy-score-old>
+        ^my-score <my-score-old>)
+   (<input> ^clock <clock>
+            ^current-score <score>
+            ^my-color <my-color>)
+   (<score> ^<my-color> <my-score>
+            ^{ <> <my-color> } <enemy-score>)
+-->
+   (write (crlf) |New reward: | (- (- <my-score> <enemy-score>) <total-score-old>)
+                                | Old Total Score Diff: | <total-score-old>
+                                | Score difference: | (- <my-score> <enemy-score>)
+                                                      | My score: | <my-score> | Enemy Score: | <enemy-score>
+                                                      | Clock+1: | (+ 1 <clock>))
+   (<p> ^clock (+ <clock> 1)
+        ^total-score (- <my-score> <enemy-score>)
+                     <total-score-old> -
+        ^my-score <my-score>
+                  <my-score-old> -
+        ^enemy-score <enemy-score>
+                     <enemy-score-old> -)
+   (<p> ^reward (- (- <my-score> <enemy-score>) <total-score-old> ))}
+#
+sp {compute*performance*clear-clock-reward
+   :o-support
+   (state <s> ^superstate nil
+              ^io.input-link <input>
+              ^performance <p>)
+   (<input> ^clock <clock>)
+   (<p> ^clock <clock>
+        ^reward <rew>)
+-->
+   (write (crlf) |Remove Reward. Clock: | <clock>)
+   (<p> ^reward <rew> -
+        ^clock <clock> -)}
+
+sp {compute*performance*clear-clock
+   :o-support
+   (state <s> ^superstate nil
+              ^performance <p>)
+   (<p> ^clock <clock>
+       -^reward <rew>)
+-->
+   (write (crlf) |Remove Old Clock: | <clock>)
+   (<p> ^clock <clock> -)}
+

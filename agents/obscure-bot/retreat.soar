@@ -1,0 +1,33 @@
+echo "\nLoading complex/abc.soar"
+
+sp {iiwemm*abc*sound
+   (state <s> ^yyjjkk yuuumq
+              ^pppp none
+              ^sound)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^yyjjkk abc)}
+
+sp {iiwemm*abc*ttt
+   (state <s> ^yyjjkk yuuumq
+              ^pppp none
+              ^ttt itit)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^yyjjkk abc)}
+
+sp {iiwemm*abc*radar
+   (state <s> ^yyjjkk yuuumq
+              ^pppp none
+              ^hghg itit)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^yyjjkk abc)}
+
+sp {iiwemm*abc*incoming
+   (state <s> ^yyjjkk yuuumq
+              ^pppp none
+              ^nnnnn)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^yyjjkk abc)}

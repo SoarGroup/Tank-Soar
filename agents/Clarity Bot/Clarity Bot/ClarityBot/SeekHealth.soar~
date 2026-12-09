@@ -1,0 +1,24 @@
+sp {propose*seekhealth*closeby
+   (state <s> ^name clarity-tank
+              ^wandermap.tile { <t> <> <q>}
+              ^wandermap.tile <q>
+              ^io.input-link.x <x>
+              ^io.input-link.y <y>
+              ^desire.health.<ed> <et>
+              ^io.input-link.health < <et>)
+   (<q> ^x <x>
+        ^y <y>
+        ^healthdistance <ed>)   
+   (<t> ^healthdistance 0)
+        
+-->
+   (<s> ^operator.name SeekHealth)
+}
+
+sp {propose*seekhealth*needed
+   (state <s> ^name clarity-tank
+              ^needhealth true
+              ^wandermap.tile.healthdistance)
+-->
+   (<s> ^operator.name SeekHealth)
+}

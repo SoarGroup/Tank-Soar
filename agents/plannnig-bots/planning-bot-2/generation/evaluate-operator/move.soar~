@@ -1,0 +1,257 @@
+echo "\nLoading evaluate-operator/move"
+   
+sp {apply*move
+   (state <s> ^predicting true
+              ^operator <o1>
+              ^square <sq>
+              ^world-dynamics <wd>
+              ^io.input-link.direction <dir>
+              ^direction-map.<dir>.<tdir> <ndir>)
+  -(<wd> ^moved <ndir>)
+   (<sq> ^<ndir> <nsq>)
+   (<o1> ^name tank-soar-operator
+         ^square <sq>
+         ^actions.move.direction <tdir>)
+   -->
+   (<s> ^square <sq> -)
+   (<wd> ^moved <ndir>
+         ^new-square <nsq>
+         ^blocked <b>
+         ^incoming <ii>)
+}  
+   
+sp {apply*move*record-direction
+   (state <s> ^predicting true
+              ^operator <o1>
+              ^world-dynamics <wd>)
+   (<o1> ^name tank-soar-operator
+         ^actions.move.direction <tdir>)
+   -->
+   (<wd> ^move-direction <tdir>)
+}  
+   
+
+sp {apply*notmove*record-direction
+   (state <s> ^predicting true
+              ^operator <o1>
+              ^world-dynamics <wd>)
+   (<o1> ^name tank-soar-operator
+         ^actions.move none)
+   -->
+   (<wd> ^move-direction none
+         ^bounced false)
+}
+sp {apply*move*not-blocked
+   (state <s> ^predicting true
+              ^operator <o1>
+              ^world-dynamics <wd>
+              ^io.input-link.blocked.<tdir> no)
+   (<wd> ^new-square <nsq>
+        -^blocked.forward)
+   (<o1> ^name tank-soar-operator
+         ^actions.move.direction <tdir>)
+   -->
+   (<s> ^square <nsq>)
+   (<wd> ^bounced false)
+}
+
+
+sp {apply*move*blocked
+   (state <s> ^predicting true
+              ^operator <o1>
+              ^world-dynamics <wd>
+              ^io.input-link.blocked.<tdir> yes)
+   (<wd> ^moved <ndir>
+        -^blocked.forward)
+   (<o1> ^name tank-soar-operator
+         ^square <sq>
+         ^actions.move.direction <tdir>)
+   -->
+   (<s> ^square <sq>)
+   (<wd> ^bounced <ndir>)
+}
+
+###########incoming####
+
+#### NEed to make it so for these it is independent
+### of the original value
+
+sp {apply*move*incoming*remove
+   (state <s> ^predicting true
+              ^operator <o1>
+              ^io.input-link.incoming <i>
+              ^world-dynamics <wd>)
+   (<o1> ^name tank-soar-operator
+         ^actions.move.direction <m>)
+   (<i> ^<att> <val>)
+   (<wd> ^incoming <ii>)
+  -(<ii> ^<att>)
+   -->
+   (write | Incoming move | <att> |: | <val>)
+   (<i> ^<att> <val> -)
+   (<ii> ^<att> <val>)
+}
+
+sp {apply*move*incoming*bounced
+   (state <s> ^predicting true
+              ^operator <o1>
+              ^io.input-link.incoming <i>
+              ^world-dynamics.incoming <ii>
+              ^world-dynamics.bounced <> false)
+   (<o1> ^name tank-soar-operator
+         ^actions.move.direction <m>)
+   (<ii> ^<att> <val>)
+   -->
+   (<i> ^<att> <val>)
+}
+
+sp {apply*move*incoming*forward-backward
+   (state <s> ^predicting true
+              ^operator <o1>
+              ^io.input-link.incoming <i>
+              ^world-dynamics.bounced false)
+   (<o1> ^name tank-soar-operator
+         ^actions.move.direction << forward backward >>)
+   -->
+   (write | Incoming create incoming left no right no|)
+   (<i> ^left no
+        ^right no)
+}
+
+sp {apply*move*incoming*forward-backward*forward-backward
+   (state <s> ^predicting true
+              ^operator <o1>
+              ^io.input-link.incoming <i>
+              ^world-dynamics.incoming <ii>
+              ^world-dynamics.bounced false)
+   (<o1> ^name tank-soar-operator
+         ^actions.move.direction << forward backward >>)
+   (<ii> ^{<< forward backward >> <att> } <val>)
+   -->
+   (<i> ^<att> <val>)
+}
+
+sp {apply*move*incoming*left-right
+   (state <s> ^predicting true
+              ^operator <o1>
+              ^io.input-link.incoming <i>
+              ^world-dynamics.bounced false)
+   (<o1> ^name tank-soar-operator
+         ^actions.move.direction << left right >>)
+   -->
+   (write | Incoming create incoming forward no backward no|)
+   (<i> ^forward no
+        ^backward no)
+}
+
+sp {apply*move*incoming*left-right*left-right
+   (state <s> ^predicting true
+              ^operator <o1>
+              ^io.input-link.incoming <i>
+              ^world-dynamics.incoming <ii>
+              ^world-dynamics.bounced false)
+   (<o1> ^name tank-soar-operator
+         ^actions.move.direction << left right >>)
+   (<ii> ^{<< left right >> <att> } <val>)
+   -->
+   (<i> ^<att> <val>)
+}
+
+
+########Compute blocked after move - only doing forward for now
+
+sp {apply*move*blocked*remove-record
+   (state <s> ^predicting true
+              ^operator <o1>
+              ^world-dynamics.blocked <bb>
+              ^io.input-link.blocked <b>)
+   (<o1> ^name tank-soar-operator
+         ^actions.move.direction)
+   (<b> ^forward <value>)
+  -(<bb> ^forward)
+   -->
+   (<b> ^forward <value> -)
+   (<bb> ^forward <value>)
+} 
+
+sp {apply*move*blocked*add-no-move*blocked
+   (state <s> ^predicting true
+              ^operator <o1>
+              ^world-dynamics <wd>
+              ^io.input-link.blocked <b>)
+   (<wd> ^bounced <> false
+         ^blocked.forward <value>)
+   (<o1> ^name tank-soar-operator
+         ^actions.move.direction)
+   -->
+   (<b> ^forward <value>)
+}
+
+sp {apply*move*blocked*forward*backward
+   (state <s> ^predicting true
+              ^operator <o1>
+              ^world-dynamics <wd>
+              ^io.input-link <il>)
+   (<il> ^direction <dir>
+         ^blocked <b>)
+   (<wd> ^bounced false)
+   (<o1> ^name tank-soar-operator
+         ^actions.move.direction backward)
+   -->
+   (<b> ^forward no)
+}
+
+sp {apply*move*blocked*forward*open
+   (state <s> ^predicting true
+              ^operator <o1>
+              ^world-dynamics <wd>
+              ^io.input-link <il>
+              ^direction-map.<dir>.<right> <ndir>)
+   (<il> ^direction <dir>
+         ^blocked <b>)
+   (<wd> ^bounced false
+         ^new-square <ns>
+         ^moved <ndir>)
+   (<o1> ^name tank-soar-operator
+         ^actions.move.direction <right>)
+   (<ns> ^<ndir>.open *yes*)
+   -->
+   (<b> ^forward no)}
+
+sp {apply*move*blocked*forward*obstacle
+   (state <s> ^predicting true
+              ^operator <o1>
+              ^world-dynamics <wd>
+              ^io.input-link <il>
+              ^direction-map.<dir>.<right> <ndir>)
+   (<il> ^direction <dir>
+         ^blocked <b>)
+   (<wd> ^bounced false
+         ^new-square <ns>
+         ^moved <ndir>)
+   (<o1> ^name tank-soar-operator
+         ^actions.move.direction <right>)
+   (<ns> ^<ndir>.obstacle *yes*)
+   -->
+   (<b> ^forward yes)
+}
+
+sp {apply*move*blocked*forward*unknown
+   (state <s> ^predicting true
+              ^operator <o1>
+              ^world-dynamics <wd>
+              ^io.input-link <il>
+              ^direction-map.<dir>.<right> <ndir>)
+   (<il> ^direction <dir>
+         ^blocked <b>)
+   (<wd> ^bounced false
+         ^new-square <ns>
+         ^moved <ndir>)
+   (<o1> ^name tank-soar-operator
+         ^actions.move.direction <right>)
+   (<ns> ^<ndir> <x>)
+   (<x> -^obstacle *yes*
+        -^open *yes*)
+   -->
+   (<b> ^forward unknown)
+}

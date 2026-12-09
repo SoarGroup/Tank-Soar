@@ -1,0 +1,17 @@
+sp {elaborations*detect-goal-state
+   (state <s> ^name blocks-world
+              ^superstate nil
+              ^ontop <ot1> <ot2> <ot3>)
+   (<ot1> ^bottom-object.name ralph
+          ^top-object <c>)
+   (<ot1> ^bottom-object <c>
+          ^top-object <b>)
+   (<ot1> ^bottom-object <b>
+          ^top-object <a>)
+   (<a> ^name a)
+   (<b> ^name b)
+   (<c> ^name c)
+   -->
+   (write (crlf) |Goal Achieved !!!!|)
+   (halt)
+}

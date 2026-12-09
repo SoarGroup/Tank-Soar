@@ -1,0 +1,5 @@
+source _all.soar
+source clear.soar
+source goal-test.soar
+source initial-state.soar
+source top-state.soar

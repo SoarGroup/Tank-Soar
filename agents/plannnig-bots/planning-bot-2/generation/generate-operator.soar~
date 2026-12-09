@@ -1,0 +1,158 @@
+echo "\nLoading generation/generate-operator.soar"
+                
+sp {generation*propose*generate-operator
+   (state <s> ^name generation
+              ^primary-action-schema <as>)
+    (<as> ^action <action>
+          ^attribute <attribute>
+          ^other-action <o-action>
+          ^values <value>
+          ^parameter <p>)
+  -(<s> ^superoperator.actions.<action>.<attribute> <value>)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^name generate-operator
+        ^parameter <p>
+        ^operator-actions <oa>)
+   (<oa> ^<action>.<attribute> <value>
+         ^<o-action> none)
+}
+
+             
+sp {generation*propose*generate-operator*none
+   (state <s> ^name generation
+             -^name extend-operator)
+  -(<s> ^superoperator.created true)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^name generate-operator
+        ^parameter none
+        ^operator-actions <oa>)
+   (<oa> ^move none
+         ^rotate none)
+}
+
+sp {apply*generate-operator
+   (state <s> ^operator <o1>)
+   (<o1> ^name generate-operator)
+-->
+   (write |Create operator | <o2>)
+   (<s> ^superoperator <o2>)
+   (<o1> ^superoperator <o2>)
+   (<o2> ^name tank-soar-operator)
+}
+sp {apply*generate-operator*parameter*none
+   (state <s> ^operator <o1>)
+   (<o1> ^name generate-operator
+         ^parameter none
+         ^superoperator <o2>
+         ^operator-actions.<action>.<attribute> <value>)
+-->
+   (<o2> ^parameter none
+         ^created true
+         ^actions.<action>.<attribute> <value>)
+}
+
+sp {apply*generate-operator*parameter*none*none
+   (state <s> ^operator <o1>)
+   (<o1> ^name generate-operator
+         ^parameter none
+         ^superoperator <o2>
+         ^operator-actions.<action> none)
+-->
+   (<o2> ^parameter none
+         ^created true
+         ^actions.<action> none)
+}
+
+sp {apply*generate-operator*parameter*yes*missiles
+   (state <s> ^operator <o1>
+              ^superstate.missile-number <v>)
+   (<o1> ^name generate-operator
+         ^parameter { <p> missiles}
+         ^superoperator <o2> 
+         ^operator-actions.<action>.<attribute> <value>)
+-->
+   (<o2> ^<p> <v>
+         ^created true
+         ^actions.<action>.<attribute> <value>)
+}
+
+sp {apply*generate-operator*parameter*yes
+   (state <s> ^operator <o1>
+              ^superstate.io.input-link.<p> <v>)
+   (<o1> ^name generate-operator
+         ^parameter { <p> direction }
+         ^superoperator <o2> 
+         ^operator-actions.<action>.<attribute> <value>)
+-->
+   (<o2> ^<p> <v>
+         ^created true
+         ^actions.<action>.<attribute> <value>)
+}
+
+sp {apply*generate-operator*parameter*yes*none
+   (state <s> ^operator <o1>
+              ^superstate.io.input-link.<p> <v>)
+   (<o1> ^name generate-operator
+         ^parameter { <p> << missiles direction >> }
+         ^superoperator <o2> 
+         ^operator-actions.<action> none)
+-->
+   (<o2> ^<p> <v>
+         ^created true
+         ^actions.<action> none)
+}
+
+sp {apply*generate-operator*parameter*yes*energy
+   (state <s> ^operator <o1>
+              ^superstate.saved-energy <v>)
+   (<o1> ^name generate-operator
+         ^parameter energy 
+         ^superoperator <o2> 
+         ^operator-actions.<action>.<attribute> <value>)
+-->
+   (<o2> ^energy <v>
+         ^created true
+         ^actions.<action>.<attribute> <value>)
+}
+
+sp {apply*generate-operator*parameter*yes*energy*none
+   (state <s> ^operator <o1>
+              ^superstate.saved-energy <v>)
+   (<o1> ^name generate-operator
+         ^parameter energy 
+         ^superoperator <o2> 
+         ^operator-actions.<action> none)
+-->
+   (<o2> ^energy <v>
+         ^created true
+         ^actions.<action> none)
+}
+
+sp {apply*generate-operator*parameter*square
+   (state <s> ^operator <o1>
+              ^superstate.square <v>)
+   (<o1> ^name generate-operator
+         ^parameter square 
+         ^superoperator <o2> 
+         ^operator-actions.<action>.<attribute> <value>)
+-->
+   (<o2> ^square <v>
+         ^created true
+         ^actions.<action>.<attribute> <value>)
+}
+
+
+sp {apply*generate-operator*parameter*square*none
+   (state <s> ^operator <o1>
+              ^superstate.square <v>)
+   (<o1> ^name generate-operator
+         ^parameter square 
+         ^superoperator <o2> 
+         ^operator-actions.<action> none)
+-->
+   (<o2> ^square <v>
+         ^created true
+         ^actions.<action> none)
+}

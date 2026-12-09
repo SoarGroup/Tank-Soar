@@ -1,0 +1,71 @@
+echo "\nLoading extend-operator/finish-extend.soar"
+
+sp {generation*propose*finish-extend
+   (state <s> ^name extend-operator)
+  -{(<s> ^operator <o> +)
+    (<o> ^name << generate-operator evaluate-operator >>)}
+-->
+   (<s> ^operator <o> + =, <)
+   (<o> ^name finish-extend)}
+
+sp {apply*finish-extend*shield-fire*better-than-others
+   (state <s> ^operator.name finish-extend
+              ^evaluation <e1> { <> <e1> <e2> }
+              ^supersuperoperator <sso>)
+   (<e1> ^superoperator.actions <a>
+         ^numeric-value { > <other> <value> })
+   (<a> ^{ << fire shields >> <att> } { <> none <v1> })
+   (<v1> ^<att2> <command>)
+   (<e2> ^numeric-value <other>
+         ^superoperator.actions.<att> <> none)
+   -->
+   (write (crlf) | Extend | <att> | | <command> | evaluation | <value> | - better than others.|)
+   (<sso> ^actions <a>)
+}
+
+sp {apply*finish-extend*shield-fire*worst
+   (state <s> ^operator.name finish-extend
+              ^evaluation <e1> { <> <e1> <e2> }
+              ^supersuperoperator <sso>)
+   (<e1> ^superoperator.actions <a>
+         ^numeric-value -1000)
+   (<a> ^{ << fire shields >> <att> } <> none)
+   (<e2> ^numeric-value -1000
+         ^superoperator.actions.<att> <> none)
+   -->
+   (write (crlf) | Extend | <att> | none - all -1000.|)
+   (<sso> ^actions.<att> none)
+}
+#### Radarpower
+
+sp {apply*finish-extend*better-than-none
+   (state <s> ^operator.name finish-extend
+              ^evaluation <e1> { <> <e1> <e2> } { <> <e1> <> <e2> <e3> }
+              ^supersuperoperator <sso>)
+   (<e1> ^superoperator.actions <a>
+         ^numeric-value { > <none> > <other> })
+   (<a> ^radar-power <> none)
+   (<e2> ^numeric-value <other>
+         ^superoperator.actions.radar-power <> none)
+   (<e3> ^numeric-value <none>
+         ^superoperator.actions.radar-power <> none)
+   -->
+   (write (crlf) | Extend radar-power numeric value - better than others.|)
+   (<sso> ^actions <a>)
+}
+
+sp {apply*finish-extend*better-than-none-1000
+   (state <s> ^operator.name finish-extend
+              ^evaluation <e1> { <> <e1> <e2> } { <> <e1> <> <e2> <e3> }
+              ^supersuperoperator <sso>)
+   (<e1> ^superoperator.actions <a>
+         ^numeric-value -1000)
+   (<a> ^radar-power <> none)
+   (<e2> ^numeric-value -1000
+         ^superoperator.actions.radar-power <> none)
+   (<e3> ^numeric-value -1000
+         ^superoperator.actions.radar-power <> none)
+   -->
+   (write (crlf) | Extend radar-power none -1000.|)
+   (<sso> ^actions.radar-power none)
+}

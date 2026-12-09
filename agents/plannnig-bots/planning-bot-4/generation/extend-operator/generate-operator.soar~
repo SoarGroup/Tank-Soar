@@ -1,0 +1,58 @@
+        
+sp {extend-operator*propose*generate-operator
+   (state <s> ^name extend-operator
+              ^secondary-action-schema <as>)
+    (<as> ^action <action>
+          ^attribute <attribute>
+          ^values <value>
+          ^parameter <p>)
+   -(<s> ^superoperator.actions.<action>.<attribute> <value>)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^name generate-operator
+        ^parameter <p>
+        ^operator-actions <oa>)
+   (<oa> ^<action>.<attribute> <value>)
+}
+    
+sp {apply*generate-operator*parameter*copy2
+   (state <s> ^operator <o> 
+              ^name extend-operator
+              ^superoperator <o2>
+              ^supersuperoperator.{ << energy direction health square missiles >> <att> } <parameter>)
+   (<o> ^name generate-operator)
+   -->
+   (<o2> ^<att> <parameter>)
+}
+
+sp {apply*generate-operator*action*copy
+   (state <s> ^operator <o> +
+              ^name extend-operator
+              ^supersuperoperator.actions.{ << move rotate >> <action> }.<attribute> <value>)
+   (<o> ^name generate-operator)
+   -->
+   (<o> ^operator-actions.<action>.<attribute> <value>)
+}
+
+sp {apply*generate-operator*action*copy*none
+   (state <s> ^operator <o> +
+              ^name extend-operator
+              ^supersuperoperator.actions.{ << move rotate >> <action> } none)
+   (<o> ^name generate-operator)
+   -->
+   (<o> ^operator-actions.<action> none)
+}
+  
+sp {extend-operator*elaborate*generate-operator
+   (state <s> ^name extend-operator
+              ^operator <o> +
+              ^secondary-action-schema <as>)
+   (<as> ^action <action>
+         ^attribute <attribute>
+         ^other-action <o-action>)
+   (<o> ^name generate-operator
+        ^operator-actions <oa>)
+   (<oa> ^<action> { <> none <value> })
+   (<value> ^<attribute>)
+-->
+   (<oa> ^<o-action> none)}

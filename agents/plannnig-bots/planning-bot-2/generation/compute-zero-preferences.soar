@@ -1,0 +1,24 @@
+sp {generation*propose*compute-zero-preferences
+   (state <s> ^name generation
+             -^name extend-operator
+              ^evaluation.numeric-value 0
+             -^evaluation.numeric-value > 0)
+  -{(<s> ^operator <o1> + )
+    (<o1> ^name evaluate-operator)}
+  -{(<s> ^operator <o2> +)
+    (<o2> ^name generate-operator)}
+-->
+   (<s> ^operator <o> + =, <)
+   (<o> ^name compute-zero-preferences)
+}
+
+sp {apply*compute-zero-preferences*evaluations*numeric
+   (state <s> ^operator.name compute-zero-preferences
+              ^evaluation <e> 
+              ^superstate <ss>)
+   (<e> ^superoperator <so>
+        ^numeric-value 0)
+   -->
+   (<ss> ^operator <so> + =)
+   (<so> ^numeric-value 0)
+}

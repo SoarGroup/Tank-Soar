@@ -1,0 +1,24 @@
+echo "\nLoading jkl/elaborations.soar "
+
+## Compute relative direction of sound from saved absolute direction
+
+sp {jkl*oojjeewg*state*relative-direction
+   (state <s> ^yyjjkk jkl
+              ^io.input-link.direction <direction>
+              ^top-state <ss>)
+   (<ss> ^sound.absolute-direction <abs-sound>
+         ^rrrrgg.<direction>.<rel-sound> <abs-sound>)
+-->
+   (<s> ^sound-direction <rel-sound>)}
+
+## If the state is yyjjkkd jkl and the radar is off,
+## iiwemm turning the radar on.
+sp {jkl*oojjeewg*radar-on
+   :i-support
+   (state <s> ^yyjjkk jkl
+              ^io.input-link.direction <dir>
+              ^operator <o>)
+   (<o> ^actions.move)
+-->
+   (<o> ^new-direction <dir>)}
+ 

@@ -1,0 +1,199 @@
+####################
+###INITIALIZATION###
+####################
+
+sp {wandermap*create
+   :o-support
+   (state <s> ^name clarity-tank)
+-->
+   (<s> ^wandermap <wm>)
+   (<wm> ^xi 1)
+   (<wm> ^yi 1)
+}
+
+sp {wandermap*iterate
+   :o-support
+   (state <s> ^name clarity-tank
+              ^wandermap <wm>)
+   (<wm> ^xi <x> < 15
+         ^yi <y> < 15)
+-->
+   (<wm> ^tile <t>)
+   (<t> ^x <x>
+        ^y <y>
+        ^hitcount 0
+        ^Yn (+ <y> 1)
+        ^Xe (+ <x> 1))
+   (<wm> ^xi (+ <x> 1)
+         ^xi <x> -)
+}
+
+sp {wandermap*iterate*loop
+   :o-support
+   (state <s> ^name clarity-tank
+              ^wandermap <wm>)
+   (<wm> ^xi { <x> 15 }
+         ^yi <y>)
+-->
+   (<wm> ^xi <x> -
+         ^xi 1)
+   (<wm> ^yi (+ <y> 1)
+         ^yi <y> -)
+}
+
+sp {wandermap*elaborate*north-south
+   :o-support
+   (state <s> ^name clarity-tank
+              ^wandermap <wm>)
+   (<wm> ^tile <a> <b>)
+   (<a> ^Yn <y>)
+   (<a> ^x <x>)
+   (<b> ^x <x>)
+   (<b> ^y <y>)
+-->
+   (<b> ^north <a>)
+   (<a> ^south <b>)
+}
+
+sp {wandermap*elaborate*east-west
+   :o-support
+   (state <s> ^name clarity-tank
+              ^wandermap <wm>)
+   (<wm> ^tile <a> <b>)
+   (<a> ^Xe <x>)
+   (<a> ^y <y>)
+   (<b> ^y <y>)
+   (<b> ^x <x>)
+-->
+   (<a> ^east <b>)
+   (<b> ^west <a>)
+}
+
+#these cleanup leave the ones on the sides,
+#but my goal here is just to reduce huge overhead
+#not eliminate them all.
+sp {wandermap*cleanup*relcoords-Xe
+   :o-support
+   (state <s> ^name clarity-tank
+              ^wandermap <wm>)
+   (<wm> ^tile <t>)
+   (<t> ^Xe <x>
+        ^east <e>)
+-->
+   (<t> ^Xe <x> -)
+}
+
+sp {wandermap*cleanup*relcoords-Yn
+   :o-support
+   (state <s> ^name clarity-tank
+              ^wandermap <wm>)
+   (<wm> ^tile <t>)
+   (<t> ^Yn <y>
+        ^north <s>)
+-->
+   (<t> ^Yn <y> -)
+}
+
+sp {ad
+   :i-support
+   (state <s> ^name wander
+              ^superstate.wandermap <wm>
+              ^io.input-link.x <x>
+              ^io.input-link.y <y>)
+   (<wm> ^tile <t>)
+   (<t> ^x <x>
+        ^y <y>
+        ^hitcount <c>)
+-->
+   (<s> ^currenttile <t>)
+}
+
+sp {add
+   :o-support
+   (state <s> ^name wander
+              ^currenttile <ct>)
+-->
+   (<ct> ^hitflag true)
+}
+
+sp {addd
+   :o-support
+   (state <s> ^name wander
+              ^currenttile <ct>)
+   (<ct> ^hitflag <hf> true
+         ^hitcount <h>)
+-->
+   (<ct> ^hitflag <hf> -
+         ^hitcount (+ <h> 1)
+         ^hitcount <h> -)
+}
+
+sp {wandermap*elaborate-hitcount-passable
+   :o-support
+   (state <s> ^superstate nil
+              ^wandermap.tile <t>)
+   (<t> ^hitcount > 0
+       -^passable)
+-->
+   (<t> ^passable true)
+}
+
+sp {wandermap*add-radar-data-open
+   :o-support
+   (state <s> ^superstate nil
+              ^radarxy <r>
+              ^wandermap.tile <t>)
+   (<r> ^open <o>)
+   (<o> ^x <x>
+        ^y <y>)
+   (<t> ^x <x>
+        ^y <y>
+       -^passable)
+-->
+   (<t> ^passable true)
+}
+
+sp {wandermap*add-radar-data-blocked
+   :o-support
+   (state <s> ^superstate nil
+              ^radarxy <r>
+              ^wandermap.tile <t>)
+   (<r> ^obstacle <o>)
+   (<o> ^x <x>
+        ^y <y>)
+   (<t> ^x <x>
+        ^y <y>
+       -^passable)
+-->
+   (<t> ^passable false)
+}
+
+sp {wandermap*add-radar-data-energy
+   :o-support
+   (state <s> ^superstate nil
+              ^radarxy <r>
+              ^wandermap.tile <t>)
+   (<r> ^energy <o>)
+   (<o> ^x <x>
+        ^y <y>)
+   (<t> ^x <x>
+        ^y <y>
+       -^energydistance)
+-->
+   (<t> ^energydistance 0)
+}
+
+sp {wandermap*add-radar-data-health
+   :o-support
+   (state <s> ^superstate nil
+              ^radarxy <r>
+              ^wandermap.tile <t>)
+   (<r> ^health <o>)
+   (<o> ^x <x>
+        ^y <y>)
+   (<t> ^x <x>
+        ^y <y>
+       -^healthdistance)
+-->
+   (<t> ^healthdistance 0)
+}

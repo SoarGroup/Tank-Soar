@@ -1,0 +1,7 @@
+alias pref preferences
+   
+multi-attribute square 300
+multi-attribute radar-map 4
+   multi-attribute opposite-direction 4
+   multi-attribute side-direction 4
+   multi-attribute saved-slide-direction 4

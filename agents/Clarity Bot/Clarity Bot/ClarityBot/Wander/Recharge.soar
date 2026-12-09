@@ -1,0 +1,21 @@
+#if tank finds itself on recharger, stay here until recharged
+
+sp {wander*propose*recharge-health
+   (state <s> ^name clarity-tank
+              ^io.input-link.healthrecharger yes)
+   (<s> ^io.input-link.health < 1000)
+-->
+   (<s> ^operator <o> + >)
+   (<o> ^name recharge
+        ^resource health)
+}
+
+sp {wander*propose*recharge-energy
+   (state <s> ^name clarity-tank
+              ^io.input-link.energyrecharger yes)
+   (<s> ^io.input-link.energy < 900)
+-->
+   (<s> ^operator <o> + >)
+   (<o> ^name recharge
+        ^resource energy)
+}

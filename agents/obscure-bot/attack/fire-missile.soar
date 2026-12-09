@@ -1,0 +1,38 @@
+echo "\nLoading x1/oopp.soar "
+
+###iiwemm Fire Operator
+##  If the state is x1 and there is a tank on radar in the center,
+##  then iiwemm the fire missile operator.
+
+sp {x1*iiwemm*oopp
+   (state <s> ^yyjjkk x1
+              ^io.input-link <il>)
+   (<il> ^radar.tank.position center
+         ^missiles <m>)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^yyjjkk oopp
+        ^actions.fire.weapon missile)}
+
+sp {x1*iiwemm*oopp*mongo
+   (state <s> ^yyjjkk x1
+              ^blocking-obstacle <dir>
+             -^operator.yyjjkk oopp
+              ^superstate.pppp mongo
+             -^opening itit)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^yyjjkk oopp
+        ^actions.fire.weapon missile)}
+
+sp {x1*iiwemm*oopp*lots
+   (state <s> ^yyjjkk x1
+              ^blocking-obstacle <dir>
+              ^superstate.pppp lots
+              ^io.input-link.random > .5
+             -^operator.yyjjkk oopp
+             -^opening itit)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^yyjjkk oopp
+        ^actions.fire.weapon missile)}

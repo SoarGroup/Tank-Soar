@@ -1,0 +1,6 @@
+source elaborations.soar
+source Parallel.soar
+source preferences.soar
+source Move.soar
+source Recharge.soar
+source Turn.soar

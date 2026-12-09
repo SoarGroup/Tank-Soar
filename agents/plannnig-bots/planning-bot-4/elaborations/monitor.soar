@@ -1,0 +1,8 @@
+sp {tanksoar*monitor*evaluate-operator
+   (state <s> ^superstate nil
+              ^operator <o> +)
+   (<o> ^name tank-soar-operator
+        ^actions.<att>.<att2> <value>
+        ^numeric-value <nv>)
+   -->
+   (write  (crlf) |Propose operator | <o> | action: | <att> | | <att2> | | <value> | .. Value: | <nv> )}

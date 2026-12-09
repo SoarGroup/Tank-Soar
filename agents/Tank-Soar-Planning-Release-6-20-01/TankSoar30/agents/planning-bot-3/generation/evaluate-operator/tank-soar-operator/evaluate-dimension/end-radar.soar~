@@ -1,0 +1,53 @@
+echo "\nLoading evaluate-dimension/end-radar.soar"
+                
+sp {evaluate-dimension*propose*end-radar*not-open
+   (state <s> ^name evaluate-dimension
+              ^current-square.obstacle *yes*)
+   -->
+   (<s> ^operator <o> + =)
+   (<o> ^name end-radar)}
+
+sp {evaluate-dimension*propose*end-radar*past-radar
+   (state <s> ^name evaluate-dimension
+              ^radar-setting <rs>
+              ^square-count > <rs>)
+   -->
+   (<s> ^operator <o> + =)
+   (<o> ^name end-radar)}
+
+sp {apply*end-radar
+   (state <s> ^operator <o1>
+              ^exploration-count { <> 0 <ec> }
+              ^dimensions <evd>
+              ^current-evaluation-structure <ces>)
+   (<evd> ^exploration <ex>)
+   (<ces> ^checked false)
+   (<o1> ^name end-radar)
+   -->
+   (write (crlf) |Compute Exploration* Addition: | (+ <ex> <ec>))
+   (<evd> ^exploration <ex> -
+             (+ <ex> <ec>))
+   (<ces> ^checked false -
+                   true)}
+
+sp {apply*end-radar*zero
+   (state <s> ^operator.name end-radar
+              ^exploration-count 0 
+              ^current-evaluation-structure <ces>)
+   (<ces> ^checked false)
+   -->
+   (write (crlf) |Compute Exploration* Addition: None|)
+   (<ces> ^checked false -
+                   true)}
+
+#sp {apply*end-radar*no-tank
+#   (state <s> ^operator.name end-radar
+#              ^superstate.superstate <sss> 
+#              ^current-square <cs>
+#             -^tank-detected *yes*)
+#   (<sss> ^io.input-link.incoming.forward no)
+#   -->
+#   (write (crlf) |No tank detected on simulated radar.|)
+#   (<sss> ^tank-detected *yes* -
+#                               *no*)}
+

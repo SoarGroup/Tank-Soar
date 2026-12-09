@@ -1,0 +1,24 @@
+sp {wander*propose*turn
+   (state <s> ^name wander
+              ^io.input-link.blocked.{ <dir> << left right >> } no)
+-->
+   (<s> ^operator <o> +)
+   (<o> ^name turn
+        ^actions.rotate.direction <dir>
+        ^actions.radar.switch on
+        ^actions.radar-power.setting 13)
+}
+
+#Used to let take 180 if blocked both sides
+sp {wander*propose*turn*left
+   (state <s> ^name wander
+              ^io.input-link.blocked <b>)
+   (<b> ^left yes
+        ^right yes
+        ^backward no
+        ^forward yes)
+-->
+   (<s> ^operator <o> +)
+   (<o> ^name turn
+        ^actions.rotate.direction left)
+}

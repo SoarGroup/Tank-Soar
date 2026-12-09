@@ -1,0 +1,3 @@
+pushd obscure-bot
+source obscure-bot_source.soar
+popd

@@ -1,0 +1,8 @@
+echo "\nLoading abc/plkjmn.soar"
+
+sp {abc*iiwemm*plkjmn
+   (state <s> ^yyjjkk abc
+             -^operator.yyjjkk plkjmn)
+-->
+   (<s> ^operator <o> + <)
+   (<o> ^yyjjkk plkjmn)}

@@ -1,0 +1,99 @@
+echo "\nLoading evaluate-operator/radar-power"
+   
+sp {apply*radar-power*change-setting*add
+   (state <s> ^predicting true
+              ^operator <o1>
+              ^io.input-link <io>)
+   (<io> ^not-radar-setting <n>
+         ^radar-status on
+        -^energy 0)
+   (<o1> ^name tank-soar-operator
+         ^actions.radar-power.setting <n>)
+   -->
+   (write (crlf) |Add radar-setting | <n>)
+   (<io> ^radar-setting <n>)}
+
+sp {apply*radar-power*change-setting*remove
+   (state <s> ^predicting true
+              ^operator <o1>
+              ^io.input-link <io>)
+   (<io> ^radar-setting <rs>)
+   (<o1> ^name tank-soar-operator
+         ^actions.radar-power.setting { <> <rs> <n> })
+   -->
+   (write (crlf) |Remove radar-setting | <rs> | should be : | <n>)
+   (<io> ^radar-setting <rs> -)}
+#
+#sp {apply*radar-power*radar-off
+#   (state <s> ^predicting true
+#              ^operator <o1>
+#              ^io.input-link <il>
+#              ^world-dynamics <wd>)
+#   (<il> ^radar-status off
+#         ^radar-setting <x>) 
+#   (<o1> ^name tank-soar-operator
+#         ^actions.radar-power.setting <n>)
+#   (<wd> -^noop false)
+#   -->
+#   (<wd> ^noop true)
+#   (<il> ^radar-setting <n>)}
+
+sp {apply*radar-power*no-energy
+   (state <s> ^predicting true
+              ^operator <o1>
+              ^io.input-link <il>)
+   (<il> ^energy 0)
+   (<o1> ^name tank-soar-operator
+         ^actions.radar-power.setting <n>)
+   -->
+   (<il> ^radar-setting <n>)}
+
+#sp {apply*radar-power*no-change-setting
+#   (state <s> ^predicting true
+#              ^operator <o1>
+#              ^io.input-link.radar-setting <rs>
+#              ^world-dynamics <wd>)
+#   (<o1> ^name tank-soar-operator
+#         ^actions.radar-power.setting  <rs>)
+#   (<wd> -^noop false)
+#   -->
+#   (<wd> ^noop true)}
+#
+###NONE
+
+sp {apply*radar-power*change-setting*none
+   (state <s> ^predicting true
+              ^operator <o1>
+              ^io.input-link <io>
+              ^world-dynamics <wd>)
+  -(<wd> ^radar-setting)
+   (<io> ^radar-setting <rs>)
+   (<o1> ^name tank-soar-operator
+         ^actions.radar-power none)
+   -->
+   (<wd> ^radar-setting <rs>)
+   (<io> ^radar-setting <rs> -)}
+
+sp {apply*radar-power*change-setting*nochange
+   (state <s> ^predicting true
+              ^operator <o1>
+              ^io.input-link <io>
+              ^world-dynamics <wd>)
+  -(<wd> ^radar-setting)
+   (<io> ^radar-setting <rs>)
+   (<o1> ^name tank-soar-operator
+         ^actions.radar-power.setting <rs>)
+   -->
+   (<wd> ^radar-setting <rs>)
+   (<io> ^radar-setting <rs> -)}
+
+sp {apply*radar-power*change
+   (state <s> ^predicting true
+              ^operator <o>
+              ^io.input-link <io>
+              ^world-dynamics.radar-setting <ss>)
+   (<o> ^name tank-soar-operator
+        ^actions.radar-power)
+   -->
+   (<io> ^radar-setting <ss>)}
+

@@ -1,0 +1,52 @@
+echo "\nLoading evaluate-dimension\elaborations.soar"
+                  
+sp {evaluate-dimension*elaborate*state*radar-setting
+   (state <s> ^name evaluate-dimension
+              ^superstate.superstate.io.input-link.radar-setting <rs>)
+   -->
+   (<s> ^radar-setting <rs>)
+}            
+             
+sp {evaluate-dimension*need-to-check-tank*true
+   (state <s> ^name evaluate-dimension
+              ^superstate.superstate.io.input-link.incoming.forward yes
+             -^detected-tank true)
+   -->
+   (write (crlf) |Check for incoming tank.|)
+   (<s> ^check-tank true)}
+     
+sp {evaluate-dimension*need-to-check-tank*false1   (state <s> ^name evaluate-dimension
+              ^superstate.superstate.io.input-link.incoming.forward no)
+   -->
+   (write (crlf) |Check for incoming tank - false, no incoming|)
+   (<s> ^check-tank false)}
+     
+sp {evaluate-dimension*need-to-check-tank*false2
+   (state <s> ^name evaluate-dimension
+              ^detected-tank true)
+   -->   
+         (write (crlf) |Check for incoming tank - false, already detected tank.|)
+   (<s> ^check-tank false)}
+
+
+sp {evaluate-dimension*elaborate*state*no-distance
+   (state <s> ^name evaluate-dimension
+              ^superstate.superstate <sss>)
+   (<sss> ^io.input-link <il>
+          ^square <sq>
+          ^evaluation <e>)
+   (<il> ^radar-status on
+         ^direction <dir>)
+   (<e> ^dimensions <evd>
+        ^current-evaluation-structure <ces>)
+   (<ces> #^checked false
+          ^type explore)
+   -->
+   (<s> ^direction <dir>
+        ^current-square <sq>
+        ^exploration-count 0
+        ^square-count 0
+        ^square <sq>
+        ^dimensions <evd>
+        ^current-evaluation-structure <ces>)
+}

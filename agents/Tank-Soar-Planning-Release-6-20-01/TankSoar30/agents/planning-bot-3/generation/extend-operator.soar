@@ -1,0 +1,14 @@
+echo "\nLoading generation/extend-operator.soar"
+
+### Create extend operator in selection problem space.
+
+sp {generation*propose*extend-operator
+   (state <s> ^name generation
+             -^name extend-operator
+              ^superoperator <so>)
+  (<so> -^extended true
+         ^actions)
+-->
+   (<s> ^operator <o> + =, >)
+   (<o> ^name extend-operator
+        ^superoperator <so>)}

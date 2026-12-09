@@ -1,0 +1,13 @@
+echo "\nLoading attack/source.soar"
+
+source fire-missile.soar
+source move.soar
+source turn.soar
+source slide.soar
+source wait.soar
+echo "\nFinished loading attack/source.soar"
+
+
+## ADD
+## 2. In chase - turn before going around a corner
+## 3. Move forward and shoot if not next to escape place

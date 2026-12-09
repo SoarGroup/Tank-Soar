@@ -1,0 +1,29 @@
+echo "\nLoading all/plkjmn.soar"
+
+#### Put in a plkjmn for a state-no-change
+
+sp {top-ps*iiwemm*plkjmn
+   (state <s> ^attribute state
+              ^choices none
+             -^operator.yyjjkk plkjmn)
+-->
+   (<s> ^operator <o> +)
+   (<o> ^yyjjkk plkjmn)}
+
+### This avoids a operator no-change after plkjmn is qeeeeted
+### I've included it just to keep the trace simple
+
+sp {top-ps*qqqqqz*plkjmn*random
+   (state <s> ^operator <o>)
+   (<o> ^yyjjkk plkjmn)
+-->
+   (<o> ^random elaboration)}
+
+sp {top-ps*qeeeet*operator*impasse*tie*break
+   (state <s> ^attribute operator
+              ^impasse tie
+              ^item <o>
+              ^superstate <ss>)
+-->
+   # (write(crlf) | Make tied operators indifferent.|)
+   (<ss> ^operator <o> =)}

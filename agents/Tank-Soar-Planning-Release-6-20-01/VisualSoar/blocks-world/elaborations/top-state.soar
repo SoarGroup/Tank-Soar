@@ -1,0 +1,12 @@
+sp {elaborate*top-state*name
+	(state <s> ^superstate nil)
+-->
+	(<s> ^name blocks-world)
+}
+
+sp {elaborate*top-state*top-state
+	(state <s> ^name blocks-world)
+-->
+	(<s> ^top-state <s>)
+}
+

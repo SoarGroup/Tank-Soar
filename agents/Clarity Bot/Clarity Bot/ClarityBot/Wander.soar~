@@ -1,0 +1,6 @@
+sp {propose*wander
+   (state <s> ^name clarity-tank)
+-->
+   (<s> ^operator <o> +)
+   (<o> ^name wander)
+}

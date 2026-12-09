@@ -1,0 +1,25 @@
+sp {propose*seekenergy*closeby
+   (state <s> ^name clarity-tank
+              ^wandermap.tile { <t> <> <q>}
+              ^wandermap.tile <q>
+              ^io.input-link.x <x>
+              ^io.input-link.y <y>
+              ^desire.energy.<ed> <et>
+              ^io.input-link.energy < <et>
+             -^needenergy true)
+   (<q> ^x <x>
+        ^y <y>
+        ^energydistance <ed>)   
+   (<t> ^energydistance 0)
+        
+-->
+   (<s> ^operator.name SeekEnergy)
+}
+
+sp {propose*seekenergy*needed
+   (state <s> ^name clarity-tank
+              ^needenergy true
+              ^wandermap.tile.energydistance 0)
+-->
+   (<s> ^operator.name SeekEnergy)
+}

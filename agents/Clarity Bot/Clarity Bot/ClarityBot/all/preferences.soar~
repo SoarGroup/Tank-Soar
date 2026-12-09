@@ -1,0 +1,45 @@
+sp {prefer*wander-worst
+   (state <s> ^name clarity-tank
+              ^operator <o> +)
+   (<o> ^name wander)
+-->
+   (<s> ^operator <o> <)
+}
+
+sp {prefer*recharge-best
+   (state <s> ^name clarity-tank
+              ^operator <o> +)
+   (<o> ^name recharge)
+-->
+   (<s> ^operator <o> >)
+}
+
+#If attack and a seek both proposed, favor attack
+sp {prefer*attack-to-seekenergy
+   (state <s> ^name clarity-tank
+              ^operator <oa> +
+              ^operator <ob> +)
+   (<oa> ^name attack)
+   (<ob> ^name SeekEnergy)
+-->
+   (<s> ^operator <oa> > <ob>)
+}
+
+sp {prefer*attack-to-seekhealth
+   (state <s> ^name clarity-tank
+              ^operator <oa> +
+              ^operator <ob> +)
+   (<oa> ^name attack)
+   (<ob> ^name SeekHealth)
+-->
+   (<s> ^operator <oa> > <ob>)
+}
+
+#DEBUG
+sp {prefer*no*two
+   (state <s> ^name clarity-tank
+              ^operator <oa> +
+              ^operator <ob> +)
+-->
+   (<s> ^operator <oa> = <ob>)
+}

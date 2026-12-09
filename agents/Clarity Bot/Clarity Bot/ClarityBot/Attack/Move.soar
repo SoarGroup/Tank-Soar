@@ -1,0 +1,40 @@
+#Two attack patterns:
+#If we have missiles to burn, lay down suppressive fire
+#     across three lanes from far away
+#If we don't have that many missiles then get close and
+#fire directly.
+
+#Those will be elaborated on the operators later.
+#These just handle the footwork of the fencing.
+
+sp {attack*propose*suppressive-move
+   (state <s> ^name attack
+              ^io.input-link.missiles > 0
+              ^io.input-link.radar.tank <tank>
+              ^superstate.suppresstable.<p> <pm>
+              ^io.input-link.blocked.<pm> no)
+   (<tank> ^position <p>
+           ^distance > 0)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^name Move
+        ^actions.move.direction <pm>)
+}
+
+sp {attack*propose*suppressive-standstill
+   (state <s> ^name attack
+              ^io.input-link.missiles > 0
+              ^io.input-link.radar.tank.position <p>
+              ^superstate.suppresstable.<p> <pm>
+              ^io.input-link.blocked.<pm> no)
+-->
+   (<s> ^operator <o> + = <)
+   (<o> ^name StandHereAndSHoot)
+}
+
+#sp {attack*propose*justshoot
+#   (state <s> ^name attack)
+#-->
+#   (<s> ^operator <o> + < =)
+#   (<o> ^name nop)
+#}

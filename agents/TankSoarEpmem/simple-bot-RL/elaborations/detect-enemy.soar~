@@ -1,0 +1,11 @@
+sp {elaborate*state*detect-enemy*radar
+   (state <s> ^name tanksoar
+              ^io.input-link.radar.tank)
+   -->
+   (<s> ^detect-enemy true)}
+
+#sp {elaborate*state*detect-enemy*incoming
+#   (state <s> ^name tanksoar
+#              ^io.input-link.incoming.<dir> yes)
+#   -->
+#   (<s> ^detect-enemy true)}

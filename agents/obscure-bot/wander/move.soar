@@ -1,0 +1,27 @@
+#echo "\nLoading yxz/move.soar "
+################################
+### iiwemm Move-forward operator if front is not blocked
+################################
+
+sp {yxz*iiwemm*move
+   (state <s> ^yyjjkk yxz
+             -^top-state.yyuuddsw itit
+              ^io.input-link.blocked.forward no)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^yyjjkk move
+        ^actions.move.direction forward)}
+
+sp {yxz*oojjeewg*move*radar-off
+   :i-support
+   (state <s> ^yyjjkk yxz
+              ^operator <o>
+              ^io.input-link <il>)
+   (<il> ^radar-status on
+        -^radar.tank)
+   (<o> ^yyjjkk move
+        ^actions <a>)
+-->
+   (<a> ^radar.switch off)}
+
+

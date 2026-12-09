@@ -1,0 +1,240 @@
+sp {elaborate*desperate-for-health
+   :i-support
+   (state <s> ^name clarity-tank
+              ^io.input-link.health < <dt>
+              ^desire.health.d <dt>)
+-->
+   (<s> ^needhealth true)
+}
+
+sp {elaborate*desperate-for-missiles
+   :i-support
+   (state <s> ^name clarity-tank
+              ^io.input-link.missiles < <dt>
+              ^desire.missiles.d <dt>)
+-->
+   (<s> ^needmissiles true)
+}
+
+sp {elaborate*desperate-for-energy
+   :i-support
+   (state <s> ^name clarity-tank
+              ^io.input-link.energy < <dt>
+              ^desire.energy.d <dt>)
+-->
+   (<s> ^needenergy true)
+}
+
+sp {elaborate*state*parameters
+   (state <s> ^superstate.operator.<attr> <val>)
+-->
+   (<s> ^<attr> <val>)
+   (<s> ^rblocks <b>)
+}
+
+sp {elaborate*io
+   :o-support
+   (state <s> ^superstate.io <io>
+             -^io)
+-->
+   (<s> ^io <io>)
+}
+
+sp {elaborate*state*top-state
+  (state <s> ^superstate.top-state <ts>)
+-->
+  (<s> ^top-state <ts>)
+}
+
+#Elaborate radar senses with x,y coords
+
+#target is north
+sp {elaborate*radar-coords*north
+   (state <s> ^superstate nil
+              ^io.input-link.radar.<thing> <t>
+              ^io.input-link.direction { <tankdir> north }
+              ^io.input-link.x <x>
+              ^io.input-link.y <y>)
+   (<t> ^distance <d>
+        ^position <p>)
+   (<s> ^radarxy <r>)
+   (<r> ^offset.<p> <xO>)
+-->
+   (<r> ^<thing> <th>)
+   (<th> ^distance <d>
+         ^position <p>
+         ^x (+ <x> <xO>)
+         ^y (- <y> <d>))
+}
+
+sp {elaborate*radar-coords*south
+   (state <s> ^superstate nil
+              ^io.input-link.radar.<thing> <t>
+              ^io.input-link.direction { <tankdir> south }
+              ^io.input-link.x <x>
+              ^io.input-link.y <y>)
+   (<t> ^distance <d>
+        ^position <p>)
+   (<s> ^radarxy <r>)
+   (<r> ^offset.<p> <xO>)
+-->
+   (<r> ^<thing> <th>)
+   (<th> ^distance <d>
+         ^position <p>
+         ^x (- <x> <xO>)
+         ^y (+ <y> <d>))
+}
+   
+sp {elaborate*radar-coords*east
+   (state <s> ^superstate nil
+              ^io.input-link.radar.<thing> <t>
+              ^io.input-link.direction { <tankdir> east }
+              ^io.input-link.x <x>
+              ^io.input-link.y <y>)
+   (<t> ^distance <d>
+        ^position <p>)
+   (<s> ^radarxy <r>)
+   (<r> ^offset.<p> <yO>)
+-->
+   (<r> ^<thing> <th>)
+   (<th> ^distance <d>
+         ^position <p>
+         ^x (+ <x> <d>)
+         ^y (+ <y> <yO>))
+}
+
+sp {elaborate*radar-coords*west
+   (state <s> ^superstate nil
+              ^io.input-link.radar.<thing> <t>
+              ^io.input-link.direction { <tankdir> west }
+              ^io.input-link.x <x>
+              ^io.input-link.y <y>)
+   (<t> ^distance <d>
+        ^position <p>)
+   (<s> ^radarxy <r>)
+   (<r> ^offset.<p> <yO>)
+-->
+   (<r> ^<thing> <th>)
+   (<th> ^distance <d>
+         ^position <p>
+         ^x (- <x> <d>)
+         ^y (- <y> <yO>))
+}
+
+#Elaborate tank coordinates
+sp {elaborate*state*cardinal*coords
+   (state <s> ^ superstate nil
+              ^cardinal <c>
+              ^io.input-link.x <x>
+              ^io.input-link.y <y>)
+-->
+   (<c> ^north <n>
+        ^south <s>
+        ^east <e>
+        ^west <w>)
+   (<n> ^x <x>
+        ^y (- <y> 1))
+   (<s> ^x <x>
+        ^y (+ <y> 1))
+   (<e> ^x (+ <x> 1)
+        ^y <y>)
+   (<w> ^x (- <x> 1)
+        ^y <y>)
+}
+
+#Elaborate cardinal directions
+sp {elaborate*state*cardinal-directions
+   (state <s> ^superstate nil)
+   (<s> ^io.input-link.direction <dir>)
+   (<s> ^cardinal <c>)
+   (<s> ^cmap <cm>)
+   (<cm> ^<dir>.left <l>)
+   (<cm> ^<dir>.right <r>)
+   (<cm> ^opposites.<dir> <odir>)
+-->
+   (<c> ^left <l>)
+   (<c> ^right <r>)
+   (<c> ^forward <dir>)
+   (<c> ^backward <odir>)
+}
+
+#Create cardinal directions map
+sp {elaborate*state*create-cardinal-reference
+   (state <s> ^superstate nil)
+-->
+   (<s> ^cardinal <cardinal>
+        ^cmap <cm>)
+   (<cm> ^north <n>
+         ^south <s>
+         ^east <e>
+         ^west <w>
+         ^opposites <op>)
+   (<n> ^left west
+        ^right east)
+   (<s> ^left east
+        ^right west)
+   (<e> ^left north
+        ^right south)
+   (<w> ^left south
+        ^right north)
+   (<op> ^north south
+         ^south north
+         ^east west
+         ^west east)
+}
+
+#Elaborate first distance to energycharger
+sp {elaborate*energycharger-distance
+   :o-support
+   (state <s> ^name clarity-tank
+              ^wandermap <wm>)
+   (<wm> ^tile <ta>)
+   (<ta> ^<dir> <tb>
+         ^passable true
+        -^energydistance)
+   (<tb> ^energydistance <e>)
+-->
+   (<ta> ^energydistance (+ <e> 1) )
+}
+
+sp {elaborate*energycharger-distance-update
+   :o-support
+   (state <s> ^name clarity-tank
+              ^wandermap <wm>)
+   (<wm> ^tile <ta>)
+   (<ta> ^<dir> <tb>
+         ^passable true
+         ^energydistance {<d> > <e>})
+   (<tb> ^energydistance <e>)
+-->
+   (<ta> ^energydistance (+ <e> 1) 
+         ^energydistance <d> -)
+}
+
+#Elaborate first distance to healthcharger
+sp {elaborate*healthcharger-distance
+   :o-support
+   (state <s> ^name clarity-tank
+              ^wandermap <wm>)
+   (<wm> ^tile <ta>)
+   (<ta> ^<dir> <tb>
+         ^passable true
+        -^healthdistance)
+   (<tb> ^healthdistance <e>)
+-->
+   (<ta> ^healthdistance (+ <e> 1) )
+}
+
+sp {elaborate*healthcharger-distance-update
+   :o-support
+   (state <s> ^name clarity-tank
+              ^wandermap <wm>)
+   (<wm> ^tile <ta>)
+   (<ta> ^<dir> <tb>
+         ^passable true
+         ^healthdistance {<d> > <e>})
+   (<tb> ^healthdistance <e>)
+-->
+   (<ta> ^healthdistance (+ <e> 1) 
+         ^healthdistance <d> -)
+}

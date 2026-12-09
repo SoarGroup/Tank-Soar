@@ -1,0 +1,55 @@
+echo "\nLoading jkl/move.soar "
+################################
+### iiwemm Move-forward operator if sound is forward
+################################
+
+sp {jkl*iiwemm*move
+   (state <s> ^yyjjkk jkl
+             -^superstate.omnhh-zzzzzz itit
+              ^sound-direction forward
+              ^io.input-link.blocked.forward no)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^yyjjkk jkl-forward
+        ^actions.move.direction forward)}
+
+sp {jkl*iiwemm*move*forward*blind*x1
+   (state <s> ^yyjjkk jkl
+              ^sound-direction forward
+             -^superstate.nnnnn << forward backward >>
+              ^io.input-link <il>)
+   (<il> ^blocked.forward no
+         ^energy < 40)
+-->
+   (<s> ^operator <o> + =, >)
+   (<o> ^yyjjkk jkl-forward-x1-dieing
+        ^actions <a>)
+   (<a> ^move.direction forward
+        ^fire.weapon missile)}
+
+sp {jkl*iiwemm*move*forward*rwaves
+   (state <s> ^yyjjkk jkl
+             -^superstate.omnhh-zzzzzz itit
+              ^io.input-link <il>)
+   (<il> ^blocked.forward no
+         ^rwaves.forward yes)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^yyjjkk jkl-forward-rwaves
+        ^actions.move.direction forward)}
+
+sp {jkl*iiwemm*move*rwaves*sideways*some
+   (state <s> ^yyjjkk jkl
+             -^superstate.omnhh-zzzzzz itit
+              ^io.input-link <il>)
+   (<il> ^blocked <b>
+         ^rwaves.forward yes)
+   (<b> ^forward yes
+        ^{<< left right >> <dir> } no)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^yyjjkk jkl-sideways-rwaves
+        ^actions <a>)
+   (<a> ^move.direction <dir>
+        ^fire.weapon missile)}
+

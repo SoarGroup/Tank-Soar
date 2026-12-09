@@ -1,0 +1,144 @@
+
+### Use generation for all choice multiple, impasses 
+
+sp {generation*elaborate*name*generation
+   (state <s> ^choices none
+              ^attribute state)
+   -->
+   (<s> ^name generation)}
+
+#sp {generation*elaborate*state*symbolic-values
+#   (state <s> ^name generation
+#              ^evaluation.symbolic-value << success partial-success required-success >>)
+#   -->
+#   (<s> ^positive-values *yes*)
+#}
+
+sp {generation*elaborate*state*positive-values
+   (state <s> ^name generation
+              ^evaluation.numeric-value > 0)
+   -->
+   (<s> ^positive-values *yes*)
+}
+sp {generation*elaborate*state
+   (state <s> ^name generation
+             -^name extend-operator
+              ^superstate.superstate nil)
+   -->
+   (<s> ^primary-action-schema #<at> 
+                              <am>
+        ^radar-power-values 0 6 13)
+#   (<at> ^action rotate
+#         ^other-action move
+#         ^parameter direction
+#         ^attribute direction
+#          ^values left right
+#                 )
+   (<am> ^action move
+         ^other-action rotate
+         ^parameter square
+         ^attribute direction
+         ^values forward right left)
+}
+
+sp {generation*elaborate*evaluation*value
+   :default
+   (state <s> ^evaluation <e>)
+   (<e> ^numeric-value)
+   -->
+   (<e> ^value true)}
+
+sp {generation*elaborate*evaluation*desired
+   :default
+   (state <s> ^superstate.desired <d>
+              ^evaluation <e>)
+   -->
+   (<e> ^desired <d>)}
+
+#######################
+##TANKSOAR EVALUATIONS#
+#######################
+# <o> ^evaluation.dimensions.
+#        ^die false
+#        ^energy 0
+#        ^exploration 0
+#        ^health 0
+#        ^hit-enemy false
+#        ^missiles
+#        ^facing-clear
+         
+sp {generation*elaborate*state*evaluate*die
+   (state <s> ^name generation
+              ^evaluation <e>)
+   (<e> ^dimensions <d>)
+   (<d> ^complete true
+        ^die true)
+   -->
+   (write (crlf) |Dimension Die True: -10000|)
+   (<e> ^numeric-value -10000)
+}
+sp {generation*elaborate*state*evaluate*collide
+   (state <s> ^name generation
+              ^evaluation <e>)
+   (<e> ^dimensions <d>)
+   (<d> ^complete true
+        ^collide true)
+   -->
+   (write (crlf) |Dimension Collide: -1000|)
+   (<e> ^numeric-value -1000)
+}
+
+sp {generation*elaborate*state*evaluate*energy
+   (state <s> ^name generation
+              ^evaluation <e>)
+   (<e> ^dimensions <d>)
+   (<d> ^complete true
+       -^die true
+        ^energy <en>
+        ^health <h>
+        ^hit-enemy { <he> << maybe true >> }
+        ^exploration <ex>
+        ^collide false
+        ^missiles <mi>
+        ^facing-clear <fc>)
+   -->
+   (write (crlf) |Dimension Energy: | <en> | Exploration: | <ex> | Health: | <h>
+                                        | Missiles: | (* <mi> 5)
+                 | Facing Clear | <fc>
+                 | Hit-enemy +250| <he>)
+   (<e> ^numeric-value (+ 250 (+ <fc> (+ (+ <en> <ex> <h>) (* 5 <mi>)))))
+}
+
+sp {generation*elaborate*state*evaluate*energy*miss
+   (state <s> ^name generation
+              ^evaluation <e>)
+   (<e> ^dimensions <d>)
+   (<d> ^complete true
+       -^die true
+        ^energy <en>
+        ^health <h>
+        ^hit-enemy false
+        ^exploration <ex>
+        ^collide false
+        ^missiles <mi>
+        ^facing-clear <fc>)
+   -->
+   (write (crlf) |Dimension Energy: | <en> | Exploration: | <ex> | Health: | <h>
+                                        | Missiles: | (* <mi> 5)
+                 | Facing Clear | <fc>
+                 | Hit-enemy False|)
+   (<e> ^numeric-value (+ <fc> (+ (+ <en> <ex> <h>) (* 5 <mi>))))
+}
+sp {monitor*operator*evaluation
+   :default
+   (state <s> ^top-state <ts>
+              ^operator <o>)
+   (<ts> ^superstate nil
+        -^verbose false)
+   (<o> ^name evaluate-operator
+        ^superoperator <obj>
+        ^evaluation.numeric-value  <n>)
+   (<obj> ^name <name>)
+   -->
+   (write (crlf) |  Evaluation of | <obj> | (| <name> |) is | <n>)}
+

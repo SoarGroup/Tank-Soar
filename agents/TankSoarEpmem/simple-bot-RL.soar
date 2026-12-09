@@ -1,0 +1,3 @@
+pushd simple-bot-RL
+source simple-bot-RL_source.soar
+popd

@@ -1,0 +1,41 @@
+echo "\nLoading all/record-energy.soar"
+
+sp {record-energy1
+   (state <s> ^io.input-link.energy >= 800)
+-->
+   (<s> ^saved-energy 910)}
+
+sp {record-energy2
+   (state <s> ^io.input-link.energy { > 200 < 800 })
+-->
+   (<s> ^saved-energy 500)}
+
+sp {record-energy3
+   (state <s> ^io.input-link.energy { > 10 <= 200 })
+-->
+   (<s> ^saved-energy 150)}
+
+sp {record-energy4
+   (state <s> ^io.input-link.energy  < 10)
+-->
+   (<s> ^saved-energy 0)}
+
+sp {record-health1
+   (state <s> ^io.input-link.health >= 800)
+-->
+   (<s> ^saved-health 910)}
+
+sp {record-health2
+   (state <s> ^io.input-link.health { > 200 < 800 })
+-->
+   (<s> ^saved-health 500)}
+
+sp {record-health3
+   (state <s> ^io.input-link.health { > 10 <= 200 })
+-->
+   (<s> ^saved-health 150)}
+
+sp {record-health4
+   (state <s> ^io.input-link.health  < 10)
+-->
+   (<s> ^saved-health 0)}

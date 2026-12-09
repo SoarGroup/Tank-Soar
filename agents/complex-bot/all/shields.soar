@@ -1,0 +1,31 @@
+#echo "\nLoading all/shields.soar "
+
+sp {elaborate*shields-on
+   :i-support
+   (state <s> ^name << wander retreat chase >>
+              ^operator.actions <a>
+              ^io.input-link <il>)
+   (<il> ^incoming.<dir> yes
+         ^shield-status off)
+-->
+   (<a> ^shields.switch on)}
+
+sp {elaborate*shields-on*radiated
+   :i-support
+   (state <s> ^name << wander retreat chase >>
+              ^top-state.radiated *yes*
+              ^operator.actions <a>
+              ^io.input-link.shield-status off)
+-->
+   (<a> ^shields.switch on)}
+
+sp {elaborate*shields-off
+   :i-support
+   (state <s> ^name << wander retreat chase >>
+              ^operator.actions <a>
+             -^top-state.radiated *yes*
+              ^io.input-link <il>)
+   (<il> -^incoming.<dir> yes
+          ^shield-status on)
+-->
+   (<a> ^shields.switch off)}

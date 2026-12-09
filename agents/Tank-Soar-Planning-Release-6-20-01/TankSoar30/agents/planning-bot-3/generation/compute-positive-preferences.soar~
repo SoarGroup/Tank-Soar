@@ -1,0 +1,53 @@
+sp {generation*propose*compute-positive-preferences
+   (state <s> ^name generation
+             -^name extend-operator
+              ^positive-values *yes*)
+  -{(<s> ^operator <o1> + )
+    (<o1> ^name evaluate-operator)}
+  -{(<s> ^operator <o2> +)
+    (<o2> ^name generate-operator)}
+   -->
+   (<s> ^operator <o> + =)
+   (<o> ^name compute-positive-preferences)
+}
+
+sp {apply*compute-positive-preferences*evaluations*symbolic
+   (state <s> ^operator.name compute-positive-preferences
+              ^evaluation <e> 
+              ^superstate <ss>)
+   (<e> ^superoperator <so>
+        ^symbolic-value { <> failure <> partial-failure <> prohibit-failure <sv> })
+   (<so> ^name <name>)
+   -->
+   (<ss> ^operator <so> +)
+   (<so> ^symbolic-value <sv>)
+}
+
+sp {apply*compute-positive-preferences*evaluations*numeric*not-radar-power
+   (state <s> ^operator.name compute-positive-preferences
+              ^evaluation <e> 
+              ^superstate <ss>)
+   (<e> ^superoperator <so>
+        ^numeric-value { > 0 <sv> })
+ # -(<so> ^actions.radar-power)
+-->
+   (<ss> ^operator <so> +)
+   (<so> ^numeric-value <sv>)
+}
+#
+#sp {apply*compute-positive-preferences*evaluations*numeric*radar-power*best
+#   (state <s> ^operator.name compute-positive-preferences
+#              ^evaluation <e> 
+#              ^superstate <ss>)
+#   (<e> ^superoperator <so>
+#        ^numeric-value { > 0 <sv> })
+#   (<so> ^actions.radar-power)
+# -{(<s> ^evaluation <e2>)
+#   (<e2> ^superoperator.actions.radar-power
+#        -^symbolic-value failure
+#         ^numeric-value > <sv>)}
+#-->
+#   (<ss> ^operator <so> +)
+#   (<so> ^numeric-value <sv>)
+#}
+#

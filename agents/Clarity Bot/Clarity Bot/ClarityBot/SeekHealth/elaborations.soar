@@ -1,0 +1,8 @@
+sp {SeekHealth*turn-off-radar
+   :i-support
+   (state <s> ^name SeekHealth
+              ^operator <o>
+              ^io.input-link.radar-status on)
+-->
+   (<o> ^actions.radar.switch off)
+}

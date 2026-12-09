@@ -1,0 +1,54 @@
+sp {propose*initialize-clarity-tank
+   (state <s> ^superstate nil
+             -^name)
+-->
+   (<s> ^operator <o> +)
+   (<o> ^name initialize-clarity-tank)
+}
+
+sp {apply*initialize-clarity-tank
+   (state <s> ^operator <op>)
+   (<op> ^name initialize-clarity-tank)
+-->
+   (<s> ^name clarity-tank
+        ^radarxy <r>
+        ^suppresstable <st>)
+   (<st> ^left left
+         ^center left
+         ^center right
+         ^right right)
+   (<r> ^offset <of>)
+   (<of> ^left -1
+         ^right 1
+         ^center 0)
+   (<s> ^desire <d>)
+   (<d> ^health <h>
+        ^energy <e>
+        ^missiles.d 1)
+   (<h> ^1 1000
+        ^2 975
+        ^3 950
+        ^4 925
+        ^5 900
+        ^6 850
+        ^7 800
+        ^8 750
+        ^9 700
+        ^10 650
+        ^11 600
+        ^12 550
+        ^13 500
+        ^14 450
+        ^d 420)
+   (<e> ^1 900
+        ^2 850
+        ^3 800
+        ^4 750
+        ^5 675
+        ^6 600
+        ^7 525
+        ^8 450
+        ^9 375
+        ^10 325
+        ^d 300)
+}

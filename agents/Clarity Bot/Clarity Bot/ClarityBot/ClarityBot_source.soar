@@ -1,0 +1,25 @@
+source _firstload.soar
+pushd all
+source all_source.soar
+popd
+pushd elaborations
+source elaborations_source.soar
+popd
+source Attack.soar
+pushd Attack
+source Attack_source.soar
+popd
+source Hunt.soar
+source initialize-tanksoar-default.soar
+source SeekEnergy.soar
+pushd SeekEnergy
+source SeekEnergy_source.soar
+popd
+source SeekHealth.soar
+pushd SeekHealth
+source SeekHealth_source.soar
+popd
+source Wander.soar
+pushd Wander
+source Wander_source.soar
+popd

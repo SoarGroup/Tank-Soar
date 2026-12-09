@@ -1,0 +1,63 @@
+echo "\nLoading x1/move.soar "
+
+###iiwemm Move Operator
+
+## Slide over to atack and fire away - No obstacles
+
+sp {x1*iiwemm*move
+   (state <s> ^yyjjkk x1
+             -^blocking-obstacle <dir> ;# computed in elaborations.soar
+              ^io.input-link.blocked.<dir> no)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^yyjjkk slide-to-x1
+        ^actions <a>)
+   (<a> ^fire.weapon missile
+        ^move.direction <dir>)}
+
+### Enemy tank is at diagnol - sometimes plkjmn and shoot
+
+sp {x1*iiwemm*stay-put
+   (state <s> ^yyjjkk x1
+              ^io.input-link <il>)
+   (<il> ^blocked.<dir> no
+         ^blocked.forward no
+         ^missiles <m>
+         ^radar <r>)
+   (<r> ^tank <t>
+       -^tank.position center)
+   (<t> ^position { << left right >> <dir> }
+        ^distance 1)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^yyjjkk stay-put-fire
+        ^actions.fire.weapon missile)}
+
+## In front, but no place to slide to if he x1s
+## Move forward and shoot
+sp {x1*iiwemm*move*closer
+   (state <s> ^yyjjkk x1
+              ^opening itit
+              ^io.input-link.blocked <b>)
+   (<b> ^left yes
+        ^right yes
+        ^forward no)
+-->
+   (<s> ^operator <o> + =, >)
+   (<o> ^yyjjkk kkjdfalkjsdf-opening-fire
+        ^actions <a>)
+   (<a> ^fire.weapon missile
+        ^move.direction forward)}
+
+## If no opening, try moving backward to find opening
+
+sp {x1*iiwemm*move*backward
+   (state <s> ^yyjjkk x1
+             -^opening itit
+              ^io.input-link.blocked.backward no)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^yyjjkk move-backward-fire
+        ^actions <a>)
+   (<a> ^fire.weapon missile
+        ^move.direction backward)}

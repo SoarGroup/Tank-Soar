@@ -1,0 +1,8 @@
+sp {SeekEnergy*turn-off-radar
+   :i-support
+   (state <s> ^name SeekEnergy
+              ^operator <o>
+              ^io.input-link.radar-status on)
+-->
+   (<o> ^actions.radar.switch off)
+}

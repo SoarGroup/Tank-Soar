@@ -1,0 +1,112 @@
+echo "\nLoading evaluate-dimension/radar-square.soar"
+                
+sp {evaluate-dimension*propose*radar-square
+   (state <s> ^name evaluate-dimension
+              ^square-count  <sc>
+              ^radar-setting >= <sc>
+              ^current-square <cs>)
+   (<cs> -^obstacle *yes*)
+   -->
+   (<s> ^operator <o> + =)
+   (<o> ^name radar-square)
+}
+
+sp {apply*radar-square*past-old-time*true
+   (state <s> ^operator.name radar-square
+              ^current-square <cs>
+              ^square-count <sc>
+              ^direction <dir>
+              ^exploration-count <ec>)
+   (<cs> ^<dir> <nsq>
+        -^tank *yes*)
+   (<cs> ^past-old-time true)
+   -->
+   (write | -+- |)
+   (<s> ^current-square <cs> -
+                             <nsq>
+        ^square-count <sc> -
+                           (+ <sc> 1)
+        ^exploration-count <ec> -
+                          (+ <ec> 25))
+}
+sp {apply*radar-square*past-old-time*false
+   (state <s> ^operator.name radar-square
+              ^current-square <cs>
+              ^square-count <sc>
+              ^direction <dir>)
+   (<cs> ^<dir> <nsq>
+        -^tank *yes*)
+   (<cs> ^past-old-time false)
+   -->
+   (write | --- |)
+   (<s> ^square-count <sc> -
+                           (+ <sc> 1)
+        ^current-square <cs> -
+                             <nsq>)
+}
+
+sp {apply*radar-square*see-tank
+   (state <s> ^operator.name radar-square
+              ^superstate.superstate <ss>
+              ^square-count <sc>
+              ^current-square <cs>
+              ^direction <dir>
+              ^exploration-count <ec>)
+   (<ss> ^missile-number some
+         ^tank-detected *yes*)
+  (<cs> ^<dir> <nsq>
+        ^tank *yes*)
+   -->
+   (write | -T- |)
+   (<s> ^square-count <sc> -
+                           (+ <sc> 1)
+        ^current-square <cs> -
+                             <nsq>
+        ^exploration-count <ec> -
+                          (+ <ec> 500))}
+
+
+sp {apply*radar-square*see-tank*turned
+   (state <s> ^operator.name radar-square
+              ^superstate.superstate <ss>
+              ^square-count <sc>
+              ^current-square <cs>
+              ^direction <dir>)
+   (<ss> ^tank-detected *no*)
+  (<cs> ^<dir> <nsq>
+        ^tank *yes*)
+   -->
+   (write | -T- |)
+   (<s> ^square-count <sc> -
+                           (+ <sc> 1)
+        ^current-square <cs> -
+                             <nsq>)}
+
+sp {apply*radar-square*see-tank*no-missile
+   (state <s> ^operator.name radar-square                             
+              ^superstate.superstate <ss>
+              ^square-count <sc>
+              ^current-square <cs>
+              ^direction <dir>
+              ^exploration-count <ec>)
+   (<ss> ^missile-number none
+         ^tank-detected *yes*)
+  (<cs> ^<dir> <nsq>
+        ^tank *yes*)
+   -->
+   (write | -TNM- |)
+   (<s> ^square-count <sc> -
+                           (+ <sc> 1)
+        ^current-square <cs> -
+                             <nsq>
+        ^exploration-count <ec> -
+                          (+ <ec> 5))}
+
+sp {apply*radar-square*see-tank2
+   (state <s> ^operator.name radar-square
+              ^superstate.superstate <sss> 
+              ^current-square.tank *yes*)
+  (<sss> ^tank-detected *no*)
+   -->
+   (<sss> ^tank-detected *yes* 
+                               *no* -)}

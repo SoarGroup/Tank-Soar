@@ -1,0 +1,22 @@
+echo "\nLoading complex/x1.soar"
+
+################################
+### iiwemm x1 operator
+###   enemy-sensed on radar
+################################
+sp {iiwemm*x1
+   (state <s> ^yyjjkk yuuumq
+              ^hghg itit
+             -^pppp none)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^yyjjkk x1)}
+
+sp {iiwemm*x1*yeyeye
+   (state <s> ^yyjjkk yuuumq
+              ^pppdddyeyeye
+             -^omnhh-zzzzzz itit
+             -^pppp none)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^yyjjkk x1)}

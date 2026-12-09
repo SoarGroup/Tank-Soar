@@ -1,0 +1,12 @@
+source elaborations.soar
+source fire.soar
+source move.soar
+source no-rotate-no-move.soar
+source radar.soar
+source radar-power.soar
+source rotate.soar
+source shields.soar
+source tank-soar-operator.soar
+pushd tank-soar-operator
+source tank-soar-operator_source.soar
+popd

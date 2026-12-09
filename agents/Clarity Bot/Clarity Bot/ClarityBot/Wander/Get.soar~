@@ -1,0 +1,30 @@
+#The get operator shifts either left or right to let Move operators move onto a desired item.
+sp {wander*propose*get
+   (state <s> ^name wander
+              ^io.input-link.radar.{ <thing> << health energy missiles >> } <h>
+              ^rblocks <b>)
+   (<h> ^position { << left right >> <dir> })
+   (<h> ^distance <d>)
+  -(<b> ^<dir> < <d>)
+   (<s> ^io.input-link.blocked.<dir> no)
+-->
+   (<s> ^operator <o> +)
+   (<o> ^actions.move.direction <dir>
+        ^name get
+        ^item <thing>)
+}
+
+sp {wander*propose*get-forward
+   (state <s> ^name wander
+              ^io.input-link.radar.{ <thing> << health energy missiles >> } <h>
+              ^rblocks <b>)
+   (<h> ^position center)
+   (<h> ^distance <d>)
+  -(<b> ^center < <d>)
+   (<s> ^io.input-link.blocked.forward no)
+-->
+   (<s> ^operator <o> +)
+   (<o> ^actions.move.direction forward
+        ^name get
+        ^item <thing>)
+}

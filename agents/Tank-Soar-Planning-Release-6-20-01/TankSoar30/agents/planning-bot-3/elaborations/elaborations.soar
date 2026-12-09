@@ -1,0 +1,158 @@
+echo "\nLoading planning-bot/elaborations.soar"
+
+sp {elaborate*state*top-state
+   (state <s> ^superstate.top-state <ts>
+             -^predicting true)
+-->
+   (<s> ^top-state <ts>)}
+
+sp {elaborate*state*operator*name
+   (state <s> ^superstate.operator.name <name>)
+-->
+   (<s> ^name <name>)}
+
+sp {elaborations*elaborate*state*old-cell
+   (state <s> ^name tanksoar)
+   -->
+   (<s> ^old-cell 25 #50 
+        ^very-old-cell 250 #50 #250
+                          )
+}
+
+
+sp {elaborate*desired
+   (state <s> ^name tanksoar)
+-->
+   (<s> ^desired <d>)
+   (<d> ^better higher)}
+
+sp {elaborate*directions
+   (state <s> ^name tanksoar)
+-->
+   (<s> ^direction-map <tns>
+        ^radar-map <dirp>
+        ^opposite-direction <opp>
+        ^maze-size 14)
+   (<tns> ^north <north>
+          ^south <south>
+          ^west <west>
+          ^east <east>)
+   (<north> ^right east  ^left west  ^backward south ^forward north)
+    (<south> ^right west  ^left east  ^backward north ^forward south)
+    (<west>  ^right north ^left south ^backward east  ^forward west)
+    (<east>  ^right south ^left north ^backward west  ^forward east)
+    (<dirp> ^north <northp>
+            ^south <southp>
+            ^west <westp>
+            ^east <eastp>)
+    (<northp> ^center <cr> ^right <nr> ^left <nl> ^sx 0 ^sy -1)
+    (<southp> ^center <cr> ^right <sr> ^left <sl> ^sx 0 ^sy 1)
+    (<westp>  ^center <cr> ^right <wr> ^left <wl> ^sx -1 ^sy 0)
+    (<eastp>  ^center <cr> ^right <er> ^left <el> ^sx 1 ^sy 0)
+    (<cr>  ^x   0 ^y  0)
+    (<nr>  ^x   1 ^y  0)
+    (<nl>  ^x  -1 ^y  0)
+    (<sr>  ^x  -1 ^y  0)
+    (<sl>  ^x   1 ^y  0)
+    (<wr>  ^x   0 ^y  -1)
+    (<wl>  ^x   0 ^y   1)
+    (<er>  ^x   0 ^y   1)
+    (<el>  ^x   0 ^y  -1)
+    (<opp> ^forward backward
+           ^backward forward
+           ^left right
+           ^right left)
+}
+
+############# Sensor Data #################
+
+sp {elaborate*state*under-attack*direction
+   (state <s> ^name tanksoar
+              ^io.input-link.incoming.<dir> yes)
+   -->
+   (<s> ^idirection yes)}
+
+sp {elaborate*state*blocked*yes
+   (state <s> ^name tanksoar
+              ^io.input-link.blocked.forward yes)
+   -->
+   (<s> ^blocked *yes*)}
+
+sp {elaborate*state*blocked*maybe
+   (state <s> ^name tanksoar
+              ^io.input-link.blocked.forward unknown)
+   -->
+   (<s> ^blocked *maybe*)}
+
+sp {elaborate*state*blocked*no
+   (state <s> ^name tanksoar
+              ^io.input-link.blocked.forward no)
+   -->
+   (<s> ^blocked *no*)}
+
+sp {elaborate*state*radiated
+   (state <s> ^name tanksoar
+              ^io.input-link.rwaves.<dir> yes)
+   -->
+   (<s> ^radiated *yes*)}
+
+##### Classify missile numbers
+
+sp {elaborate*state*some-missiles
+   (state <s> ^name tanksoar
+             -^predicting true
+              ^io.input-link <il>)
+   (<il> -^missiles 0)
+   -->
+   (<s> ^missile-number some)}
+
+sp {elaborate*state*none
+   (state <s> ^name tanksoar
+             -^predicting true
+              ^io.input-link <il>)
+   (<il> ^missiles 0)
+   -->
+   (<s> ^missile-number none)}
+
+#### Detect if on charger and need to charge
+
+sp {elaborate*state*healthcharger-ready
+   (state <s> ^name tanksoar
+              ^io.input-link <il>)
+   (<il> -^health >= 970
+          ^healthrecharger yes)
+   -->
+   (<s> ^charger-ready *yes*)}
+
+sp {elaborate*state*energycharger-ready
+   (state <s> ^name tanksoar
+              ^io.input-link <il>)
+   (<il> -^energy >= 970
+          ^energyrecharger yes)
+   -->
+   (<s> ^charger-ready *yes*)}
+
+#### Enemy Tank Detected
+
+sp {elaborate*tank-detected
+   (state <s> ^name tanksoar
+         #    -^predicting true
+              ^io.input-link.radar.tank)
+   -->
+   (<s> ^tank-detected *yes*)}
+
+sp {elaborate*tank-detected-no
+   (state <s> ^name tanksoar
+#             -^predicting true
+              ^io.input-link <il>)
+   (<il> -^radar.tank
+          ^incoming.forward no)
+   -->
+   (<s> ^tank-detected *no*)}
+
+sp {elaborate*tank-detected*incoming
+   (state <s> ^name tanksoar
+          #   -^predicting true
+              ^io.input-link.incoming.forward yes)
+   -->
+   (<s> ^tank-detected *yes*)}

@@ -1,0 +1,13 @@
+source compute-negative-preferences.soar
+source compute-positive-preferences.soar
+source compute-zero-preferences.soar
+source elaborations.soar
+source evaluate-operator.soar
+pushd evaluate-operator
+source evaluate-operator_source.soar
+popd
+source extend-operator.soar
+pushd extend-operator
+source extend-operator_source.soar
+popd
+source generate-operator.soar

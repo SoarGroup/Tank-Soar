@@ -1,0 +1,15 @@
+sp {retreat*propose*wait
+   (state <s> ^name retreat
+              ^io.input-link.radar-setting <> 1)
+   -->
+   (<s> ^operator <o> + =, <)
+   (<o> ^name turn-off-radar
+        ^actions.radar-power.setting 1)}
+
+sp {retreat*propose*wait2
+   (state <s> ^name retreat
+              ^io.input-link.radar-setting <> 0)
+   -->
+   (<s> ^operator <o> + =, <)
+   (<o> ^name turn-off-radar
+        ^actions.radar-power.setting 0)}

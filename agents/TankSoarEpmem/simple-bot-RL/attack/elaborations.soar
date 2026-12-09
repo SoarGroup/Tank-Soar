@@ -1,0 +1,19 @@
+
+sp {elaborate*state*tank*distance*short
+   (state <s> ^name attack
+              ^io.input-link.radar.tank.distance << 0 1 2 >>)
+   -->
+   (<s> ^tank-distance short)}
+
+
+sp {elaborate*state*tank*distance*med
+   (state <s> ^name attack
+              ^io.input-link.radar.tank.distance << 3 4 5 6 7 8 9 >>)
+   -->
+   (<s> ^tank-distance medium)}
+
+sp {elaborate*state*tank*distance*long
+   (state <s> ^name attack
+              ^io.input-link.radar.tank.distance << 10 11 12 13 14 >>)
+   -->
+   (<s> ^tank-distance long)}

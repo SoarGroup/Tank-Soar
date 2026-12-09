@@ -1,0 +1,51 @@
+echo "\nLoading evaluate-operator/tank-soar-operator"
+#
+#sp {apply*tank-soar-operator*evaluate-dimension*next
+#   (state <s> ^operator.name tank-soar-operator
+#              ^evaluation <e>)
+#   (<e> ^current-evaluation-structure <ces>)
+#   (<ces> ^next <next>
+#          ^checked true)
+#   -->
+#   (<e> ^current-evaluation-structure <ces> -
+#                                       <next>)
+#}
+#
+sp {evaluate-operator*propose*look-ahead
+   :default
+   (state <s> ^look-ahead-operator <o>
+             -^tried-tied-operator <o>)
+   -->
+   (<s> ^operator <o> +)}
+
+## Create evaluation structures
+
+sp {evaluate-operator*propose*look-ahead*reject-all-others
+   :default
+   (state <s> ^look-ahead-operator <o> 
+              ^operator { <> <o> <o1> } +)
+  -(<s> ^tried-tied-operator <o>)
+   -->
+   (<s> ^operator <o1> -)}
+
+sp {evaluate-operator*elaborate*state*tried-tied-operator
+   :default
+   (state <s> ^operator <o> 
+              ^superstate.operator.evaluation.dimensions <evd>
+              ^look-ahead-operator <o>
+              ^evaluation.current-evaluation-structure <ces>)
+   (<ces> ^checked true
+         -^next)
+   -->   
+   (<evd> ^complete true)
+   (write |Checked off all of: | <o>)
+   (<s> ^tried-tied-operator <o>)}
+
+#sp {tank-soar-operator*monitor*operator
+#   (state <s> ^operator <o>)
+#   (<o> ^name tank-soar-operator
+#         ^actions.<action>.<attribute> <value>)
+#   -->
+#   (write (crlf) | | <action> |: | <attribute> |: | <value>)}
+
+

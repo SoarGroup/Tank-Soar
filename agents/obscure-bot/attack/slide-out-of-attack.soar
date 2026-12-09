@@ -1,0 +1,254 @@
+echo "\nLoading x1/slide.soar "
+## Under x1 so move out of the way and turn off shields
+
+sp {x1*iiwemm*xuxuxux1
+   (state <s> ^yyjjkk x1
+              ^top-state <ss>
+              ^io.input-link.blocked.<ndir> no)
+   (<ss> ^nnnnn <dir>
+         ^one-two.<dir> <ndir>
+        -^nnnnn <ndir>)
+-->
+   # (write(crlf) |Move out of the way of an x1: | <ndir>)
+   (<s> ^operator <o> + =, >)
+   (<o> ^yyjjkk xuxuxux1
+        ^x1-direction <dir>
+        ^direction <ndir>
+        ^actions <a>)
+   (<a> ^move.direction <ndir>
+        ^shields.switch off
+        ^radar.switch off)}
+
+sp {x1*qqqqqz*xuxuxux1
+   (state <s> ^operator <o>
+              ^io.input-link.radar <r>)
+   (<r> ^tank <t>)
+   (<t> ^position center
+        ^distance <d>)
+  -{(<r> ^obstacle <ob>)
+    (<ob> ^position <pos>
+          ^distance <= <d>)}
+   (<o> ^yyjjkk xuxuxux1
+        ^x1-direction forward
+        ^actions <a>
+        ^direction <pos>)
+-->
+   # (write(crlf) |Shoot missile on slide.|)
+   (<a> ^fire.weapon missile)}
+
+sp {x1*qqqqqz*xuxuxux12
+   (state <s> ^operator <o>
+              ^top-state <ss>)
+   (<ss> ^fqx <fqx>
+         ^mamama-direction.<d> <od>)
+   (<o> ^yyjjkk xuxuxux1
+        ^x1-direction <x1>
+        ^direction <d>)
+-->
+   # (write(crlf) |Slide away for later pop back to re-x1: | <od> | x1 dir:| <x1>)
+   (<ss> ^pppdddyeyeye <x>)
+   (<x> ^direction <od>
+        ^avoid-fqx <fqx>
+        ^x1-direction <x1>)}
+
+sp {x1*qqqqqz*xuxuxux1*radar*distance
+   (state <s> ^operator <o>
+              ^io.input-link.radar.tank.distance <dist>
+              ^top-state.pppdddyeyeye <x>)
+   (<o> ^yyjjkk xuxuxux1
+        ^x1-direction forward)
+  -(<x> ^distance)
+-->
+   (<x> ^distance <dist>)}
+
+sp {x1*qqqqqz*xuxuxux1*smell*distance
+   (state <s> ^operator.yyjjkk xuxuxux1
+             -^io.input-link.radar.tank
+              ^io.input-link.smell.distance <dist>
+              ^top-state.pppdddyeyeye <x>)
+  -(<x> ^distance)
+-->
+   (<x> ^distance <dist>)}
+
+sp {x1*qqqqqz*xuxuxux1*smell*distance*not-forward
+   (state <s> ^operator <o>
+              ^io.input-link.smell.distance <dist>
+              ^top-state.pppdddyeyeye <x>)
+   (<o> ^yyjjkk xuxuxux1
+        ^x1-direction <> forward)
+  -(<x> ^distance)
+-->
+   (<x> ^distance <dist>)}
+
+sp {x1*qqqqqz*xuxuxux1*time-to-hit
+   (state <s> ^operator.yyjjkk xuxuxux1
+              ^io.input-link.clock <clock>
+              ^top-state.pppdddyeyeye <x>)
+   (<x> ^distance <dist>
+       -^hit-time)
+-->
+   # (write(crlf) |Hit Time |  (+ <clock> (/ <dist> 1.4)) | Clock: | <clock>)
+   (<x> ^hit-time  (+ <clock> (/ <dist> 1.4))
+        ^remove-hit-time (+ 1 (+ <clock> (/ <dist> 1.4))))}
+
+sp {x1*qeeeet*xuxuxux1
+   (state <s> ^operator <o1> + <o2> +)
+   (<o1> ^yyjjkk << xuxuxux1
+                  kkjdfalkjsdf-opening-fire >>)
+   (<o2> ^yyjjkk oopp)
+-->
+   (<s> ^operator <o1> > <o2>)}
+
+
+############ TURN TO EARLIER SLIDE THREAT
+
+################################
+### iiwemm Turn operator if rwaves is not from front
+################################
+sp {x1*iiwemm*turn-after-slide*lr*forward
+   (state <s> ^yyjjkk x1
+              ^top-state <ss>)
+   (<ss> ^pppdddyeyeye <ssd>
+         ^mamama-direction.<tdir> <odir>)
+   (<ssd> ^x1-direction { << left right >> <tdir>}
+          ^direction forward)
+-->
+   # (write(crlf) |Turn to face: | <tdir> )
+   (<s> ^operator <o> + =, >)
+   (<o> ^yyjjkk turn-after-slide
+        ^new-direction <odir>
+        ^actions.rotate.direction <tdir>)}
+
+sp {x1*iiwemm*turn-after-slide*lr*backward
+   (state <s> ^yyjjkk x1
+              ^top-state.pppdddyeyeye <ssd>)
+   (<ssd> ^x1-direction { << left right >> <tdir>}
+          ^direction backward)
+-->
+   # (write(crlf) |Turn to face: | <tdir> )
+   (<s> ^operator <o> + =, >)
+   (<o> ^yyjjkk turn-after-slide
+        ^new-direction <tdir>
+        ^actions.rotate.direction <tdir>)}
+
+sp {x1*iiwemm*turn-after-slide*backward
+   (state <s> ^yyjjkk x1
+              ^top-state.pppdddyeyeye <ssd>)
+   (<ssd> ^x1-direction backward
+          ^direction <odir>)
+-->
+   # (write(crlf) |Turn to face: | <odir>)
+   (<s> ^operator <o> + =, >)
+   (<o> ^yyjjkk turn-after-slide
+        ^new-direction forward
+        ^actions.rotate.direction <odir>)}
+
+sp {x1*qqqqqz*turn*from-x1*correct
+   (state <s> ^top-state.pppdddyeyeye <ssd>
+              ^operator <o>)
+   (<ssd> ^direction <odir>)
+   (<o> ^yyjjkk turn-after-slide
+        ^new-direction <ndir>)
+-->
+   # (write(crlf) |Correct pppddddirection | <odir> | --> | <ndir>)
+   (<ssd> ^direction <odir> -
+          ^direction <ndir>)}
+
+
+########## SLIDE AROUND CORNER OR BACK INTO FIGHT
+
+sp {x1*iiwemm*slide-at-corner
+   (state <s> ^yyjjkk x1
+              ^io.input-link <il>
+              ^top-state.pppdddyeyeye <x>)
+   (<il> ^blocked.<d> no
+         ^clock <clock>)
+   (<x> ^direction <d>
+       -^hit-time > <clock>)
+-->
+   # (write(crlf) |Slide back : | <d>)
+   (<s> ^operator <o> + =, >)
+   (<o> ^yyjjkk slide-x1
+        ^actions <a>)
+   (<a> ^fire.weapon missile
+        ^move.direction <d>
+        ^radar.switch on
+        ^shields.switch on)}
+
+sp {x1*remove*pppdddyeyeye*old
+   :o-support
+   (state <s> ^yyjjkk x1
+              ^top-state <ss>
+              ^io.input-link.clock <clock>)
+   (<ss> ^pppdddyeyeye <x>)
+   (<x> ^remove-hit-time < <clock>)
+-->
+   # (write|Remove old slide structure.|)
+   (<ss> ^pppdddyeyeye <x> -)}
+
+# Remove pppdddyeyeye
+sp {x1*qqqqqz*slide-at-corner
+   (state <s> ^top-state <ss>
+              ^operator.yyjjkk slide-x1)
+   (<ss> ^pppdddyeyeye <d>)
+-->
+   # (write(crlf) |Remove slide direction.|)
+   (<ss> ^pppdddyeyeye <d> -)}
+
+########### DO NOT MOVE INTO SLIDE AREA ##########
+sp {x1*qeeeet*avoid-move*slide-fqx
+   (state <s> ^operator <o>
+              ^top-state <ss>
+              ^io.input-link.direction <dir>)
+   (<ss> ^pppdddyeyeye.avoid-fqx <sq>
+         ^rrrrgg.<dir>.<tdir> <ndir>
+         ^fqx.<ndir> <sq>)
+   (<o> ^actions.move.direction <tdir>)
+-->
+   # (write|*** AVOID MOVING INTO DANGER AREA |)
+   (<s> ^operator <o> -)}
+
+########abc
+sp {x1*iiwemm*slide-at-corner*abc
+   (state <s> ^top-state <ss>
+              ^io.input-link <il>)
+   (<ss> ^pppdddyeyeye <x>
+         ^mamama-direction.<d> <od>)
+   (<il> ^blocked.<od> no
+         ^energy 0)
+   (<x> ^direction <d>)
+-->
+   # (write(crlf) |abc Slide away : | <od>)
+   (<s> ^operator <o> + =, >)
+   (<o> ^yyjjkk slide-away
+        ^actions <a>)
+   (<a> ^move.direction <od>)}
+
+####################################
+
+sp {x1*iiwemm*slide-away-from-death
+   (state <s> ^io.input-link <il>
+              ^top-state <ss>)
+   (<ss> ^about-to-die itit
+         ^fqx.<dir>.open itit
+         ^one-two.forward <ndir>)
+   (<il> ^direction <dir>
+         ^smell.distance 1
+         ^blocked <b>)
+   (<b> ^forward yes
+        ^<ndir> no)
+-->
+   # (write(crlf) |Move out of way before death.|)
+   (<s> ^operator <o> + =, >)
+   (<o> ^yyjjkk slide-from-death
+        ^actions <a>)
+   (<a> ^move.direction <ndir>)}
+
+sp {x1*qqqqqz*slide-from-death
+   (state <s> ^operator <o>
+              ^io.input-link.missiles > 0)
+   (<o> ^yyjjkk slide-from-death
+        ^actions <a>)
+-->
+   # (write(crlf) |Shoot missile on slide.|)
+   (<a> ^fire.weapon missile)}

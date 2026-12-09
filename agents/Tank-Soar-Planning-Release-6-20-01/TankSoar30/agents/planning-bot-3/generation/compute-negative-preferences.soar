@@ -1,0 +1,37 @@
+sp {generation*propose*compute-negative-preferences
+   (state <s> ^name generation
+             -^name extend-operator
+              ^evaluation.numeric-value < 0
+             -^evaluation.numeric-value >= 0)
+  -{(<s> ^operator <o1> + )
+    (<o1> ^name evaluate-operator)}
+  -{(<s> ^operator <o2> +)
+    (<o2> ^name generate-operator)}
+-->
+   (<s> ^operator <o> + =, <)
+   (<o> ^name compute-negative-preferences)
+}
+# No reason to generate failed moves...
+#sp {apply*compute-negative-preferences*evaluations*symbolic
+#   (state <s> ^operator.name compute-negative-preferences
+#              ^evaluation <e> 
+#              ^superstate <ss>)
+#   (<e> ^superoperator <so>
+#        ^symbolic-value { << partial-failure prohibit-failure failure >> <sv> })
+#   -->
+#   (<ss> ^operator <so> +)
+#   (<so> ^symbolic-value <sv>)
+#}
+#
+sp {apply*compute-negative-preferences*evaluations*numeric
+   (state <s> ^operator.name compute-negative-preferences
+              ^evaluation <e> 
+              ^superstate <ss>)
+   (<e> ^superoperator <so>
+        ^numeric-value <sv>
+       -^symbolic-value << partial-failure prohibit-failure failure >>)
+  -(<s> ^evaluation.numeric-value > <sv>)
+   -->
+   (<ss> ^operator <so> +)
+   (<so> ^numeric-value <sv>)
+}

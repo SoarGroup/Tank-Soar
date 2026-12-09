@@ -1,0 +1,15 @@
+
+
+## MOVE TO RESOURCE
+
+sp {yxz*iiwemm*move-memory*left-right*missile
+   (state <s> ^yyjjkk yxz
+              ^top-state <ts>)
+   (<ts> ^fqx.<odir>.missiles itit
+         ^rrrrgg.<dir>.<ndir> <odir>
+        -^yyuuddsw itit
+         ^io.input-link.direction <dir>)
+-->
+   (<s> ^operator <o> + =, >)
+   (<o> ^yyjjkk kkjdfalkjsdf-missiles
+        ^actions.move.direction <ndir>)}

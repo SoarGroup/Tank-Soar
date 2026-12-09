@@ -1,0 +1,46 @@
+VERSION 3
+\planning-bot-3\planning-bot-3.dm
+0	ROOT planning-bot-3 planning-bot-3 1
+1	0	OPERATOR _first-load _first-load.soar 2
+2	0	FOLDER all all 3
+3	2	OPERATOR map map.soar 4
+4	2	OPERATOR map-open-time map-open-time.soar 5
+5	2	OPERATOR record-health record-health.soar 6
+6	2	OPERATOR wait wait.soar 7
+7	0	FOLDER elaborations elaborations 8
+8	7	FILE elaborations elaborations.soar 9
+9	7	FILE game-constants game-constants.soar 10
+10	7	FILE monitor monitor.soar 11
+11	7	FILE output output.soar 12
+12	7	FILE radar radar.soar 13
+13	7	FILE search-control search-control.soar 14
+14	7	FILE top-state top-state.soar 15
+15	0	HLOPERATOR generation generation.soar generation 115 16
+16	15	OPERATOR compute-negative-preferences compute-negative-preferences.soar 17
+17	15	OPERATOR compute-positive-preferences compute-positive-preferences.soar 18
+18	15	OPERATOR compute-zero-preferences compute-zero-preferences.soar 19
+19	15	FILE elaborations elaborations.soar 20
+20	15	HLOPERATOR evaluate-operator evaluate-operator.soar evaluate-operator 102 21
+21	20	FILE elaborations elaborations.soar 22
+22	20	OPERATOR fire fire.soar 23
+23	20	OPERATOR move move.soar 24
+24	20	OPERATOR no-rotate-no-move no-rotate-no-move.soar 25
+25	20	OPERATOR radar radar.soar 26
+26	20	OPERATOR radar-power radar-power.soar 27
+27	20	OPERATOR rotate rotate.soar 28
+28	20	OPERATOR shields shields.soar 29
+29	20	HLOPERATOR tank-soar-operator tank-soar-operator.soar tank-soar-operator 176 30
+30	29	FILE elaborations elaborations.soar 31
+31	29	HLOPERATOR evaluate-dimension evaluate-dimension.soar evaluate-dimension 225 32
+32	31	FILE elaborations elaborations.soar 33
+33	31	OPERATOR end-radar end-radar.soar 34
+34	31	OPERATOR radar-square radar-square.soar 35
+35	29	OPERATOR no-change no-change.soar 36
+36	15	HLOPERATOR extend-operator extend-operator.soar extend-operator 243 37
+37	36	FILE elaborations elaborations.soar 38
+38	36	OPERATOR evaluate-operator evaluate-operator.soar 39
+39	36	OPERATOR finish-extend finish-extend.soar 40
+40	36	OPERATOR generate-operator generate-operator.soar 41
+41	15	OPERATOR generate-operator generate-operator.soar 42
+42	0	OPERATOR init-map init-map.soar 43
+END

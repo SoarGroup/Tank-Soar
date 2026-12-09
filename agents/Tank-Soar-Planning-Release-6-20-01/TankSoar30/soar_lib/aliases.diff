@@ -1,0 +1,162 @@
+4c4
+< ### File              : soar704km-aliases.tcl
+---
+> ### File              : soar7km-aliases.tcl
+8,10c8,10
+< ### Last Modified By  : Frank E. Ritter <ritter@vpsyc.psychology.nottingham.ac.uk>
+< ### Last Modified On  : 01 Feb 1997, 14:51:33
+< ### Soar Version      : 7.0.4
+---
+> ### Last Modified By  : K Coulter (kcoulter@umich.edu)
+> ### Last Modified On  : 11 June 1998
+> ### Soar Version      : 7.2
+12c12
+< ### Description : Aliases for Soar704.  Derived from commonly used and 
+---
+> ### Description : Aliases for Soar72.  Derived from commonly used and 
+16a17,19
+> ### This file updated to Soar 7.2 by K Coulter, June 1998.
+> ### Removed all multi-agent commands.
+> ###
+21a25,27
+> ###     II.     Some further common typo's
+> ###     III.    Aliases related to other alias files
+> ###     IV.     Documentation for aliases
+44,45c50
+< # distribution.  It could/should be merged with soar-ifor.tcl, but
+< # does not have to be.
+---
+> # distribution.
+61d65
+< ## 12 create-interpreter         2  0.72    1   2  7.83    5.65   14.24   ci
+63d66
+< ## 14 destroy-interpreter        1  0.36    1   2  8.10    2.92   14.73   di
+72d74
+< ## 27 init-interpreter           2  0.72    1   2  7.29    5.26   13.25   ii
+77d78
+< ## 34 list-interpreters          1  0.36    1   2  7.56    2.73   13.75   li
+85,88c86
+< ## 51 schedule-interpreter       1  0.36    1   2  8.37    3.02   15.22  *sci
+< ## 52 select-interpreter         5  1.81    1   2  7.83   14.18   14.24  *sei
+< ## 54 send-to-interpreters       1  0.36    1   2  9.72    3.51   17.67   sti
+< ## 55 soar-news                  1  0.36    1   2  5.40    1.95    9.82   sn   
+---
+> 
+157c155
+< ##  available in $soar_library/soar704km-aliases.tcl
+---
+> ##  available in $soar_library/soar7km-aliases.tcl
+165c163
+< alias aw       add-wme
+---
+> 
+166a165,169
+> alias aw       add-wme
+> 
+> # Command added in Soar 7.0.5, so added here but not yet in comments above
+> alias cnf      chunk-name-format
+> 
+168,169c171,175
+< alias ci       create-interpreter
+< alias di       destroy-interpreter
+---
+> alias ea       excise -all
+> alias eb       explain-backtraces
+> # ec was unique for 'echo', but excise -chunks is far more useful
+> alias ec       excise -chunks
+> alias et       excise -task
+172,177c178
+< # defined before, 1-Feb-97 -FER  alias ea       excise -all
+< # ec was unique for 'echo', but excise -chunks is far more useful
+< # defined before, 1-Feb-97 -FER  alias ec       excise -chunks
+< # defined before, 1-Feb-97 -FER  alias et       excise -task
+< alias eb       explain-backtraces
+< # defined before, 1-Feb-97 -FER  alias fc       firing-counts
+---
+> alias fc       firing-counts
+182,183d182
+< alias ii       init-interpreter
+< alias is       init-soar
+184a184
+> alias is       init-soar
+188,189d187
+< alias pc       print -chunks
+< alias li       list-interpreters
+197a196
+> ##   mu does work due to command completion.
+200c199,201
+< # defined before, 1-Feb-97 -FER  alias ps       print -stack
+---
+> alias p        print
+> alias pc       print -chunks
+> alias pf       production-find
+202,203c203,204
+< # defined before, 1-Feb-97 -FER  alias p        print
+< # defined before, 1-Feb-97 -FER  alias pf       production-find
+---
+> alias ps       print -stack
+> alias pw       pwatch
+206,207c207
+< alias pw       pwatch
+< alias rw       remove-wme
+---
+> alias r        run
+209,212c209
+< ## This is defined somewhere else in Soar, so don't need to do it here.
+< ## alias run      r
+< alias sci      schedule-interpreter
+< alias sei      select-interpreter
+---
+> alias rw       remove-wme
+214d210
+< alias sti      send-to-interpreters
+216d211
+< alias st       stats
+217a213
+> alias st       stats
+222c218
+< # defined before, 1-Feb-97 -FER  alias w        watch
+---
+> alias w        watch
+232c228
+< ##	III.	Aliases missing from alias-soar6.tcl
+---
+> ##	III.	Aliases related to other alias files
+235,236c231
+< alias user-select puts {Use the new command 'indifferent-selection' instead.}
+< # alias ms       matches
+---
+> alias user-select echo "Use the new command 'indifferent-selection' instead."
+240,243c235
+< # Some of the aliases done in soar-ifor, so not included here.
+< #alias m        matches
+< #alias exit     quit
+< #alias s	source
+---
+> # Some of the aliases done in soar.tcl, so not included here.
+244a237,241
+> #alias exit     quit
+> alias m        matches
+> alias s        source
+> #alias wmes     print -depth 0 -internal
+> 
+245a243,261
+> 
+> 
+> ##
+> ##    IV.     Documentation for aliases
+> ##
+> 
+> ## When help is invoked, a predefined aliases man page will
+> ## come up for any aliases listed in the global Tcl variable
+> ## documented_aliases. The ones listed below come from either
+> ## this file or $soar_library/soar.tcl aliases.
+> 
+> global documented_aliases, soar7km_aliases
+> 
+> set soar7km_aliases "a aw ci cnf ctf di ea eb ec et ex fc fw h ha help-all \
+> ii inds ip is l li m osd p pc pf pr ps pw r rn rw s sci se sei sn soar-news \
+> ss st sti un w"
+> 
+> set documented_aliases [lsort [concat $documented_aliases $soar7km_aliases]]
+> 

@@ -1,0 +1,184 @@
+echo "\nLoading extend-operator/finish-extend.soar"
+
+sp {generation*propose*finish-extend
+   (state <s> ^name extend-operator)
+  -{(<s> ^operator <o> +)
+    (<o> ^name << generate-operator evaluate-operator >>)}
+-->
+   (<s> ^operator <o> + =, <)
+   (<o> ^name finish-extend)}
+
+sp {apply*finish-extend*not-failure
+   (state <s> ^operator.name finish-extend
+              ^evaluation <e>
+              ^supersuperoperator <sso>)
+   (<e> ^superoperator.actions <a>
+        ^symbolic-value << success partial-success required-success >>)
+   (<a> ^{ <action> << shields radar-power fire >>} <> none)
+-->
+   (write | Extend | <action> | symbolic value|)
+   (<sso> ^actions <a>)
+}
+
+sp {apply*finish-extend*failure
+   (state <s> ^operator.name finish-extend
+              ^evaluation <e> { <> <e> <e1> } { <> <e> <> <e1> <e2> }
+              ^supersuperoperator <sso>)
+   (<e1> ^superoperator.actions.{ << shields radar-power >> <att>} <> none 
+         ^symbolic-value << failure partial-failure prohibit-failure >>)
+   (<e2> ^superoperator.actions.{ << shields radar-power >> <att>} <> none
+         ^symbolic-value << failure partial-failure prohibit-failure >>)
+   (<e> ^superoperator <so> 
+         ^<< symbolic-value numeric-value >>)
+   (<so> ^actions <a>
+         ^type none)
+   (<a> ^<att> none)                        
+-->
+   (write (crlf) |FAILURE IN | <att> | so use none.|)
+   (<sso> ^actions <a>)
+}
+
+sp {apply*finish-extend*better-than-none
+   (state <s> ^operator.name finish-extend
+              ^evaluation <e1> { <> <e1> <e2> } { <> <e1> <> <e2> <e3> }
+              ^supersuperoperator <sso>)
+   (<e1> ^superoperator.actions <a>
+        -^symbolic-value failure
+         ^numeric-value { > <none> > <other> })
+   (<a> ^{<< shields radar-power >> <att> } <> none)
+   (<e3> ^numeric-value <other>
+        -^symbolic-value success
+         ^superoperator.actions.<att> <> none)
+   (<e2> ^numeric-value <none>
+         ^superoperator <so>)
+   (<so> ^type none
+         ^actions.{ << shields radar-power >> <att> } none)
+   -->
+   (write | Extend | <att> | numeric value - better than other and none.|)
+   (<sso> ^actions <a>)
+}
+
+sp {apply*finish-extend*equal-none
+   (state <s> ^operator.name finish-extend
+              ^evaluation <e1> { <> <e1> <e2> } { <> <e1> <> <e2> <e3> }
+              ^supersuperoperator <sso>)
+   (<e1> ^superoperator.actions.{<< shields radar-power >> <att> } <> none
+        -^symbolic-value
+         ^numeric-value { <none> > <other> })
+   (<e3> ^numeric-value <other>
+         ^superoperator.actions.<att> <> none)
+   (<e2> ^superoperator <so> 
+         ^numeric-value <none>)
+   (<so> ^type none
+         ^actions <a>)
+   (<a> ^{ << shields radar-power >> <att>} none)
+   -->
+   (write | Extend | <att> | numeric value - better than other and equal none - use none|)
+   (<sso> ^actions <a>)
+}
+
+sp {apply*finish-extend*non-better
+   (state <s> ^operator.name finish-extend
+              ^evaluation <e1> { <> <e1> <e2> } { <> <e1> <> <e2> <e3> }
+              ^supersuperoperator <sso>)
+   (<e1> ^numeric-value < <none>
+        -^symbolic-value success
+         ^superoperator.actions.<att> <> none)
+   (<e2> ^numeric-value < <none>
+        -^symbolic-value success
+         ^superoperator.actions.<att> <> none)
+   (<e3> ^superoperator <so>
+         ^numeric-value <none>)
+   (<so> ^type none
+         ^actions <a>)
+   (<a> ^{ << shields radar-power >> <att> } none)
+   -->
+   (write | Extend | <att> | numeric value - none.|)
+   (<sso> ^actions <a>)
+}
+
+
+sp {apply*finish-extend*non-better-failure
+   (state <s> ^operator.name finish-extend
+              ^evaluation <e1> { <> <e1> <e2> } { <> <e1> <> <e2> <e3> }
+              ^supersuperoperator <sso>)
+   (<e1> ^symbolic-value failure
+         ^superoperator.actions.<att> <> none)
+   (<e2> ^numeric-value < <none>
+        -^symbolic-value success
+         ^superoperator.actions.<att> <> none)
+   (<e3> ^superoperator <so>
+         ^numeric-value <none>)
+   (<so> ^type none
+         ^actions <a>)
+   (<a> ^{ << shields radar-power >> <att> } none)
+   -->
+   (write | Extend | <att> | numeric value - none.|)
+   (<sso> ^actions <a>)
+}
+
+sp {apply*finish-extend*better-than-failure
+   (state <s> ^operator.name finish-extend
+              ^evaluation <e1> { <> <e1> <e2> } { <> <e1> <> <e2> <e3> }
+              ^supersuperoperator <sso>)
+   (<e1> ^symbolic-value failure
+         ^superoperator.actions.<att> <> none)
+   (<e2> ^numeric-value >= <none>
+        -^symbolic-value success
+         ^superoperator.actions <a>)
+   (<a> ^<att> <> none)
+   (<e3> ^superoperator <so>
+         ^numeric-value <none>)
+   (<so> ^type none
+         ^actions.{ << shields radar-power >> <att> } none)
+   -->
+   (write | Extend | <att> | numeric value - none.|)
+   (<sso> ^actions <a>)
+}
+
+### FIRE
+sp {apply*finish-extend*better-than-none*fire
+   (state <s> ^operator.name finish-extend
+              ^evaluation <e1> { <> <e1> <e2> } 
+              ^supersuperoperator <sso>)
+   (<e1> ^superoperator.actions <a>
+        -^symbolic-value
+         ^numeric-value > <none> )
+   (<a> ^fire <> none)
+   (<e2> ^superoperator.type none
+         ^numeric-value <none>)
+   -->
+   (write | Extend fire numeric value - better than none.|)
+   (<sso> ^actions <a>)
+}
+sp {apply*finish-extend*non-better*fire
+   (state <s> ^operator.name finish-extend
+              ^evaluation <e1> { <> <e1> <e2> }
+              ^supersuperoperator <sso>)
+   (<e1> ^numeric-value < <none>
+        -^symbolic-value success
+         ^superoperator.actions.fire <> none)
+   (<e2> ^superoperator <so>
+         ^numeric-value <none>)
+   (<so> ^type none
+         ^actions <a>)
+   (<a> ^fire)
+   -->
+   (write | Extend fire numeric value - none.|)
+   (<sso> ^actions <a>)}
+
+sp {apply*finish-extend*non-better-failure*fire
+   (state <s> ^operator.name finish-extend
+              ^evaluation <e1> { <> <e1> <e2> }
+              ^supersuperoperator <sso>)
+   (<e1> ^symbolic-value failure
+         ^superoperator.actions.fire <> none)
+   (<e2> ^superoperator <so>
+         ^<< symbolic-value numeric-value >>)   
+   (<so> ^type none
+         ^actions <a>)
+   (<a> ^fire)
+   -->
+   (write | Extend fire none - other failure.|)
+   (<sso> ^actions <a>)
+}

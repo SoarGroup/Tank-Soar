@@ -1,0 +1,250 @@
+echo "\nLoading evaluate-operator/elaborations"
+sp {evaluate-operator*elaborate*predicting
+   :default
+   (state <s> ^impasse no-change
+              ^attribute operator 
+              ^superstate.operator <so>)
+   (<so> ^name evaluate-operator)
+   -->
+   (<s> ^predicting true
+        ^world-dynamics <wd>
+        ^io <io>)
+   (<io> ^input-link <il>
+         ^output-link <ol>)        
+}
+
+sp {evaluate-operator*elaborate*state*name
+   :default
+   (state <s> ^impasse no-change
+              ^attribute operator
+              ^superstate.operator <so>)
+   (<so> ^name evaluate-operator
+         ^superstate.name <name>
+         ^evaluation <e>)
+   -->
+   (<s> ^name <name>
+        ^evaluation <e>)}
+
+### Create new operator
+
+sp {evaluate-operator*elaborate*state*generation*operator
+   :default
+   (state <s> ^superstate.operator <so>
+              ^predicting true
+             -^tried-tied-operator)
+   (<so> ^name evaluate-operator
+         ^superoperator <o>)
+   (<o> ^name tank-soar-operator)
+-->
+   (<s> ^look-ahead-operator <copy-o>)
+   (<copy-o> ^duplicate-of <o>)}
+
+sp {evaluate-operator*elaborate*state*generation*operator*actions
+   (state <s> ^predicting true
+              ^look-ahead-operator <lo>)
+   (<lo> ^duplicate-of <o>)
+   (<o> ^actions.<action>.<attribute> <value>)
+-->
+   (<lo> ^actions.<action>.<attribute> <value>)}
+
+sp {evaluate-operator*elaborate*state*generation*operator*none
+   (state <s> ^predicting true
+              ^look-ahead-operator <lo>)
+   (<lo> ^duplicate-of <o>)
+   (<o> ^actions.<action> none)
+-->
+   (<lo> ^actions.<action> none)}
+
+sp {evaluate-operator*elaborate*state*generation*operator*parameter*other
+   :default
+   (state <s> ^predicting true
+              ^look-ahead-operator <lo>)
+   (<lo> ^duplicate-of <o>)
+   (<o> ^{<p> << energy missiles square direction >> } <v>)
+-->
+   (<lo> ^name tank-soar-operator
+         ^<p> <v>)}
+
+sp {evaluate-operator*elaborate*state*generation*operator*noparameter*other
+   :default
+   (state <s> ^predicting true
+              ^look-ahead-operator <lo>)
+   (<lo> ^duplicate-of <o>)
+   (<o> -^{<p> << energy missiles square direction >> } <v>)
+-->
+   (<lo> ^name tank-soar-operator)}
+
+###
+###      7.3.2.1. State Copying
+###
+
+## Copy all non-io attributes
+
+sp {evaluate-operator*elaborate*state*non-io*one-level
+   :default
+   (state <s> ^predicting true
+              ^superstate.superstate. { <attribute> 
+              << desired square missile-number  >> } <value>)
+   -->
+   (<s> ^<attribute> <value>)}
+
+## Copy all io attributes
+
+sp {evaluate-operator*elaborate*state*io*one-level
+   :default
+   (state <s> ^predicting true
+              ^io.input-link <io>
+              ^superstate.superstate.io.input-link. { <attribute> 
+              << direction energyrecharger 
+                 healthrecharger my-color
+                 radar-distance radar-setting radar-status  
+                 resurrect shield-status sound 
+                 radar smell x y >> } <value>)
+   -->
+   (<io> ^<attribute> <value>)}
+
+sp {evaluate-operator*elaborate*state*io*missiles*none
+   :default
+   (state <s> ^predicting true
+              ^superstate.superstate.missile-number none
+              ^io.input-link <io>)
+   -->
+   (<io> ^missiles 0)}
+
+sp {evaluate-operator*elaborate*state*io*missiles*some
+   :default
+   (state <s> ^predicting true
+              ^superstate.superstate.missile-number some
+              ^io.input-link <io>)
+   -->
+   (<io> ^missiles 10)}
+
+sp {evaluate-operator*elaborate*state*io*one-level*not-radar-setting
+   :default
+   (state <s> ^predicting true
+              ^superstate.radar-power-values <value>
+              ^io.input-link <io>
+              ^superstate.superstate.io.input-link <il>)
+   (<il> -^radar-setting <value>)
+   -->
+   (<io> ^not-radar-setting <value>)}
+
+sp {evaluate-operator*elaborate*state*io*one-level*energy
+   :default
+   (state <s> ^predicting true
+              ^io.input-link <io>
+              ^superstate.superstate.saved-energy  <value>)
+   -->
+   (<io> ^energy <value>)}
+
+sp {evaluate-operator*elaborate*state*io*one-level*health
+   :default
+   (state <s> ^predicting true
+              ^io.input-link <io>
+              ^superstate.superstate.saved-health  <value>)
+   -->
+   (<io> ^health <value>)}
+
+sp {evaluate-operator*elaborate*state*io*two-level
+   :default
+   (state <s> ^predicting true
+              ^io.input-link <io>
+              ^superstate.superstate.io.input-link.{ <attribute>  
+              << blocked incoming rwaves >>} <attribute-id> )
+   -->
+   (<io> ^<attribute> <nattribute-id>)}
+
+sp {evaluate-operator*elaborate*state*io*two-level2
+   :default
+   (state <s> ^predicting true
+              ^io.input-link <io>
+              ^superstate.superstate.io.input-link.{ <attribute>  
+              << blocked incoming rwaves >>} <attribute-id> )
+   (<attribute-id> ^{ << backward forward left right >> <att> } <v>)
+   (<io> ^<attribute> <nattribute-id>)
+   -->
+   (<nattribute-id> ^<att> <v>)}
+
+### install copy of operator in lookahead context.
+
+
+########## DEFAULT RULES
+   #
+#sp {evaluate-operator*elaborate*symbolic-evaluation*from-subgoal
+#   :default
+#   (state <ss> ^superstate <s>
+#               ^ { << required-success success partial-success
+#                      indifferent partial-failure failure prohibit-failure
+#                      draw lose win >> <svalue> } <eb>)
+#   (<s> ^operator <so>
+#        ^evaluation <e>)
+#   (<so> ^name evaluate-operator
+#         ^evaluation <e>
+#         ^evaluation.desired <eb>)
+#   -->
+#   (<e> ^symbolic-value <svalue>)}
+
+sp {evaluate-operator*elaborate*numeric-evaluation*from-subgoal
+   :default
+   (state <ss> ^superstate <s>
+               ^desired <eb>
+               ^numeric-value <v>)
+   (<s> ^operator <so>
+        ^evaluation <e>)
+   (<so> ^name evaluate-operator
+         ^evaluation <e>
+         ^evaluation.desired <eb>)
+   -->
+   (<e> ^numeric-value <v>)}
+
+##                                Added to handle duplicated desireds
+#sp {evaluate-operator*elaborate*evaluation*from-subgoal*duplicate-desired
+#   :default
+#   (state <s> ^superstate <ss>
+#              ^ { << required-success success partial-success 
+#                     indifferent partial-failure failure prohibit-failure
+#                     draw lose win >> <svalue> } <deb>)
+#   (<ss> ^operator <so>
+#         ^evaluation <e>)
+#   (<so> ^name evaluate-operator
+#         ^evaluation <e>
+#         ^evaluation.desired <eb>)
+#   (<deb> ^duplicate-of <eb>)
+#-->
+#   (<e> ^symbolic-value <svalue>)}
+
+##########
+
+sp {elaborate*health-recharger*on
+   (state <s> ^predicting true
+              ^square.health *yes*
+              ^io.input-link <il>)
+   -->
+   (<il> ^healthrecharger yes)
+}
+
+sp {elaborate*health-recharger*off
+   (state <s> ^predicting true
+              ^square <ns>
+              ^io.input-link <il>)
+   (<ns> -^health *yes*)
+   -->
+   (<il> ^healthrecharger no)
+}
+
+sp {elaborate*energy-recharger*on
+   (state <s> ^predicting true
+              ^square.energy *yes*
+              ^io.input-link <il>)
+   -->
+   (<il> ^energyrecharger yes)
+}
+
+sp {elaborate*energy-recharger*off
+   (state <s> ^predicting true
+              ^square <ns>
+              ^io.input-link <il>)
+   (<ns> -^energy *yes*)
+   -->
+   (<il> ^energyrecharger no)
+}

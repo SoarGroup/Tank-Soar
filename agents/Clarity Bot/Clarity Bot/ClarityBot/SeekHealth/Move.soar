@@ -1,0 +1,18 @@
+sp {propose*seekhealth*move
+   (state <s> ^name SeekHealth
+              ^superstate.cardinal.{ <dir> << north south east west >> } <c>
+              ^superstate.wandermap <wm>)
+   (<c> ^x <x>
+        ^y <y>)
+   (<wm> ^tile <t>)
+   (<t> ^x <x>
+        ^y <y>
+        ^healthdistance <d>)
+   (<s> ^superstate.cardinal.{ <mdir> << forward backward left right >> } <dir>)
+   (<s> ^io.input-link.blocked.<mdir> no)
+-->
+   (<s> ^operator <o>)
+   (<o> ^name Move
+        ^actions.move.direction <mdir>
+        ^distance <d>)
+}

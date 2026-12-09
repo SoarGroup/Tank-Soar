@@ -1,0 +1,11 @@
+templateFolder C:\Documents and Settings\John E. Laird\My Documents\Soar\Planning-Tank-Soar-Release-6-20-01\VisualSoar\templates
+horizTile true
+autoTileEnabled true
+autoIndentingEnabled true
+highlightingEnabled true
+openFolder C:\Documents and Settings\John E. Laird\My Documents\Soar\Planning-Tank-Soar-Release-6-20-01\VisualSoar
+syntaxColor 9 -65536 // "-->"
+syntaxColor 16 -65536 // "sp"
+syntaxColor 19 -5075968 // Literal Attributes
+syntaxColor 38 -16731648 // Variables
+syntaxColor 40 -16776961 // Symbolic Constants

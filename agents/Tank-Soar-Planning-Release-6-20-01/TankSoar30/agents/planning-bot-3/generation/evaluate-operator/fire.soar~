@@ -1,0 +1,43 @@
+echo "\nLoading evaluate-operator/fire"
+   
+sp {apply*fire*decrease-missiles
+   (state <s> ^predicting true
+              ^operator <o1>
+              ^io.input-link <io>)
+   (<io> ^missiles <m>)
+   (<o1> ^name tank-soar-operator
+         ^missiles <m>
+         ^actions.fire.weapon missile)
+   -->
+   (<io> ^missiles <m>
+                (- <m> 1))}
+
+sp {apply*fire*missiles*in*air
+   (state <s> ^predicting true
+              ^world-dynamics <wd>
+              ^operator <o1>
+              ^missile-number some)
+   (<o1> ^name tank-soar-operator
+         ^actions.fire.weapon missile)
+   -->
+   (<wd> ^missile-active true)}
+
+sp {apply*fire*missiles*in*air*no
+   (state <s> ^predicting true
+              ^world-dynamics <wd>
+              ^operator <o1>
+              ^missile-number << none some >>)
+   (<o1> ^name tank-soar-operator
+         ^actions.fire none)
+   -->
+   (<wd> ^missile-active false)}
+
+sp {apply*fire*missiles*in*air*none2
+   (state <s> ^predicting true
+              ^world-dynamics <wd>
+              ^operator <o1>
+              ^missile-number none)
+   (<o1> ^name tank-soar-operator
+         ^actions.fire.weapon missile)
+   -->
+   (<wd> ^missile-active false)}

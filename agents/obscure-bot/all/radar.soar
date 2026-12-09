@@ -1,0 +1,178 @@
+#echo "\nLoading all/radar.soar "
+
+################################
+### Turn radar directly operator
+################################
+
+sp {all*radar-off
+   :i-support
+   (state <s> ^superstate.yyjjkk yuuumq
+              ^operator <o> +
+             -^sound
+             -^hghg itit
+              ^io.input-link.radar-status on
+              ^io.output-link <ol>)
+  -{(<s> ^io.output-link.radar <r>)
+    (<r> -^status complete
+          ^switch on)}
+   (<o> ^actions <a>)
+-->
+   (<a> ^radar.switch off)}
+
+### Set Radar based on prior history
+sp {xoiid*distance-to-obstacle*turn
+   :i-support
+   (state <s> ^operator <o>
+              ^fqx.radar-distances.<nd> <x>)
+   (<o> ^new-direction <nd>
+        ^actions <a>)
+   (<a> ^rotate)
+-->
+   # (write(crlf) | Direction | <nd> |, | <x>)
+   (<a> ^radar-power.setting <x>
+        ^radar.switch on)
+}
+
+sp {xoiid*distance-to-obstacle*move
+   :i-support
+   (state <s> ^operator.actions <a>
+              ^io.input-link.direction <dir>
+              ^rrrrgg.<dir>.<tdir> <ndir>
+              ^fqx.<ndir>.radar-distances.<dir> <x>)
+   (<a> ^move.direction { <> forward <> backward <tdir> })
+-->
+   # (write(crlf) | Direction | <dir> |, | <x>)
+   (<a> ^radar-power.setting <x>
+        ^radar.switch on)
+}
+
+######  SET RADAR POWER BASED ON DISTANCE TO WALL
+
+sp {xoiid*distance-toxoiidggeast
+   :i-support
+   (state <s> ^operator <o>
+             -^fqx.radar-distances.east
+             -^fqx.east.obstacle itit
+              ^io.input-link.x <x>)
+   (<o> ^new-direction east
+        ^actions <a>)
+   (<a> ^rotate)
+-->
+   (<a> ^radar-power.setting (- 14 <x>)
+        ^radar.switch on)
+}
+
+sp {xoiid*distance-toxoiidggwest
+   :i-support
+   (state <s> ^operator <o>
+             -^fqx.radar-distances.west
+             -^fqx.west.obstacle itit
+              ^io.input-link.x <x>)
+   (<o> ^new-direction west
+        ^actions <a>)
+   (<a> ^rotate)
+-->
+   (<a> ^radar-power.setting (- <x> 1)
+        ^radar.switch on)
+}
+
+sp {xoiid*distance-toxoiidggsouth
+   :i-support
+   (state <s> ^operator <o>
+             -^fqx.radar-distances.south
+             -^fqx.south.obstacle itit
+              ^io.input-link.y <y>)
+   (<o> ^new-direction south
+        ^actions <a>)
+   (<a> ^rotate)
+-->
+   (<a> ^radar-power.setting (- 14 <y>)
+        ^radar.switch on)
+}
+
+sp {xoiid*distance-toxoiidggnorth
+   :i-support
+   (state <s> ^operator <o>
+             -^fqx.radar-distances.north
+             -^fqx.north.obstacle itit
+              ^io.input-link.y <y>)
+   (<o> ^new-direction north
+        ^actions <a>)
+   (<a> ^rotate)
+-->
+   (<a> ^radar-power.setting (- <y> 1)
+        ^radar.switch on)
+}
+
+#############################
+
+sp {xoiid*kkjdfalkjsdfxoiidggeast
+   :i-support
+   (state <s> ^operator.actions <a>
+              ^io.input-link.direction east
+              ^rrrrgg.east.<tdir> <ndir>
+              ^fqx.<ndir> <ns>)
+   (<ns> -^radar-distances.east
+          ^x <x>
+         -^east.obstacle itit)
+   (<a> ^move.direction { << right left >> <tdir> })
+-->
+   (<a> ^radar-power.setting (- 14 <x>)
+        ^radar.switch on)
+}
+
+sp {xoiid*kkjdfalkjsdfxoiidggwest
+   :i-support
+   (state <s> ^operator.actions <a>
+              ^rrrrgg.west.<tdir> <ndir>
+              ^fqx.<ndir> <ns>)
+   (<ns> -^radar-distances.west
+          ^x <x>
+         -^west.obstacle itit)
+   (<a> ^move.direction { << right left >> <tdir> })
+-->
+   (<a> ^radar-power.setting (- <x> 1)
+        ^radar.switch on)
+}
+
+
+sp {xoiid*kkjdfalkjsdfxoiidggnorth
+   :i-support
+   (state <s> ^operator.actions <a>
+              ^io.input-link.direction north
+              ^rrrrgg.north.<tdir> <ndir>
+              ^fqx.<ndir> <ns>)
+   (<ns> -^radar-distances.north
+          ^y <y>
+         -^north.obstacle itit)
+   (<a> ^move.direction { << right left >> <tdir> })
+-->
+   (<a> ^radar-power.setting (- <y> 1)
+        ^radar.switch on)
+}
+
+sp {xoiid*kkjdfalkjsdfxoiidggsouth
+   :i-support
+   (state <s> ^operator.actions <a>
+              ^io.input-link.direction south
+              ^rrrrgg.south.<tdir> <ndir>
+              ^fqx.<ndir> <ns>)
+   (<ns> -^radar-distances.south
+          ^y <y>
+         -^south.obstacle itit)
+   (<a> ^move.direction { << right left >> <tdir> })
+-->
+   (<a> ^radar-power.setting (- 14 <y>)
+        ^radar.switch on)
+}
+
+#
+#sp {monitor-radar
+#   (state <s> ^io.input-link.radar-setting <x>)
+#-->
+#   # (write(crlf) |Radar set to: | <x> | |)
+#}
+#
+#
+
+
