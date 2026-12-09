@@ -11,11 +11,12 @@ sp {chase*elaborate*state*sound-direction
 }
 
 
+### 9 Dec 2026: the fixed radar-power setting 13 removed here; elaborations/radar.soar sets the efficient setting, and
+### two radar-power commands in one turn are rejected by TankSoar.
 ## turn radar on to chase enemy
 sp {chase*elaborate*radar
    (state <s> ^name chase
               ^operator.actions <a>
               ^io.input-link.radar-status off)
    -->
-   (<a> ^radar.switch on
-        ^radar-power.setting 13)}
+   (<a> ^radar.switch on)}

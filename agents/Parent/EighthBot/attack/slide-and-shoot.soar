@@ -17,10 +17,11 @@ sp {propose*attack*slide-and-shoot*side-step
    (<o> ^name attack*slide-and-shoot*side-step
         ^actions <a>)
    (<a> ^move.direction <dir>
-        ^weapon.fire missile)
+        ^fire.weapon missile)
 }
 
 
+### 9 Dec 2026: fire command fixed in both rules here, ^fire.weapon missile; it was ^weapon.fire missile.
 ### move forward or backward and shoot if enemy is at a diagonal and can't move left/right
 sp {propose*attack*slide-and-shoot*charge
    (state <s> ^name attack
@@ -33,7 +34,7 @@ sp {propose*attack*slide-and-shoot*charge
    (<o> ^name attack*slide-and-shoot*forward-backward
         ^actions <a>)
    (<a> ^move.direction <dir>
-        ^weapon.fire missile)
+        ^fire.weapon missile)
 }
 
 

@@ -1,16 +1,28 @@
 echo "\nLoading elaborations/shields.soar "
 
+### 9 Dec 2026: one shared shields-on and one shared shields-off command object, so that several rules asking for the
+### same setting give one shields command (TankSoar rejects a second shields command in the same turn).
+sp {elaborate*shield-commands
+   (state <s> ^name tanksoar)
+-->
+   (<s> ^shield-commands <sc>)
+   (<sc> ^on <on> ^off <off>)
+   (<on> ^switch on)
+   (<off> ^switch off)
+}
+
 
 ###########################################################
 ### Shield Rule #1 - turn on if missile is incoming
 ###########################################################
 sp {elaborate*shields-on*incoming
    (state <s> ^operator.actions <a>
-              ^io.input-link <il>)
+              ^io.input-link <il>
+              ^top-state.shield-commands.on <on>)
    (<il> ^incoming.<dir> yes
          ^shield-status off)
    -->
-   (<a> ^shields.switch on)
+   (<a> ^shields <on>)
    (write (crlf) |shield-incoming|)
 }
 
@@ -23,24 +35,29 @@ sp {elaborate*shields-on*incoming
  (state <s> -^name explore  ## fixes weird bug
              ^operator.actions <a>
              ^io.input-link <il>
+             ^top-state.shield-commands.on <on>
              ^status.enemy-sighted.distance 1)
    (<il> ^shield-status off)
    -->
-   (<a> ^shields.switch on)
+   (<a> ^shields <on>)
    (write (crlf) |shield-next-to-enemy|)
 }
 
 ###########################################################
 ### Shield Rule #3 - turn OFF if no incoming missiles and/or enemy > 1 square away
 ###########################################################
+### 9 Dec 2026: shields off only while they are on and no rule or operator asks for them on (TankSoar rejects a
+### second shields command in the same turn).
 sp {elaborate*shields-off
    (state <s> ^operator.actions <a>
+              ^top-state.shield-commands.off <off>
               ^io.input-link <il>
              -^status.enemy-sighted.distance 1)  ## keep on if next to enemy
-   (<il> -^incoming.<dir> yes)
-  #        ^shield-status on)
-   --> 
-   (<a> ^shields.switch off)
+   (<a> -^shields.switch on)
+   (<il> -^incoming.<dir> yes
+          ^shield-status on)
+   -->
+   (<a> ^shields <off>)
 }
 
 
