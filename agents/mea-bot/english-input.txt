@@ -1,0 +1,78 @@
+mea-bot: English input (DRAFT, 8 December 2026, for JL's review)
+
+English statement of the first TankSoar tank generated from English. The world (what a tank senses
+and can do, and the rules of the game) is described in english/tanksoar-environment.md and is not
+repeated here. Conventions: docs/conventions.md (TS-nnn for every TankSoar agent, MB-nnn for this
+bot); decisions: docs/decisions.md. Every number marked [proposed] is a proposal for JL to change.
+
+The tank
+
+The name of the tank is mea-bot. It plays for as long as the game runs: it does task after task
+and never stops on its own.
+Learning: do not learn from look-ahead. mea-bot does no look-ahead, and its inputs change every turn.
+It does not look ahead: it chooses each action from its goals and what it senses now.
+
+What mea-bot keeps true (standing goals, in order of importance)
+
+mea-bot keeps these conditions true for as long as it runs. When several do not hold, it works on
+the first one in this list that does not hold.
+  1. No missile is coming toward it.
+  2. Its health is at least 500. [proposed]
+  3. Its energy is at least 300. [proposed]
+  4. It has at least 3 missiles. [proposed]
+  5. It has found an enemy: another tank is on its radar.
+  6. The enemy it has found is destroyed: the enemy is straight ahead in the centre of the radar
+     and mea-bot fires at it.
+
+What mea-bot remembers
+
+mea-bot remembers, by their x and y, the obstacles and the two chargers once its radar has seen
+them; they never move. It does not remember tanks, missiles or packs of missiles.
+
+What mea-bot does each turn (its actions and when it chooses them)
+
+For a missile coming toward it (goal 1):
+  - If a missile is coming from ahead or from behind and the cell to its left or right is open,
+    it moves to that side; if it is coming from the left or right and the cell ahead or behind is
+    open, it moves there.
+  - Otherwise it keeps its shields on (see "Settings").
+For low health (goal 2):
+  - If it remembers the health charger, it moves one cell toward it: the move that shortens the
+    distance to the charger and goes into a cell that is open and not a remembered obstacle.
+  - If that move is not ahead, behind, left or right of the way it faces, it turns toward it.
+  - If it does not remember the health charger, it searches as for goal 5.
+  - On the health charger it waits until its health is 1000.
+For low energy (goal 3): the same as for low health, with the energy charger, until its energy is
+  1000.
+For too few missiles (goal 4): if its radar sees a pack of missiles, it moves toward it, as toward a
+  charger; otherwise it searches as for goal 5.
+For finding an enemy (goal 5) (smell gives only a distance, not a direction, so it is not used to
+search):
+  - If it hears a sound, it turns toward the sound, or moves forward if the sound is ahead.
+  - Otherwise it moves forward if the cell ahead is open, and turns left or right (chosen at
+    random) if it is not.
+For destroying the enemy (goal 6):
+  - If the enemy is in the centre of the radar and it has a missile, it fires.
+  - If the enemy is on the radar to the left or right, it turns toward it.
+In every turn: if it has nothing better to do, it waits.
+
+Settings (made in the same turn as its action)
+
+  - Shields: on while a missile is coming toward it or an enemy is on its radar within 5 cells
+    [proposed]; off otherwise, and off whenever its energy is below 100 [proposed].
+  - Radar: on with range 8 [proposed] while its energy is at least 200 [proposed]; off below that.
+  - Chargers are dangerous: when it is on a charger and an enemy is within 4 cells by smell
+    [proposed] or on its radar, it leaves the charger (moves to any open cell), whatever its health
+    or energy.
+
+Output (the environment's command form; each action is its own command with one parameter)
+
+Output: command action; done complete; success complete; error error.
+Output for move: argument direction.
+Output for rotate: argument direction.
+Output for fire: argument weapon.
+Output for radar: argument switch.
+Output for radar-power: argument setting.
+Output for shields: argument switch.
+
+Wait is the action move with the direction none.
