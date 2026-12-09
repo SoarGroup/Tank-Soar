@@ -16,15 +16,17 @@ in favour of this). Impact: Thor-Soar already follows it; library, puzzle and Ro
 (mea-bot to look-ahead-bot) are to be converted; the generator writes input-interpretation rules apart from decision
 rules.
 
-**O-02. The point of view: `^self` and `^other`.** ACCEPTED (JL, 9 Dec 2026), revised from the first proposal.
-The agent is an object in the scene and world (the tank in TankSoar; the robot with its pose in Thor). Each state names
-its point of view with `^self <object>`, and `^other <object>` for each other agent it models. Egocentric elaborations
-(O-01) and internal application rules (L10-007) act on `^self`, so one set of rules serves every point of view. In the
-real state `^self` is the agent's own object; in a model of another agent, that agent's object.
-Impact: Thor-Soar adds one rule pointing `^self` at `^scene.self` (its 15 rules reading `^scene.self.pose` may stay);
-to check on the PC: whether Thor's look-ahead moves the agent's pose in its world copy (then `^self` points at the copy
-in look-ahead states). TankSoar bots: `^self-tank`/`^other-tank` become `^self`/`^other`. Agents without a body: not
-applicable.
+**O-02. The point of view: `^self` and `^other`.** ACCEPTED (JL, 9 Dec 2026), revised from the first proposal and
+corrected the same day to build on the library's `^world.self` (L7-002, L7-015).
+The agent is an object in the scene and world: the library's `^world.self` (L7-002), copied into look-ahead and re-linked
+(L7-015). Each state names its point of view with `^self <object>`, and `^other <object>` for each other agent it
+models. By default (a library elaboration, in real and look-ahead states) `^self` is `^world.self`. Only in a model of
+another agent (O-03) does `^self` point at that agent's object, with `^other` at `^world.self`; the world copy is shared,
+so the model cannot change `^world.self` itself. Egocentric elaborations (O-01) and internal application rules (L10-007)
+act on `^self`, so one set of rules serves every point of view.
+Impact: Thor-Soar's `^self` comes from `^world.self` (only `^mobile` of it is copied, L20-005); to check on the PC how
+`^world.self` relates to `^scene.self.pose`, and whether Thor's look-ahead moves the pose. TankSoar bots: the tank's own
+object becomes `^world.self`; `^self-tank`/`^other-tank` become `^self`/`^other`. Agents without a body: not applicable.
 
 **O-03. A model of another agent is a substate.** ACCEPTED (JL, 9 Dec 2026), revised from the first proposal.
 Another agent's action is predicted by an operator, `other-agent-action`, whose operator-no-change substate models that
@@ -91,11 +93,8 @@ agent's prediction (once per turn under O-07). (3) Test runs check that no look-
 Why: look-ahead-bot uses about 60 decisions (8 x 7); in its first version evaluations hung, the input changed, and the
 tank did nothing for whole turns.
 
-**O-10. Look-ahead reaches the real state through `^external-top-state`.**
-Proposed: rules in look-ahead states read the real state through `^external-top-state`; this goes with L10-017 as a
-documented rule.
-Why: in an evaluation state `^top-state` is the evaluation state itself; look-ahead-bot's first version read nothing
-from it.
+**O-10. Look-ahead reaches the real state through `^external-top-state`.** WITHDRAWN (JL, 9 Dec 2026): already
+L6-014 (Accepted). look-ahead-bot's first version broke L6-014; the lesson is to check generated rules against the spec.
 
 ## C. Possible library support
 
