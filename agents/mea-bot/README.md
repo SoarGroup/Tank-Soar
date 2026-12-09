@@ -8,7 +8,7 @@ World-Conventions. A generator would later be made to produce the same agent.
 |---|---|
 | `english-input.txt` | The English statement (thresholds accepted by JL). |
 | `mea-bot.soar` | Loader: the shared library from `../../../Soar-Lean-Agents/Soar/soar-library`, which assumes the two repositories are side by side; then `chunk never` and the rules. **Needs library v2.52 or later** (standing desireds, L8-038). With v2.51 the task ends the first time every desired holds. |
-| `mea-bot-rules.soar` | The rules (81 productions), listed below. |
+| `mea-bot-rules.soar` | The rules (69 productions; with `map-grid.soar`, 70), listed below. |
 | `map-grid.soar` | The 14 x 14 map with neighbour links (TS-010), written by `make_map.py`. |
 | `trace-turns.soar` | Optional one-line-per-turn trace, used in the tests below. |
 
