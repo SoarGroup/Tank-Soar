@@ -1,0 +1,145 @@
+look-ahead-bot: English input (8 December 2026)
+
+look-ahead-bot is mea-bot3 with look-ahead in a fight, in which it models its opponent with its own
+knowledge (8 Dec 2026). The changes from mea-bot3 are in "Look-ahead" below; everything else is mea-bot3's
+English. mea-bot3 was mea-bot2 with the attack improvements of Soar – To-do rows 64 to 69, marked [new];
+mea-bot2 was mea-bot with To-do rows 53 to 61; its changes from mea-bot's English are marked [mea-bot2], and
+those made after its first test games [mea-bot2, from testing].
+
+English statement of the first TankSoar tank generated from English. The world (what a tank senses
+and can do, and the rules of the game) is described in english/tanksoar-environment.md and is not
+repeated here. Conventions: docs/conventions.md (TS-nnn for every TankSoar agent, MB-nnn for this
+bot); decisions: docs/decisions.md. Every number marked is a proposal for JL to change.
+
+The tank
+
+The name of the tank is look-ahead-bot. It plays for as long as the game runs: it does task after task
+and never stops on its own.
+Learning: do not learn from look-ahead (its inputs change every turn).
+Outside a fight it does not look ahead: it chooses each action from its goals and what it senses now.
+
+Look-ahead (in a fight)
+
+A fight is when its radar shows the enemy tank. In a fight it does not use the actions below; it
+considers every action it can take this turn (move forward, backward, left or right into an open
+cell, turn left or right, fire if it has a missile, or wait) and looks ahead one turn for each:
+  - It imagines taking the action.
+  - It imagines the enemy's reply. It assumes the enemy thinks as it does itself: it puts itself in the
+    enemy's place, works out what the enemy would sense there, and uses its own knowledge of what to do
+    (everything in this statement except this section) to choose the enemy's action.
+  - It scores the outcome: 10 for each hit on the enemy, minus 10 for each hit on itself, 3 if the
+    enemy is then in its line of fire, minus 3 if it is in the enemy's line of fire, minus 2 for
+    bumping into the enemy.
+It takes the action with the best score.
+What it assumes in the look-ahead, because it cannot sense it or to keep the look-ahead small:
+  - A missile hits at once whatever is in the shooter's line, up to the first obstacle.
+  - The enemy faces it (along the longer of the two distances between them), has 5 missiles, 600
+    energy and full health, and has its radar on with range 10.
+  - In the enemy's place it hears no sound and senses no missile coming toward it; it smells the tank
+    at their distance; it senses radar waves when the tank faces it with its radar on.
+  - Unknown cells of the map are open.
+
+What look-ahead-bot keeps true (standing goals, in order of importance)
+
+look-ahead-bot keeps these conditions true for as long as it runs. When several do not hold, it works on
+the first one in this list that does not hold. [new] While an enemy is within 4 cells by smell or on its
+radar, goal 4 (missiles) comes before goal 3 (energy).
+  1. No missile is coming toward it.
+  2. Its health is at least 500.
+  3. Its energy is at least 300.
+  4. It has at least 5 missiles [new: was 3].
+  5. It has found an enemy: another tank is on its radar.
+  6. The enemy it has found is destroyed: the enemy is straight ahead in the centre of the radar
+     and look-ahead-bot fires at it.
+
+What look-ahead-bot remembers
+
+look-ahead-bot keeps a map of the battlefield: one square for every cell, 14 by 14, each joined to the
+squares north, east, south and west of it. At first every square is unknown. The first time its
+radar sees a cell, it records on the map whether the cell is open, an obstacle, the energy charger
+or the health charger; these never change. [mea-bot2, from testing] A cell next to it that blocks it is
+recorded as an obstacle, unless an enemy is within 2 cells by smell (the block may be the enemy). It does not remember tanks, missiles or packs of
+missiles on the map.
+[mea-bot2] It also remembers, for 10 turns, the direction (north, east, south or west) in which it last
+had a sign of an enemy: the enemy seen on its radar, a missile coming toward it, or another tank's
+radar reaching it. A newer sign replaces an older one.
+
+What look-ahead-bot does each turn (its actions and when it chooses them)
+
+For a missile coming toward it (goal 1):
+  - [new] If it has a missile and at least 100 energy (for its shields): a missile coming from ahead ->
+    it fires straight back; a missile coming from the left or right -> it turns toward that side.
+    Otherwise it dodges as follows.
+  - If a missile is coming from ahead or from behind and the cell to its left or right is open,
+    it moves to that side; if it is coming from the left or right and the cell ahead or behind is
+    open, it moves there.
+  - Otherwise it keeps its shields on (see "Settings").
+For low health (goal 2):
+  - If it remembers the health charger, it moves one cell toward it: the move that shortens the
+    distance to the charger and goes into a cell that is open and not a remembered obstacle.
+  - If that move is not ahead, behind, left or right of the way it faces, it turns toward it.
+  - [mea-bot2, from testing] If no move toward the charger can be taken, it moves one cell to any side
+    that is open and not a remembered obstacle (chosen at random).
+  - If it does not remember the health charger, it searches as for goal 5.
+  - On the health charger it waits until its health is 1000.
+For low energy (goal 3): the same as for low health, with the energy charger, until its energy is
+  1000.
+For too few missiles (goal 4): if its radar sees a pack of missiles, it moves toward it, as toward a
+  charger; otherwise it searches as for goal 5.
+For finding an enemy (goal 5) (smell gives only a distance, not a direction, so it is not used to
+search):
+  - [mea-bot2] If another tank's radar reaches it from a side or from behind, it turns toward that side
+    (from behind: it turns left); if from ahead, it moves forward if the cell ahead is open.
+  - If it hears a sound, it turns toward the sound, or moves forward if the sound is ahead.
+  - [mea-bot2] Otherwise, if it remembers the direction of a sign of an enemy, it faces that direction
+    (turning toward it) and then moves forward while the cell ahead is open.
+  - [mea-bot2] Otherwise it explores: it moves one cell toward the nearest square of its map that is
+    still unknown [new, from testing: and next to a square known to be open], by a step that is not
+    blocked and not a remembered obstacle. [mea-bot2, from testing] If no such step can be taken but one
+    lies to its left or right, it turns that way.
+  - [mea-bot2, from testing] It does not move forward toward a sound or a remembered direction while an
+    enemy is within 2 cells by smell.
+  - Otherwise it moves forward if the cell ahead is open, and turns left or right (chosen at
+    random) if it is not.
+  - [mea-bot2] If it sees a pack of missiles within 2 cells while it is searching, it goes to pick it up,
+    even with 3 or more missiles.
+Whatever it is working on [new]: if the enemy is in the centre of its radar and it has a missile, it
+  fires.
+For destroying the enemy (goal 6):
+  - [mea-bot2, from testing] If the enemy is not on its radar, it searches as for goal 5.
+  - [mea-bot2, from testing] If an enemy is within 2 cells by smell, its sound is ahead, the radar does
+    not show it, and it has a missile, it fires.
+  - [mea-bot2, from testing] If an enemy is within 2 cells by smell and it has no missiles, it moves to
+    an open side that is not the side of the sound.
+  - If the enemy is in the centre of the radar and it has a missile, it fires.
+  - If the enemy is on the radar to the left or right, 3 or more cells ahead, and no enemy is
+    within 2 cells by smell, it moves one cell to that side, so that the enemy is straight ahead.
+    [mea-bot2] If the enemy is only 1 or 2 cells ahead in a side column, it does not move toward it
+    (the enemy may move into the same cell). [new] It moves backward, if that cell is open, so that the
+    enemy is 3 or more cells ahead; otherwise it waits for the enemy to cross the centre.
+  - If the enemy is right beside it, it turns toward it.
+In every turn: if it has nothing better to do, it waits.
+
+Settings (made in the same turn as its action)
+
+  - Shields: on while a missile is coming toward it, an enemy is on its radar within 5 cells,
+    or [mea-bot2] an enemy is within 2 cells by smell; off otherwise, and off whenever its energy is
+    below 100.
+  - [mea-bot2] Radar: off while it is on the energy charger recharging, and off when its energy is
+    below 200; otherwise on, with range 10 when its energy is at least 600 or [new] an enemy is within
+    4 cells by smell or on its radar, and range 6 otherwise.
+  - Chargers are dangerous: when it is on a charger and an enemy is within 4 cells by smell
+    or on its radar, it leaves the charger (moves to any open cell), whatever its health
+    or energy.
+
+Output (the environment's command form; each action is its own command with one parameter)
+
+Output: command action; done complete; success complete; error error.
+Output for move: argument direction.
+Output for rotate: argument direction.
+Output for fire: argument weapon.
+Output for radar: argument switch.
+Output for radar-power: argument setting.
+Output for shields: argument switch.
+
+Wait is the action move with the direction none.

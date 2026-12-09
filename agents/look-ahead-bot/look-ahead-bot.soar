@@ -1,0 +1,13 @@
+## look-ahead-bot: mea-bot3 with look-ahead in a fight, the opponent modelled by the bot's own rules (english-input.txt), written by hand under
+## docs/conventions.md and the grid conventions (World-Conventions L7-033 to L7-044).
+## Loads the shared Soar library (v2.52 or later: standing desireds, World-Conventions L8-038). The path assumes the
+## Tank-Soar and Soar-Lean-Agents repositories are side by side (GitHub/Tank-Soar, GitHub/Soar-Lean-Agents).
+pushd "../../../Soar-Lean-Agents/Soar/soar-library"
+source soar-library.soar
+popd
+chunk never
+## Matching hint for the 196 map cells (World-Conventions L7-036, L3-095).
+production optimize-attribute cell 196
+source look-ahead-bot-rules.soar
+source map-grid.soar
+source look-ahead-model.soar

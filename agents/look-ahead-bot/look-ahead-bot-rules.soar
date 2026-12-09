@@ -1,0 +1,1095 @@
+## look-ahead-bot-rules.soar -- the first TankSoar tank, written by hand (8 December 2026) from english-input.txt under the
+## TankSoar conventions (docs/conventions.md: TS-nnn for every TankSoar agent, MB-nnn for look-ahead-bot) and the
+## World-Conventions. Needs library v2.52 or later (standing desireds, L8-038). The map grid is in map-grid.soar.
+##
+## Shape of the agent:
+##   - initialize-look-ahead-bot names the state, creates the six standing desireds, the direction table and the map.
+##   - Elaborations (i-support, TS-009): the tank's place on the map, the cells its radar line covers, what the radar
+##     sees mapped to cells, which desireds are achieved, the focus (the first unachieved desired), the target cell.
+##   - Task operators: one per turn (each carries the turn's ^clock, so a new one is proposed every turn), proposed
+##     for the focus with indifferent preferences (no look-ahead, TS-013); a wait with a worst preference (TS-005); a
+##     move off a charger with a best preference when an enemy is near (MB-005).
+##   - Rules that fire with any selected task operator on the top state (o-support, TS-002 and TS-010): shields and
+##     radar settings, and recording radar-seen cells on the map.
+
+## ---- initialization ----
+
+## Propose initialize-look-ahead-bot once the library has made the world (L7-001).
+sp {look-ahead-bot*propose*initialize-look-ahead-bot
+   (state <s> ^superstate nil
+              ^world <w>
+             -^name)
+-->
+   (<s> ^operator <o> + >)
+   (<o> ^name initialize-look-ahead-bot
+        ^task-operator false)
+}
+
+## Apply initialize-look-ahead-bot: the state's name, the six standing desireds (MB-002, L8-038) and the direction table.
+## Desired priority 1 is the most important; ^focus is the first unachieved one (MB-002).
+sp {look-ahead-bot*apply*initialize-look-ahead-bot
+   (state <s> ^operator.name initialize-look-ahead-bot)
+-->
+   (<s> ^name look-ahead-bot
+        ^desireds <ds>
+        ^directions <dt>
+        ^enemy-memory <em>)
+   (<em> ^direction none ^expires -1 ^updated -1)
+   (<ds> ^standing true ^better higher
+         ^desired-count 6
+         ^desired <d1> <d2> <d3> <d4> <d5> <d6>)
+   (<d1> ^name no-incoming ^priority 1)
+   (<d2> ^name health ^priority 2)
+   (<d3> ^name energy ^priority 3)
+   (<d4> ^name missiles ^priority 4)
+   (<d5> ^name enemy-found ^priority 5)
+   (<d6> ^name enemy-destroyed ^priority 6)
+   (<dt> ^facing <fn> <fe> <fs> <fw>)
+   (<fn> ^name north ^forward north ^backward south ^left west ^right east)
+   (<fe> ^name east ^forward east ^backward west ^left north ^right south)
+   (<fs> ^name south ^forward south ^backward north ^left east ^right west)
+   (<fw> ^name west ^forward west ^backward east ^left south ^right north)
+   (log 1 (crlf) |Initialize look-ahead-bot.|)
+}
+
+## Problem space (L7-008) and flags: an ongoing agent (L8-031) with standing desireds (L8-038).
+sp {look-ahead-bot*elaborate*problem-space
+   (state <s> ^name look-ahead-bot)
+-->
+   (<s> ^problem-space <p>)
+   (<p> ^name look-ahead-bot)
+}
+
+sp {look-ahead-bot*elaborate*flags
+   (state <s> ^superstate nil
+              ^name look-ahead-bot)
+-->
+   (<s> ^flag-override <f>)
+   (<f> ^run-mode ongoing)
+}
+
+## How TankSoar takes actions (L10-018): each action is its own command (^command-is-action-handle true) with one
+## parameter; the environment answers complete or error.
+sp {look-ahead-bot*elaborate*environment-output-map
+   (state <s> ^superstate nil
+              ^name look-ahead-bot)
+-->
+   (<s> ^environment-output-map <m>)
+   (<m> ^command-is-action-handle true
+        ^argument1 argument1
+        ^done-status complete
+        ^success-status complete
+        ^error-status error
+        ^action <move> <rotate> <fire> <radar> <power> <shields>)
+   (<move> ^action-handle move ^command-is-action-handle true ^argument1 direction)
+   (<rotate> ^action-handle rotate ^command-is-action-handle true ^argument1 direction)
+   (<fire> ^action-handle fire ^command-is-action-handle true ^argument1 weapon)
+   (<radar> ^action-handle radar ^command-is-action-handle true ^argument1 switch)
+   (<power> ^action-handle radar-power ^command-is-action-handle true ^argument1 setting)
+   (<shields> ^action-handle shields ^command-is-action-handle true ^argument1 switch)
+}
+
+## ---- the tank's place and what its radar sees (TS-007, TS-008, TS-009) ----
+
+## The tank's place: its cell on the map and its facing (from the direction table).
+sp {look-ahead-bot*elaborate*place
+   (state <s> ^name look-ahead-bot
+              ^senses <il>
+              ^world.map <m>
+              ^directions.facing <f>)
+   (<il> ^x <x> ^y <y> ^direction <dir>)
+   (<f> ^name <dir>)
+   (<m> ^cell <c>)
+   (<c> ^x <x> ^y <y>)
+-->
+   (<s> ^place <p>)
+   (<p> ^cell <c>
+        ^facing <f>)
+}
+
+## Radar lines: line 0 is the tank's own row; line d + 1 is the cell ahead of line d (up to 14).
+sp {look-ahead-bot*elaborate*radar-line*0
+   (state <s> ^name look-ahead-bot
+              ^place <p>)
+   (<p> ^cell <c>)
+-->
+   (<p> ^line <l>)
+   (<l> ^distance 0 ^cell <c>)
+}
+
+sp {look-ahead-bot*elaborate*radar-line*next
+   (state <s> ^name look-ahead-bot
+              ^place <p>)
+   (<p> ^facing.forward <ahead>
+        ^line <l>)
+   (<l> ^distance { <d> < 14 } ^cell <c>)
+   (<c> ^<ahead> <n>)
+-->
+   (<p> ^line <l2>)
+   (<l2> ^distance (+ <d> 1) ^cell <n>)
+}
+
+sp {look-ahead-bot*elaborate*radar-line*side
+   (state <s> ^name look-ahead-bot
+              ^place <p>)
+   (<p> ^facing <f>
+        ^line <l>)
+   (<f> ^{ << left right >> <side> } <abs>)
+   (<l> ^cell <c>)
+   (<c> ^<abs> <n>)
+-->
+   (<l> ^<side> <n>)
+}
+
+## What the radar sees, as cells: (<s> ^seen <sn>) (<sn> ^kind <kind> ^cell <cell>), from the radar's distance and
+## position (left, center, right). The radar's own identifiers are not kept (TS-009).
+sp {look-ahead-bot*elaborate*seen*center
+   (state <s> ^name look-ahead-bot
+              ^senses.radar <r>
+              ^place.line <l>)
+   (<r> ^<kind> <item>)
+   (<item> ^distance <d> ^position center)
+   (<l> ^distance <d> ^cell <cell>)
+-->
+   (<s> ^seen <sn>)
+   (<sn> ^kind <kind> ^cell <cell> ^distance <d> ^position center)
+}
+
+sp {look-ahead-bot*elaborate*seen*side
+   (state <s> ^name look-ahead-bot
+              ^senses.radar <r>
+              ^place.line <l>)
+   (<r> ^<kind> <item>)
+   (<item> ^distance <d> ^position { << left right >> <side> })
+   (<l> ^distance <d> ^<side> <cell>)
+-->
+   (<s> ^seen <sn>)
+   (<sn> ^kind <kind> ^cell <cell> ^distance <d> ^position <side>)
+}
+
+## The chargers once they are on the map (TS-010).
+sp {look-ahead-bot*elaborate*map*charger
+   (state <s> ^name look-ahead-bot
+              ^world.map <m>)
+   (<m> ^cell <c>)
+   (<c> ^content { << energy-charger health-charger >> <kind> })
+-->
+   (<m> ^<kind> <c>)
+}
+
+## An enemy is near: within 4 cells by smell, or on the radar (MB-005). Smell distance can be the string none (TS-012).
+sp {look-ahead-bot*elaborate*enemy-near*smell
+   (state <s> ^name look-ahead-bot
+              ^senses.smell.distance { <= 4 })
+-->
+   (<s> ^enemy-near true)
+}
+
+sp {look-ahead-bot*elaborate*enemy-near*radar
+   (state <s> ^name look-ahead-bot
+              ^senses.radar.tank)
+-->
+   (<s> ^enemy-near true)
+}
+
+## On a charger.
+sp {look-ahead-bot*elaborate*on-charger
+   (state <s> ^name look-ahead-bot
+              ^senses.<< energyrecharger healthrecharger >> yes)
+-->
+   (<s> ^on-charger true)
+}
+
+## ---- desireds (MB-002): achieved and unachieved, and the focus ----
+
+## 1. No missile is coming toward it.
+sp {look-ahead-bot*elaborate*desired*no-incoming*achieved
+   (state <s> ^name look-ahead-bot ^desireds <ds> ^senses.incoming <in>)
+   (<ds> ^desired <d>)
+   (<d> ^name no-incoming)
+   (<in> ^forward no ^backward no ^left no ^right no)
+-->
+   (<ds> ^achieved <d>)
+}
+
+sp {look-ahead-bot*elaborate*desired*no-incoming*unachieved
+   (state <s> ^name look-ahead-bot ^desireds <ds> ^senses.incoming.<side> yes)
+   (<ds> ^desired <d>)
+   (<d> ^name no-incoming)
+-->
+   (<ds> ^unachieved <d>)
+}
+
+## 2. Health at least 500; on the health charger, until it is 1000.
+sp {look-ahead-bot*elaborate*desired*health*achieved
+   (state <s> ^name look-ahead-bot ^desireds <ds> ^senses <il>)
+   (<ds> ^desired <d>)
+   (<d> ^name health)
+   (<il> ^health >= 500 ^healthrecharger no)
+-->
+   (<ds> ^achieved <d>)
+}
+
+sp {look-ahead-bot*elaborate*desired*health*achieved*full
+   (state <s> ^name look-ahead-bot ^desireds <ds> ^senses.health >= 1000)
+   (<ds> ^desired <d>)
+   (<d> ^name health)
+-->
+   (<ds> ^achieved <d>)
+}
+
+sp {look-ahead-bot*elaborate*desired*health*unachieved*low
+   (state <s> ^name look-ahead-bot ^desireds <ds> ^senses.health < 500)
+   (<ds> ^desired <d>)
+   (<d> ^name health)
+-->
+   (<ds> ^unachieved <d>)
+}
+
+sp {look-ahead-bot*elaborate*desired*health*unachieved*charging
+   (state <s> ^name look-ahead-bot ^desireds <ds> ^senses <il>)
+   (<ds> ^desired <d>)
+   (<d> ^name health)
+   (<il> ^health { >= 500 < 1000 } ^healthrecharger yes)
+-->
+   (<ds> ^unachieved <d>)
+}
+
+## 3. Energy at least 300; on the energy charger, until it is 1000.
+sp {look-ahead-bot*elaborate*desired*energy*achieved
+   (state <s> ^name look-ahead-bot ^desireds <ds> ^senses <il>)
+   (<ds> ^desired <d>)
+   (<d> ^name energy)
+   (<il> ^energy >= 300 ^energyrecharger no)
+-->
+   (<ds> ^achieved <d>)
+}
+
+sp {look-ahead-bot*elaborate*desired*energy*achieved*full
+   (state <s> ^name look-ahead-bot ^desireds <ds> ^senses.energy >= 1000)
+   (<ds> ^desired <d>)
+   (<d> ^name energy)
+-->
+   (<ds> ^achieved <d>)
+}
+
+sp {look-ahead-bot*elaborate*desired*energy*unachieved*low
+   (state <s> ^name look-ahead-bot ^desireds <ds> ^senses.energy < 300)
+   (<ds> ^desired <d>)
+   (<d> ^name energy)
+-->
+   (<ds> ^unachieved <d>)
+}
+
+sp {look-ahead-bot*elaborate*desired*energy*unachieved*charging
+   (state <s> ^name look-ahead-bot ^desireds <ds> ^senses <il>)
+   (<ds> ^desired <d>)
+   (<d> ^name energy)
+   (<il> ^energy { >= 300 < 1000 } ^energyrecharger yes)
+-->
+   (<ds> ^unachieved <d>)
+}
+
+## 4. At least 5 missiles [new: was 3].
+sp {look-ahead-bot*elaborate*desired*missiles*achieved
+   (state <s> ^name look-ahead-bot ^desireds <ds> ^senses.missiles >= 5)
+   (<ds> ^desired <d>)
+   (<d> ^name missiles)
+-->
+   (<ds> ^achieved <d>)
+}
+
+sp {look-ahead-bot*elaborate*desired*missiles*unachieved
+   (state <s> ^name look-ahead-bot ^desireds <ds> ^senses.missiles < 5)
+   (<ds> ^desired <d>)
+   (<d> ^name missiles)
+-->
+   (<ds> ^unachieved <d>)
+}
+
+## 5. An enemy is found: another tank is on the radar. 6. The enemy is destroyed: no tank is on the radar.
+sp {look-ahead-bot*elaborate*desired*enemy-found*achieved
+   (state <s> ^name look-ahead-bot ^desireds <ds> ^senses.radar.tank)
+   (<ds> ^desired <d>)
+   (<d> ^name enemy-found)
+-->
+   (<ds> ^achieved <d>)
+}
+
+sp {look-ahead-bot*elaborate*desired*enemy-found*unachieved
+   (state <s> ^name look-ahead-bot ^desireds <ds> ^senses <il>)
+   (<ds> ^desired <d>)
+   (<d> ^name enemy-found)
+  -(<il> ^radar.tank)
+-->
+   (<ds> ^unachieved <d>)
+}
+
+sp {look-ahead-bot*elaborate*desired*enemy-destroyed*achieved
+   (state <s> ^name look-ahead-bot ^desireds <ds> ^senses <il>)
+   (<ds> ^desired <d>)
+   (<d> ^name enemy-destroyed)
+  -(<il> ^radar.tank)
+-->
+   (<ds> ^achieved <d>)
+}
+
+sp {look-ahead-bot*elaborate*desired*enemy-destroyed*unachieved
+   (state <s> ^name look-ahead-bot ^desireds <ds> ^senses.radar.tank)
+   (<ds> ^desired <d>)
+   (<d> ^name enemy-destroyed)
+-->
+   (<ds> ^unachieved <d>)
+}
+
+## The rank of each unachieved desired: its priority, except that with an enemy near (within 4 cells by smell, or on
+## the radar) missiles rank between health and energy [new].
+sp {look-ahead-bot*elaborate*rank
+   (state <s> ^name look-ahead-bot ^desireds.unachieved <d>)
+   (<d> ^priority <p> ^name <name>)
+  -{(<s> ^enemy-near true)
+    (<d> ^name missiles)}
+-->
+   (<s> ^ranked <r>)
+   (<r> ^name <name> ^rank <p>)
+}
+
+sp {look-ahead-bot*elaborate*rank*missiles*enemy-near
+   (state <s> ^name look-ahead-bot ^enemy-near true ^desireds.unachieved <d>)
+   (<d> ^name missiles)
+-->
+   (<s> ^ranked <r>)
+   (<r> ^name missiles ^rank 2.5)
+}
+
+## The focus: the unachieved desired with the lowest rank (MB-002).
+sp {look-ahead-bot*elaborate*focus
+   (state <s> ^name look-ahead-bot ^ranked <r>)
+   (<r> ^rank <p> ^name <name>)
+  -{(<s> ^ranked <r2>)
+    (<r2> ^rank < <p>)}
+-->
+   (<s> ^focus <name>)
+}
+
+## The target cell: the charger the focus needs, if it is on the map; for missiles, a pack the radar sees; while
+## searching for an enemy, a pack the radar sees within 2 cells (english-input.txt, goal 5) [new].
+sp {look-ahead-bot*elaborate*target*health-charger
+   (state <s> ^name look-ahead-bot ^focus health ^world.map.health-charger <c>)
+-->
+   (<s> ^target <c>)
+}
+
+sp {look-ahead-bot*elaborate*target*energy-charger
+   (state <s> ^name look-ahead-bot ^focus energy ^world.map.energy-charger <c>)
+-->
+   (<s> ^target <c>)
+}
+
+sp {look-ahead-bot*elaborate*target*missiles
+   (state <s> ^name look-ahead-bot ^focus missiles ^seen <sn>)
+   (<sn> ^kind missiles ^cell <c>)
+-->
+   (<s> ^target <c>)
+}
+
+sp {look-ahead-bot*elaborate*target*missiles*nearby
+   (state <s> ^name look-ahead-bot ^focus enemy-found ^seen <sn>)
+   (<sn> ^kind missiles ^cell <c> ^distance <= 2)
+-->
+   (<s> ^target <c>)
+}
+
+## Searching: finding an enemy (with no nearby pack to pick up), destroying an enemy the radar does not see [new], or a
+## need whose target is not known. Moving forward toward a sound or a remembered direction is skipped when an enemy is
+## within 2 cells by smell [new: those moves caused most collisions].
+sp {look-ahead-bot*elaborate*searching*enemy
+   (state <s> ^name look-ahead-bot ^focus enemy-found)
+  -(<s> ^target)
+-->
+   (<s> ^searching true)
+}
+
+sp {look-ahead-bot*elaborate*searching*enemy-unseen
+   (state <s> ^name look-ahead-bot ^focus enemy-destroyed)
+  -{(<s> ^seen <sn>)
+    (<sn> ^kind tank)}
+-->
+   (<s> ^searching true)
+}
+
+sp {look-ahead-bot*elaborate*searching*no-target
+   (state <s> ^name look-ahead-bot ^focus << health energy missiles >>)
+  -(<s> ^target)
+-->
+   (<s> ^searching true)
+}
+
+## ---- signs of an enemy and the short-term memory of their direction [new] ----
+
+## An enemy is close: within 2 cells by smell (TS-012: the distance can be the string none).
+sp {look-ahead-bot*elaborate*enemy-close
+   (state <s> ^name look-ahead-bot ^senses.smell.distance { <= 2 })
+-->
+   (<s> ^enemy-close true)
+}
+
+## A sign of an enemy, as an absolute direction (L7-042): the enemy on the radar (ahead), else a missile coming
+## toward it (from that side), else another tank's radar reaching it (from that side).
+sp {look-ahead-bot*elaborate*enemy-cue*radar
+   (state <s> ^name look-ahead-bot ^senses.radar.tank ^place.facing.forward <d>)
+-->
+   (<s> ^enemy-cue <d>)
+}
+
+sp {look-ahead-bot*elaborate*enemy-cue*incoming
+   (state <s> ^name look-ahead-bot ^senses <il> ^place.facing <f>)
+   (<il> ^incoming.<side> yes)
+  -(<il> ^radar.tank)
+   (<f> ^<side> <d>)
+-->
+   (<s> ^enemy-cue <d>)
+}
+
+sp {look-ahead-bot*elaborate*enemy-cue*rwaves
+   (state <s> ^name look-ahead-bot ^senses <il> ^place.facing <f>)
+   (<il> ^rwaves.<side> yes)
+  -(<il> ^radar.tank)
+  -(<il> ^incoming.<any> yes)
+   (<f> ^<side> <d>)
+-->
+   (<s> ^enemy-cue <d>)
+}
+
+## The memory is updated with the selected task operator (TS-002): the direction of the sign, kept 10 turns
+## (^expires), updated once per turn (^updated).
+sp {look-ahead-bot*apply*task-operator*enemy-memory*new
+   (state <s> ^name look-ahead-bot ^superstate nil ^operator.task-operator true ^enemy-cue <d>
+              ^enemy-memory <em> ^senses.clock <clk>)
+   (<em> ^direction { <> <d> <old> } ^expires <e> ^updated { <> <clk> <u> })
+-->
+   (<em> ^direction <old> - <d> ^expires <e> - (+ <clk> 10) ^updated <u> - <clk>)
+}
+
+sp {look-ahead-bot*apply*task-operator*enemy-memory*same
+   (state <s> ^name look-ahead-bot ^superstate nil ^operator.task-operator true ^enemy-cue <d>
+              ^enemy-memory <em> ^senses.clock <clk>)
+   (<em> ^direction <d> ^expires <e> ^updated { <> <clk> <u> })
+-->
+   (<em> ^expires <e> - (+ <clk> 10) ^updated <u> - <clk>)
+}
+
+## The remembered direction, while it is fresh.
+sp {look-ahead-bot*elaborate*remembered-direction
+   (state <s> ^name look-ahead-bot ^enemy-memory <em> ^senses.clock <clk>)
+   (<em> ^direction { <> none <d> } ^expires >= <clk>)
+-->
+   (<s> ^remembered-direction <d>)
+}
+
+## The memory guides the search unless it says ahead and the cell ahead is blocked.
+sp {look-ahead-bot*elaborate*memory-guides
+   (state <s> ^name look-ahead-bot ^remembered-direction <d> ^place.facing <f> ^senses.blocked <b>)
+   (<f> ^{ << forward backward left right >> <rel> } <d>)
+  -{(<f> ^forward <d>)
+    (<b> ^forward yes)}
+-->
+   (<s> ^memory-guides <rel>)
+}
+
+## A cue to follow: a sound, radar waves, or the memory.
+sp {look-ahead-bot*elaborate*has-cue*sound
+   (state <s> ^name look-ahead-bot ^senses.sound <> silent)
+-->
+   (<s> ^has-cue true)
+}
+
+sp {look-ahead-bot*elaborate*has-cue*rwaves
+   (state <s> ^name look-ahead-bot ^senses.rwaves.<side> yes)
+-->
+   (<s> ^has-cue true)
+}
+
+sp {look-ahead-bot*elaborate*has-cue*memory
+   (state <s> ^name look-ahead-bot ^memory-guides)
+-->
+   (<s> ^has-cue true)
+}
+
+## ---- exploring: the nearest unknown cell on the frontier of the known map [new] ----
+
+## Exploring: searching with no cue to follow.
+sp {look-ahead-bot*elaborate*exploring
+   (state <s> ^name look-ahead-bot ^searching true -^has-cue)
+-->
+   (<s> ^exploring true)
+}
+
+## The frontier: unknown cells next to a known open cell (or a charger), which the tank can usually reach.
+sp {look-ahead-bot*elaborate*frontier
+   (state <s> ^name look-ahead-bot ^exploring true ^world.map.cell <c>)
+   (<c> ^content unknown ^{ << north south east west >> } <n>)
+   (<n> ^content << open energy-charger health-charger >>)
+-->
+   (<s> ^frontier <c>)
+}
+
+## The Manhattan distance to every frontier cell (L7-043), only while exploring.
+sp {look-ahead-bot*elaborate*unknown-distance
+   (state <s> ^name look-ahead-bot ^exploring true ^frontier <c> ^place.cell <pc>)
+   (<c> ^x <cx> ^y <cy>)
+   (<pc> ^x <x> ^y <y>)
+-->
+   (<s> ^unknown-distance <u>)
+   (<u> ^cell <c> ^distance (+ (abs (- <cx> <x>)) (abs (- <cy> <y>))))
+}
+
+sp {look-ahead-bot*elaborate*explore-target
+   (state <s> ^name look-ahead-bot ^exploring true ^unknown-distance <u>)
+   (<u> ^cell <c> ^distance <d>)
+  -{(<s> ^unknown-distance <u2>)
+    (<u2> ^distance < <d>)}
+-->
+   (<s> ^explore-target <c>)
+}
+
+## ---- steps toward a target or an explore target (L7-043) ----
+
+sp {look-ahead-bot*elaborate*heading-for*target
+   (state <s> ^name look-ahead-bot ^target <t>)
+-->
+   (<s> ^heading-for <t>)
+}
+
+sp {look-ahead-bot*elaborate*heading-for*explore
+   (state <s> ^name look-ahead-bot ^explore-target <t>)
+-->
+   (<s> ^heading-for <t>)
+}
+
+## A step toward the cell headed for: an absolute direction that shortens the distance (north is y - 1).
+sp {look-ahead-bot*elaborate*step*east
+   (state <s> ^name look-ahead-bot ^heading-for <t> ^place.cell <c>)
+   (<c> ^x <x> ^east <n>)
+   (<t> ^x > <x>)
+-->
+   (<s> ^step-toward east)
+}
+
+sp {look-ahead-bot*elaborate*step*west
+   (state <s> ^name look-ahead-bot ^heading-for <t> ^place.cell <c>)
+   (<c> ^x <x> ^west <n>)
+   (<t> ^x < <x>)
+-->
+   (<s> ^step-toward west)
+}
+
+sp {look-ahead-bot*elaborate*step*south
+   (state <s> ^name look-ahead-bot ^heading-for <t> ^place.cell <c>)
+   (<c> ^y <y> ^south <n>)
+   (<t> ^y > <y>)
+-->
+   (<s> ^step-toward south)
+}
+
+sp {look-ahead-bot*elaborate*step*north
+   (state <s> ^name look-ahead-bot ^heading-for <t> ^place.cell <c>)
+   (<c> ^y <y> ^north <n>)
+   (<t> ^y < <y>)
+-->
+   (<s> ^step-toward north)
+}
+
+## A step that can be taken: the move direction relative to the facing (L7-042), into a cell that is not blocked
+## and not a remembered obstacle (MB-006).
+sp {look-ahead-bot*elaborate*step-move
+   (state <s> ^name look-ahead-bot ^step-toward <abs> ^place <p> ^senses.blocked <b>)
+   (<p> ^cell <c> ^facing <f>)
+   (<c> ^<abs> <n>)
+   (<n> -^content obstacle)
+   (<f> ^{ << forward backward left right >> <rel> } <abs>)
+   (<b> ^<rel> no)
+-->
+   (<s> ^step-move <rel>)
+}
+
+## ---- task operators (one command per turn; each carries the turn's ^clock) ----
+
+## Able to return fire: a missile in stock and energy of at least 100 for the shields [new].
+sp {look-ahead-bot*elaborate*can-return-fire
+   (state <s> ^name look-ahead-bot ^senses <il>)
+   (<il> ^missiles > 0 ^energy >= 100)
+-->
+   (<s> ^can-return-fire true)
+}
+
+## Return fire: a missile coming from ahead -> fire straight back, with shields up (goals 1 and 6) [new].
+sp {look-ahead-bot*propose*return-fire
+   (state <s> ^name look-ahead-bot ^can-return-fire true ^senses <il>)
+   (<il> ^clock <clk> ^incoming.forward yes)
+-->
+   (<s> ^operator <o> + >, =)
+   (<o> ^name return-fire ^task-operator true ^action-handle fire ^argument1 missile ^argument-count 1
+        ^pre-conditions-satisfied true ^clock <clk>)
+}
+
+## Face the shooter: a missile coming from the left or right -> turn toward that side, with shields up [new].
+sp {look-ahead-bot*propose*face-shooter
+   (state <s> ^name look-ahead-bot ^can-return-fire true ^senses <il>)
+   (<il> ^clock <clk> ^incoming.{ << left right >> <side> } yes)
+  -(<il> ^incoming.forward yes)
+-->
+   (<s> ^operator <o> + >, =)
+   (<o> ^name face-shooter ^task-operator true ^action-handle rotate ^argument1 <side> ^argument-count 1
+        ^pre-conditions-satisfied true ^clock <clk>)
+}
+
+## Dodge: a missile coming from behind, or from ahead when it cannot return fire -> move to an open side (goal 1).
+sp {look-ahead-bot*propose*dodge*sideways
+   (state <s> ^name look-ahead-bot ^focus no-incoming ^senses <il>)
+   (<il> ^clock <clk> ^incoming.{ << forward backward >> <from> } yes ^blocked.{ << left right >> <side> } no)
+  -{(<s> ^can-return-fire true)
+    (<il> ^incoming.forward yes)}
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^name dodge ^task-operator true ^action-handle move ^argument1 <side> ^argument-count 1
+        ^pre-conditions-satisfied true ^clock <clk>)
+}
+
+## Dodge: a missile coming from the left or right, when it cannot return fire -> move forward or backward if open
+## (goal 1).
+sp {look-ahead-bot*propose*dodge*ahead-behind
+   (state <s> ^name look-ahead-bot ^focus no-incoming -^can-return-fire ^senses <il>)
+   (<il> ^clock <clk> ^incoming.<< left right >> yes ^blocked.{ << forward backward >> <side> } no)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^name dodge ^task-operator true ^action-handle move ^argument1 <side> ^argument-count 1
+        ^pre-conditions-satisfied true ^clock <clk>)
+}
+
+## Go to the target: one step toward it.
+sp {look-ahead-bot*propose*go-to-target
+   (state <s> ^name look-ahead-bot ^target <t> ^place.cell { <> <t> } ^step-move <rel> ^senses.clock <clk>)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^name go-to-target ^task-operator true ^action-handle move ^argument1 <rel> ^argument-count 1
+        ^pre-conditions-satisfied true ^clock <clk>)
+}
+
+## Go to the target: no step toward it can be taken -> a detour, one move to any side that is open and not a known
+## obstacle (chosen at random) [new].
+sp {look-ahead-bot*propose*go-to-target*detour
+   (state <s> ^name look-ahead-bot ^target <t> ^place <p> -^step-move ^senses <il>)
+   (<p> ^cell { <> <t> <c> } ^facing <f>)
+   (<il> ^clock <clk> ^blocked.{ << forward backward left right >> <rel> } no)
+   (<f> ^<rel> <abs>)
+   (<c> ^<abs> <n>)
+   (<n> -^content obstacle)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^name detour ^task-operator true ^action-handle move ^argument1 <rel> ^argument-count 1
+        ^pre-conditions-satisfied true ^clock <clk>)
+}
+
+## On the charger it needs: wait there until full (goals 2 and 3).
+sp {look-ahead-bot*propose*recharge
+   (state <s> ^name look-ahead-bot ^focus << health energy >> ^target <t> ^place.cell <t> ^senses.clock <clk>)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^name recharge ^task-operator true ^action-handle move ^argument1 none ^argument-count 1
+        ^pre-conditions-satisfied true ^clock <clk>)
+}
+
+## Search: a sound ahead -> move forward if open; a sound to the side or behind -> turn toward it (behind: turn
+## left), so that the radar, which looks ahead, can find the tank (english-input.txt, goal 5).
+sp {look-ahead-bot*propose*search*sound*ahead
+   (state <s> ^name look-ahead-bot ^searching true -^enemy-close ^senses <il>)
+   (<il> ^clock <clk> ^sound forward ^blocked.forward no)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^name follow-sound ^task-operator true ^action-handle move ^argument1 forward ^argument-count 1
+        ^pre-conditions-satisfied true ^clock <clk>)
+}
+
+sp {look-ahead-bot*propose*search*sound*side
+   (state <s> ^name look-ahead-bot ^searching true ^senses <il>)
+   (<il> ^clock <clk> ^sound { << left right >> <side> })
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^name follow-sound ^task-operator true ^action-handle rotate ^argument1 <side> ^argument-count 1
+        ^pre-conditions-satisfied true ^clock <clk>)
+}
+
+sp {look-ahead-bot*propose*search*sound*behind
+   (state <s> ^name look-ahead-bot ^searching true ^senses <il>)
+   (<il> ^clock <clk> ^sound backward)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^name follow-sound ^task-operator true ^action-handle rotate ^argument1 left ^argument-count 1
+        ^pre-conditions-satisfied true ^clock <clk>)
+}
+
+## Search: radar waves from a side or from behind -> turn toward them (behind: turn left); from ahead -> move
+## forward if open [new].
+sp {look-ahead-bot*propose*search*rwaves*side
+   (state <s> ^name look-ahead-bot ^searching true ^senses <il>)
+   (<il> ^clock <clk> ^rwaves.{ << left right >> <side> } yes)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^name follow-rwaves ^task-operator true ^action-handle rotate ^argument1 <side> ^argument-count 1
+        ^pre-conditions-satisfied true ^clock <clk>)
+}
+
+sp {look-ahead-bot*propose*search*rwaves*behind
+   (state <s> ^name look-ahead-bot ^searching true ^senses <il>)
+   (<il> ^clock <clk> ^rwaves.backward yes)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^name follow-rwaves ^task-operator true ^action-handle rotate ^argument1 left ^argument-count 1
+        ^pre-conditions-satisfied true ^clock <clk>)
+}
+
+sp {look-ahead-bot*propose*search*rwaves*ahead
+   (state <s> ^name look-ahead-bot ^searching true ^senses <il>)
+   (<il> ^clock <clk> ^rwaves.forward yes ^blocked.forward no)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^name follow-rwaves ^task-operator true ^action-handle move ^argument1 forward ^argument-count 1
+        ^pre-conditions-satisfied true ^clock <clk>)
+}
+
+## Search: face the remembered direction of the enemy, then move forward while open [new]. Only when no sound or
+## radar waves gives a direction now.
+sp {look-ahead-bot*propose*search*memory*forward
+   (state <s> ^name look-ahead-bot ^searching true -^enemy-close ^memory-guides forward ^senses <il>)
+   (<il> ^clock <clk> ^sound silent)
+  -(<il> ^rwaves.<side> yes)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^name follow-memory ^task-operator true ^action-handle move ^argument1 forward ^argument-count 1
+        ^pre-conditions-satisfied true ^clock <clk>)
+}
+
+sp {look-ahead-bot*propose*search*memory*turn
+   (state <s> ^name look-ahead-bot ^searching true ^memory-guides { << left right >> <side> } ^senses <il>)
+   (<il> ^clock <clk> ^sound silent)
+  -(<il> ^rwaves.<any> yes)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^name follow-memory ^task-operator true ^action-handle rotate ^argument1 <side> ^argument-count 1
+        ^pre-conditions-satisfied true ^clock <clk>)
+}
+
+sp {look-ahead-bot*propose*search*memory*behind
+   (state <s> ^name look-ahead-bot ^searching true ^memory-guides backward ^senses <il>)
+   (<il> ^clock <clk> ^sound silent)
+  -(<il> ^rwaves.<any> yes)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^name follow-memory ^task-operator true ^action-handle rotate ^argument1 left ^argument-count 1
+        ^pre-conditions-satisfied true ^clock <clk>)
+}
+
+## Explore: one step toward the nearest unknown cell [new].
+sp {look-ahead-bot*propose*explore
+   (state <s> ^name look-ahead-bot ^exploring true ^explore-target <t> ^step-move <rel> ^senses.clock <clk>)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^name explore ^task-operator true ^action-handle move ^argument1 <rel> ^argument-count 1
+        ^pre-conditions-satisfied true ^clock <clk>)
+}
+
+## Explore: no step can be taken toward the cell, but a step toward it lies to the left or right -> turn that way,
+## so that the radar looks there [new].
+sp {look-ahead-bot*elaborate*explore-turn
+   (state <s> ^name look-ahead-bot ^exploring true ^explore-target <t> -^step-move ^step-toward <abs>
+              ^place.facing.{ << left right >> <side> } <abs>)
+-->
+   (<s> ^explore-turn <side>)
+}
+
+sp {look-ahead-bot*propose*explore*turn
+   (state <s> ^name look-ahead-bot ^explore-turn <side> ^senses.clock <clk>)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^name explore ^task-operator true ^action-handle rotate ^argument1 <side> ^argument-count 1
+        ^pre-conditions-satisfied true ^clock <clk>)
+}
+
+## Wander when exploring has no step to take and no turn toward its cell (no frontier cell, or every step toward it
+## is blocked): move forward if
+## open, else turn left or right (chosen at random).
+sp {look-ahead-bot*propose*search*forward
+   (state <s> ^name look-ahead-bot ^exploring true -^step-move -^explore-turn ^senses <il>)
+   (<il> ^clock <clk> ^blocked.forward no)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^name wander ^task-operator true ^action-handle move ^argument1 forward ^argument-count 1
+        ^pre-conditions-satisfied true ^clock <clk>)
+}
+
+sp {look-ahead-bot*propose*search*turn
+   (state <s> ^name look-ahead-bot ^exploring true -^step-move -^explore-turn ^senses <il>)
+   (<il> ^clock <clk> ^blocked.forward yes)
+-->
+   (<s> ^operator <o1> + =, <o2> + =)
+   (<o1> ^name wander ^task-operator true ^action-handle rotate ^argument1 left ^argument-count 1
+        ^pre-conditions-satisfied true ^clock <clk>)
+   (<o2> ^name wander ^task-operator true ^action-handle rotate ^argument1 right ^argument-count 1
+        ^pre-conditions-satisfied true ^clock <clk>)
+}
+
+## Attack: the enemy is straight ahead and it has a missile -> fire, whatever the focus [new: only for goal 6 before].
+sp {look-ahead-bot*propose*attack*fire
+   (state <s> ^name look-ahead-bot ^seen <sn> ^senses <il>)
+   (<sn> ^kind tank ^position center)
+   (<il> ^clock <clk> ^missiles > 0)
+-->
+   (<s> ^operator <o> + >, =)
+   (<o> ^name fire ^task-operator true ^action-handle fire ^argument1 missile ^argument-count 1
+        ^pre-conditions-satisfied true ^clock <clk>)
+}
+
+## Evade: an enemy within 2 cells by smell and no missiles -> move to an open side away from its sound [new].
+sp {look-ahead-bot*propose*evade
+   (state <s> ^name look-ahead-bot ^enemy-close true ^senses <il>)
+   (<il> ^clock <clk> ^missiles 0 ^sound <snd> ^blocked.{ << forward backward left right >> <rel> } no)
+   (<il> -^sound <rel>)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^name evade ^task-operator true ^action-handle move ^argument1 <rel> ^argument-count 1
+        ^pre-conditions-satisfied true ^clock <clk>)
+}
+
+## Attack without the radar: an enemy within 2 cells by smell and its sound straight ahead -> fire [new].
+sp {look-ahead-bot*propose*attack*fire*unseen
+   (state <s> ^name look-ahead-bot ^enemy-close true ^senses <il>)
+   (<il> ^clock <clk> ^sound forward ^missiles > 0)
+  -(<il> ^radar.tank)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^name fire ^task-operator true ^action-handle fire ^argument1 missile ^argument-count 1
+        ^pre-conditions-satisfied true ^clock <clk>)
+}
+
+## Attack: the enemy is at least 3 cells ahead to the left or right, and not within 2 by smell -> slide to that
+## side, so that it is straight ahead [new: closer, it waits instead].
+sp {look-ahead-bot*propose*attack*slide
+   (state <s> ^name look-ahead-bot ^focus enemy-destroyed -^enemy-close ^seen <sn> ^senses <il>)
+   (<sn> ^kind tank ^position { << left right >> <side> } ^distance >= 3)
+   (<il> ^clock <clk> ^blocked.<side> no)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^name slide ^task-operator true ^action-handle move ^argument1 <side> ^argument-count 1
+        ^pre-conditions-satisfied true ^clock <clk>)
+}
+
+## Attack: the enemy 1 or 2 cells ahead in a side column and the cell behind open -> move backward, to open the
+## range for a slide [new].
+sp {look-ahead-bot*propose*attack*back-up
+   (state <s> ^name look-ahead-bot ^focus enemy-destroyed ^seen <sn> ^senses <il>)
+   (<sn> ^kind tank ^position << left right >> ^distance { > 0 <= 2 })
+   (<il> ^clock <clk> ^blocked.backward no)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^name back-up ^task-operator true ^action-handle move ^argument1 backward ^argument-count 1
+        ^pre-conditions-satisfied true ^clock <clk>)
+}
+
+## Attack: the enemy is right beside it -> turn toward it.
+sp {look-ahead-bot*propose*attack*turn
+   (state <s> ^name look-ahead-bot ^focus enemy-destroyed ^seen <sn> ^senses.clock <clk>)
+   (<sn> ^kind tank ^position { << left right >> <side> } ^distance 0)
+-->
+   (<s> ^operator <o> + =)
+   (<o> ^name face-enemy ^task-operator true ^action-handle rotate ^argument1 <side> ^argument-count 1
+        ^pre-conditions-satisfied true ^clock <clk>)
+}
+
+## Chargers are dangerous: on a charger with an enemy near, leave it, whatever else it needs (MB-005).
+sp {look-ahead-bot*propose*leave-charger
+   (state <s> ^name look-ahead-bot ^on-charger true ^enemy-near true ^senses <il>)
+   (<il> ^clock <clk> ^blocked.{ << forward backward left right >> <side> } no)
+-->
+   (<s> ^operator <o> + >, =)
+   (<o> ^name leave-charger ^task-operator true ^action-handle move ^argument1 <side> ^argument-count 1
+        ^pre-conditions-satisfied true ^clock <clk>)
+}
+
+## Wait: a turn with nothing better still sends a command (TS-005).
+sp {look-ahead-bot*propose*wait
+   (state <s> ^name look-ahead-bot ^superstate nil ^senses.clock <clk>)
+-->
+   (<s> ^operator <o> + <)
+   (<o> ^name wait-turn ^task-operator true ^action-handle move ^argument1 none ^argument-count 1
+        ^pre-conditions-satisfied true ^clock <clk>)
+}
+
+## ---- rules that fire with the selected task operator: settings and the map (TS-002, TS-010) ----
+
+## Shields wanted: a missile coming toward it, an enemy on the radar within 5 cells, or an enemy within 2 cells by
+## smell [new]; never below 100 energy (MB-004).
+sp {look-ahead-bot*elaborate*want-shields*incoming
+   (state <s> ^name look-ahead-bot ^senses <il>)
+   (<il> ^incoming.<side> yes ^energy >= 100)
+-->
+   (<s> ^want-shields on)
+}
+
+sp {look-ahead-bot*elaborate*want-shields*enemy
+   (state <s> ^name look-ahead-bot ^seen <sn> ^senses.energy >= 100)
+   (<sn> ^kind tank ^distance <= 5)
+-->
+   (<s> ^want-shields on)
+}
+
+sp {look-ahead-bot*elaborate*want-shields*close
+   (state <s> ^name look-ahead-bot ^enemy-close true ^senses.energy >= 100)
+-->
+   (<s> ^want-shields on)
+}
+
+sp {look-ahead-bot*apply*task-operator*shields*on
+   (state <s> ^name look-ahead-bot ^superstate nil ^operator.task-operator true ^want-shields on
+              ^io <io>)
+   (<io> ^input-link.shield-status off ^output-link <ol>)
+  -(<ol> ^shields)
+-->
+   (<ol> ^shields.switch on)
+}
+
+sp {look-ahead-bot*apply*task-operator*shields*off
+   (state <s> ^name look-ahead-bot ^superstate nil ^operator.task-operator true -^want-shields on
+              ^io <io>)
+   (<io> ^input-link.shield-status on ^output-link <ol>)
+  -(<ol> ^shields)
+-->
+   (<ol> ^shields.switch off)
+}
+
+## Radar: off while recharging energy on the energy charger, and off below 200 energy; otherwise on, with range 10
+## at 600 energy or more or [new] while an enemy is near, and range 6 otherwise.
+sp {look-ahead-bot*elaborate*want-radar*off*recharging
+   (state <s> ^name look-ahead-bot ^focus energy ^senses.energyrecharger yes)
+-->
+   (<s> ^want-radar off)
+}
+
+sp {look-ahead-bot*elaborate*want-radar*off*low
+   (state <s> ^name look-ahead-bot ^senses.energy < 200)
+-->
+   (<s> ^want-radar off)
+}
+
+sp {look-ahead-bot*elaborate*radar-range*far
+   (state <s> ^name look-ahead-bot -^want-radar off ^senses.energy >= 600)
+-->
+   (<s> ^radar-range 10)
+}
+
+sp {look-ahead-bot*elaborate*radar-range*fight
+   (state <s> ^name look-ahead-bot -^want-radar off ^enemy-near true ^senses.energy < 600)
+-->
+   (<s> ^radar-range 10)
+}
+
+sp {look-ahead-bot*elaborate*radar-range*near
+   (state <s> ^name look-ahead-bot -^want-radar off -^enemy-near ^senses.energy < 600)
+-->
+   (<s> ^radar-range 6)
+}
+
+sp {look-ahead-bot*apply*task-operator*radar*on
+   (state <s> ^name look-ahead-bot ^superstate nil ^operator.task-operator true -^want-radar off ^io <io>)
+   (<io> ^input-link.radar-status off ^output-link <ol>)
+  -(<ol> ^radar)
+-->
+   (<ol> ^radar.switch on)
+}
+
+sp {look-ahead-bot*apply*task-operator*radar*off
+   (state <s> ^name look-ahead-bot ^superstate nil ^operator.task-operator true ^want-radar off ^io <io>)
+   (<io> ^input-link.radar-status on ^output-link <ol>)
+  -(<ol> ^radar)
+-->
+   (<ol> ^radar.switch off)
+}
+
+sp {look-ahead-bot*apply*task-operator*radar-power
+   (state <s> ^name look-ahead-bot ^superstate nil ^operator.task-operator true ^radar-range <r> ^io <io>)
+   (<io> ^input-link.radar-setting <> <r> ^output-link <ol>)
+  -(<ol> ^radar-power)
+-->
+   (<ol> ^radar-power.setting <r>)
+}
+
+## Map: a cell the radar sees is recorded the first time (TS-010): an obstacle, open ground (also under a pack of
+## missiles), the energy charger or the health charger. A tank on a cell says nothing about the ground under it.
+sp {look-ahead-bot*apply*task-operator*map*obstacle
+   (state <s> ^name look-ahead-bot ^superstate nil ^operator.task-operator true ^seen <sn>)
+   (<sn> ^kind obstacle ^cell <c>)
+   (<c> ^content unknown)
+-->
+   (<c> ^content unknown - obstacle)
+}
+
+sp {look-ahead-bot*apply*task-operator*map*open
+   (state <s> ^name look-ahead-bot ^superstate nil ^operator.task-operator true ^seen <sn>)
+   (<sn> ^kind << open missiles >> ^cell <c>)
+   (<c> ^content unknown)
+-->
+   (<c> ^content unknown - open)
+}
+
+sp {look-ahead-bot*apply*task-operator*map*energy
+   (state <s> ^name look-ahead-bot ^superstate nil ^operator.task-operator true ^seen <sn>)
+   (<sn> ^kind energy ^cell <c>)
+   (<c> ^content unknown)
+-->
+   (<c> ^content unknown - energy-charger)
+}
+
+sp {look-ahead-bot*apply*task-operator*map*health
+   (state <s> ^name look-ahead-bot ^superstate nil ^operator.task-operator true ^seen <sn>)
+   (<sn> ^kind health ^cell <c>)
+   (<c> ^content unknown)
+-->
+   (<c> ^content unknown - health-charger)
+}
+
+## Map: a neighbouring cell that blocks the tank is an obstacle, when no enemy is within 2 cells by smell (so the
+## block is not a tank) [new: the radar sees only ahead; without this, unknown cells beside or behind the tank that are
+## walls attract exploring forever].
+sp {look-ahead-bot*apply*task-operator*map*blocked
+   (state <s> ^name look-ahead-bot ^superstate nil ^operator.task-operator true -^enemy-close ^place <p>
+              ^senses.blocked.<rel> yes)
+   (<p> ^cell.<abs> <c> ^facing.<rel> <abs>)
+   (<c> ^content unknown)
+-->
+   (<c> ^content unknown - obstacle)
+}
+
+## Map: the tank's own cell is open ground, or the charger it is on; recorded only while unknown (L7-041).
+sp {look-ahead-bot*apply*task-operator*map*own-cell
+   (state <s> ^name look-ahead-bot ^superstate nil ^operator.task-operator true ^place.cell <c> ^senses <il>)
+   (<il> ^energyrecharger no ^healthrecharger no)
+   (<c> ^content unknown)
+-->
+   (<c> ^content unknown - open)
+}
+
+sp {look-ahead-bot*apply*task-operator*map*own-cell*energy
+   (state <s> ^name look-ahead-bot ^superstate nil ^operator.task-operator true ^place.cell <c>
+              ^senses.energyrecharger yes)
+   (<c> ^content unknown)
+-->
+   (<c> ^content unknown - energy-charger)
+}
+
+sp {look-ahead-bot*apply*task-operator*map*own-cell*health
+   (state <s> ^name look-ahead-bot ^superstate nil ^operator.task-operator true ^place.cell <c>
+              ^senses.healthrecharger yes)
+   (<c> ^content unknown)
+-->
+   (<c> ^content unknown - health-charger)
+}
