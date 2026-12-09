@@ -1,10 +1,23 @@
-# Grid conventions: review and proposals (draft, 8 December 2026)
+# Grid conventions: review and proposals (8 December 2026; all accepted by JL)
 
 JL's point: the connections between grid cells never change, so look-ahead does not have to copy them,
 and copying is expensive. Without look-ahead nothing is copied at all, so cells can also hold
 information that changes when operators apply. The representation should therefore differ with and
 without look-ahead. This note reviews what the World-Conventions and the existing grid tasks already
 do, and proposes conventions (provisional IDs G-01 to G-12) for 2D grid worlds.
+
+**Status.** All twelve were accepted by JL on 8 Dec 2026 (G-08 as revised: the map stays in the world,
+marked `^perceived true`; G-12 with a warning above 1,000 cells). They are now rows of
+World-Conventions-v6.xlsx, group "Grids":
+
+| Proposal | World-Conventions | Proposal | World-Conventions |
+|---|---|---|---|
+| G-01 cells | L7-033 | G-07 no look-ahead | L7-039 |
+| G-02 static topology | L7-034 | G-08 perceived map | L7-040 |
+| G-03 direct links | L7-035 | G-09 unknown and revision | L7-041 |
+| G-04 matching hints | L7-036 | G-10 egocentric to absolute | L7-042 |
+| G-05 state not on cells | L7-037 | G-11 distance and steps | L7-043 |
+| G-06 changing terrain | L7-038 | G-12 grid size | L7-044 |
 
 ## 1. What exists now
 
@@ -134,7 +147,7 @@ yet, but:
     agent's), filtered by what blocks the step. Route planning (a path around obstacles) is a method
     the task states; it is not assumed.
 - **G-12 Large grids.** The cost of a grid is (cells x links) WMEs once, plus matching. A task
-  states its grid size, and a generator warns above a size to be set (TankSoar: 196 cells, about
+  states its grid size, and a generator warns above 1,000 cells (TankSoar: 196 cells, about
   1,200 WMEs).
 
 ## 4. What this would change
