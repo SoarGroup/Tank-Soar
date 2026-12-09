@@ -42,11 +42,15 @@ Rules that may act only on the real situation (settings, recording the map, memo
 O-03) `^real false` wherever it is created, as it does for evaluate-operator states, so `^real true` stays the one test.
 Library change (soar-base): do not copy `^real` into an `other-agent-action` substate; mark it `^real false`.
 
-**O-05. A model can always act, and never looks ahead itself.**
-Proposed: an opponent model has its own default action (a worst-preference wait), and every proposal in it is made
-indifferent.
-Why: without the wait, a model with nothing to do fell into a loop of nested substates (stack depth 50, run halted).
-Without indifference, a tie inside the model would start a look-ahead within the look-ahead.
+**O-05. A model can always act, and never looks ahead itself.** ACCEPTED (JL, 9 Dec 2026), revised from the first
+proposal.
+(1) Library: in a model of another agent (`^agent-model true`) every proposal is made indifferent, so the model chooses at
+random among the actions the agent's own preferences leave best, and never ties or looks ahead. (2) Task: the task
+declares the other agent's default action, which the model proposes with a worst preference; the English states it
+(TankSoar: "When nothing else applies, the other tank waits.").
+Why: without a default action a model with nothing to do fell into a loop of nested substates (depth 50, run halted);
+without indifference a tie in the model would start a look-ahead within the look-ahead.
+Possible later extension (not part of the convention): models that look ahead themselves, with a depth limit.
 
 **O-06. Assumptions are stated where they are used.**
 Proposed: what the agent cannot sense about another agent is written as an assumption in the English and marked on
