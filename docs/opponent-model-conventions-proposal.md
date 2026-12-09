@@ -1,6 +1,6 @@
 # Proposed conventions: modelling other agents, and look-ahead in ongoing tasks
 
-Status: **under review** (proposed 8 Dec 2026; review started 9 Dec 2026), for JL to accept, change or reject one at a time. Drawn from building
+Status: **reviewed** 9 Dec 2026 (proposed 8 Dec 2026): O-01 to O-09 accepted (revised), O-10 withdrawn, L3-020 to be revised, for JL to accept, change or reject one at a time. Drawn from building
 `agents/look-ahead-bot` (mea-bot3 with one-turn look-ahead in a fight, the opponent modelled by the bot's own rules).
 World-Conventions IDs will be given when accepted, as for the grid set (G-01 to G-12 became L7-033 to L7-044).
 
@@ -100,7 +100,7 @@ L6-014 (Accepted). look-ahead-bot's first version broke L6-014; the lesson is to
 
 | Proposal | Existing rows | Relation |
 |---|---|---|
-| O-01 | L20-049, L3-092, L1-021, L0-112, L7-042 | Extends them to every agent. **L3-020** ("copy input values, or the whole ^io, onto a substate") conflicts in part: under O-01 a substate reads the world, not copied input. To decide. |
+| O-01 | L20-049, L3-092, L1-021, L0-112, L7-042 | Extends them to every agent. **L3-020** ("copy input values, or the whole ^io, onto a substate") conflicted in part. **Revised (JL, 9 Dec 2026):** a substate that needs something sensed reads it from the world or scene, or from an elaboration derived from them (O-01), never from copied input; rationale kept (one place to change if the source changes). |
 | O-02 | L7-002, L7-015, L20-005 | Builds on the library's `^world.self`. |
 | O-04 | L7-004 | Uses it; adds `^real false` for models of other agents. |
 | O-08 | L14-008, L14-032 | Uses them (`^better` on the desireds, `^numeric-value` on the evaluation state); adds that tasks with standing desireds must define a value. |
