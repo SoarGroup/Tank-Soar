@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+"""Write map-grid.soar: the rule that builds mea-bot's 14 x 14 map (TankSoar convention TS-010).
+
+One cell object per map square, (<c> ^x X ^y Y ^content unknown), with fixed neighbour links
+^north ^east ^south ^west (north is y - 1, as in the environment); edge cells have no link off the
+map. The links never change; a cell is not marked static (L7-028), because its ^content is set when it is first seen. Run: python3 make_map.py
+"""
+N = 14
+DIRS = {"north": (0, -1), "east": (1, 0), "south": (0, 1), "west": (-1, 0)}
+
+
+def var(x, y):
+    return f"<c{x}-{y}>"
+
+
+lines = [
+    "## map-grid.soar -- mea-bot: 1 application. Written by make_map.py; do not edit by hand.",
+    "## The map of the battlefield (TankSoar convention TS-010): 14 x 14 cells, all unknown at first, with",
+    "## fixed neighbour links. Built when mea-bot initializes, after initialize-mea-bot has named the state.",
+    "sp {mea-bot*apply*initialize-mea-bot*map",
+    "   (state <s> ^operator.name initialize-mea-bot",
+    "              ^world <w>)",
+    "-->",
+    "   (<w> ^map <m>)",
+]
+cells = " ".join(var(x, y) for y in range(1, N + 1) for x in range(1, N + 1))
+lines.append(f"   (<m> ^cell {cells})")
+for y in range(1, N + 1):
+    for x in range(1, N + 1):
+        links = []
+        for d, (dx, dy) in DIRS.items():
+            nx, ny = x + dx, y + dy
+            if 1 <= nx <= N and 1 <= ny <= N:
+                links.append(f"^{d} {var(nx, ny)}")
+        lines.append(f"   ({var(x, y)} ^x {x} ^y {y} ^content unknown {' '.join(links)})")
+lines.append("}")
+open("map-grid.soar", "w").write("\n".join(lines) + "\n")
+print("wrote map-grid.soar")
