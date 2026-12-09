@@ -78,12 +78,11 @@ are L20). Values marked *(to set)* are for JL to choose.
 - **TS-013 No look-ahead by default.** TankSoar agents select by means-ends analysis and
   preferences; the other tanks and missiles are not modelled. An agent that uses look-ahead states it
   and what it models.
-- **TS-014 Standing desireds do not end the task (decision 1; conflicts with L8-031 and L19-004).**
-  A desired that states a condition to keep (health above a threshold) is never "completed":
-  achieving it does not lead to goal-completed, and losing it makes it unachieved again. Today
-  goal-completed fires when all desireds are achieved, and with desireds from elaboration it halts
-  the run; a TankSoar task needs a new kind of desired (e.g. `^standing true` *(name to set)*) that
-  goal-completed ignores.
+- **TS-014 Standing desireds do not end the task (decision 1).** Adopted in the library as World-Conventions
+  **L8-038** (library v2.52 candidate, 8 Dec 2026): a desireds structure marked `^standing true` holds
+  conditions to keep; achieving them all does not propose goal-completed, and a lost condition is
+  unachieved again. Marked on the whole structure (JL), not per desired. Termination desireds, a
+  repeat count of 0 and `^failure` still end the task.
 - **TS-015 English statement.** A TankSoar agent's English names its desireds, its operators
   (actions and the conditions for proposing them), its setting rules (TS-002) and its thresholds,
   and refers to `english/tanksoar-environment.md` for the world; the `Output:` lines give the map of
@@ -91,7 +90,7 @@ are L20). Values marked *(to set)* are for JL to choose.
 
 ## C. Conventions for mea-bot (proposed)
 
-- **MB-001 Task.** One ongoing task (`^flags.run-mode ongoing`) whose desireds are standing (TS-014);
+- **MB-001 Task.** One ongoing task (`^flags.run-mode ongoing`) whose desireds are standing (`^standing true`, L8-038);
   no look-ahead (TS-013); operators chosen by means-ends analysis: an operator is proposed for an
   unachieved desired it can help achieve (`^flags.mea-operator-selection true`).
 - **MB-002 Desireds** *(thresholds to set)*, in priority order:
@@ -127,5 +126,5 @@ are L20). Values marked *(to set)* are for JL to choose.
 |---|---|
 | TS-005 external wait as a task action | generator (WorldSpec/English) and the output map |
 | TS-002 / TS-010 rules that fire with any selected task operator | generator form for "setting rules" and "map rules"; World-Conventions |
-| TS-014 standing desireds | agent-world goal completion (L19-001 to L19-004, L8-031); World-Conventions |
+| TS-014 standing desireds | done: L8-038, agent-world*propose*goal-completed (library v2.52 candidate) |
 | TS-011 forward/backward swap on the first input | `environment/src/.../SoarTank.java` |
