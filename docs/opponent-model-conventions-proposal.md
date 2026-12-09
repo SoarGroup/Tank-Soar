@@ -26,15 +26,19 @@ to check on the PC: whether Thor's look-ahead moves the agent's pose in its worl
 in look-ahead states). TankSoar bots: `^self-tank`/`^other-tank` become `^self`/`^other`. Agents without a body: not
 applicable.
 
-**O-03. An opponent model is a substate.**
-Proposed: the other agent's reply is an operator (look-ahead-bot: `opponent-reply`) whose operator-no-change substate
-takes the other agent's point of view: named like the agent, marked `^opponent-model true`, with its own `^senses`
-built from the world model, its own desireds and its own memory. It never shares the real state's desireds object.
-Why: achieved and unachieved marks elaborated on a shared desireds object would mix the two agents' goals.
+**O-03. A model of another agent is a substate.** ACCEPTED (JL, 9 Dec 2026), revised from the first proposal.
+Another agent's action is predicted by an operator, `other-agent-action`, whose operator-no-change substate models that
+agent: named like the agent (so the agent's own decision rules run in it), marked `^agent-model true`, with `^self` the
+other agent's object and `^other` the agent's own object (both in the shared world copy), and its own desireds and
+memory. It never shares the real state's desireds object (achieved/unachieved marks would mix the two agents' goals).
+The model knows only what the agent believes: the world copy and the stated assumptions (O-06). With O-01 and O-02 the
+egocentric relations come out from the other agent's point of view with no extra rules. The names are general, so the
+same form serves cooperating agents; "opponent" is only TankSoar's wording (look-ahead-bot: `opponent-reply`,
+`^opponent-model`, to be renamed).
 
 **O-04. Rules that act on the real world say so.**
 Proposed: rules that must act only in the real situation (settings, map recording, memory) test `^real true` and
-`-^opponent-model`, not `^superstate nil`.
+`-^agent-model`, not `^superstate nil`.
 Why: look-ahead-bot used `^superstate nil`; it worked, but the reason was implicit.
 
 **O-05. A model can always act, and never looks ahead itself.**
