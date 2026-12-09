@@ -1,0 +1,74 @@
+# Proposed conventions: modelling other agents, and look-ahead in ongoing tasks
+
+Status: **proposed** (8 Dec 2026), for JL to accept, change or reject one at a time. Drawn from building
+`agents/look-ahead-bot` (mea-bot3 with one-turn look-ahead in a fight, the opponent modelled by the bot's own rules).
+World-Conventions IDs will be given when accepted, as for the grid set (G-01 to G-12 became L7-033 to L7-044).
+
+## A. Representing another agent's point of view
+
+**O-01. Perception through one place.**
+Proposed: an agent's rules read what it senses from `(<s> ^senses ...)`, never from `^io.input-link` directly. In the
+real state an elaboration sets `^senses` to the input-link.
+Why: with that one change, look-ahead-bot's 114 rules (mea-bot3's) decided for the enemy without any other edit. No cost
+in the real state.
+Question: the default for every agent, or only for agents that model others?
+
+**O-02. The agent and the other agents are world objects.**
+Proposed: each agent, the self included, is a typed object of the world (`^objects.<type>`, L7-029), and the state
+names the point of view with `^self-<type>` and `^other-<type>` (look-ahead-bot: `^self-tank`, `^other-tank`).
+Internal application rules (L10-007) act on `^self-<type>`, so one set of action rules serves every point of view.
+Why: look-ahead-bot's move, turn and fire rules serve both the tank and its modelled enemy.
+
+**O-03. An opponent model is a substate.**
+Proposed: the other agent's reply is an operator (look-ahead-bot: `opponent-reply`) whose operator-no-change substate
+takes the other agent's point of view: named like the agent, marked `^opponent-model true`, with its own `^senses`
+built from the world model, its own desireds and its own memory. It never shares the real state's desireds object.
+Why: achieved and unachieved marks elaborated on a shared desireds object would mix the two agents' goals.
+
+**O-04. Rules that act on the real world say so.**
+Proposed: rules that must act only in the real situation (settings, map recording, memory) test `^real true` and
+`-^opponent-model`, not `^superstate nil`.
+Why: look-ahead-bot used `^superstate nil`; it worked, but the reason was implicit.
+
+**O-05. A model can always act, and never looks ahead itself.**
+Proposed: an opponent model has its own default action (a worst-preference wait), and every proposal in it is made
+indifferent.
+Why: without the wait, a model with nothing to do fell into a loop of nested substates (stack depth 50, run halted).
+Without indifference, a tie inside the model would start a look-ahead within the look-ahead.
+
+**O-06. Assumptions are stated where they are used.**
+Proposed: what the agent cannot sense about another agent is written as an assumption in the English and marked on
+the world object (for example `^assumed facing`), so it can be reviewed and later replaced by what was last observed.
+Why: look-ahead-bot assumes the enemy faces it, has 5 missiles and 600 energy; these are in its English only.
+
+## B. Look-ahead in an ongoing, real-time task
+
+**O-07. The world model says who moves when.**
+Proposed: a task's world model declares whether agents act simultaneously or in turn. With simultaneous turns the
+other agent decides on the world as it was before the agent's own move.
+Why: in look-ahead-bot the enemy replied after the tank's move, so the model never predicted both tanks entering one
+cell: 6 collisions a game against obscure-bot (mea-bot3: 0.3).
+
+**O-08. Standing desireds are evaluated with numbers.**
+Proposed: a task with standing desireds (L8-038) that uses look-ahead gives each outcome a `^numeric-value` and sets
+`^better higher` or `^better lower` on its desireds. The scoring is part of the task's English.
+Why: standing desireds never succeed or fail, so look-ahead has nothing else to compare. look-ahead-bot: 10 per hit
+made, -10 per hit taken, +/-3 for lines of fire, -2 per collision.
+
+**O-09. Look-ahead fits the decision budget of a turn.**
+Proposed: for an agent in an environment that waits a fixed number of decisions for output (TankSoar: 100), the number
+of candidates times the decisions per evaluation stays within that budget; the task's English states it.
+Why: look-ahead-bot uses about 60 (8 candidates x 7). A second turn of look-ahead would not fit without fewer
+candidates.
+
+**O-10. Look-ahead reaches the real state through `^external-top-state`.**
+Proposed: rules in look-ahead states read the real state through `^external-top-state`; this goes with L10-017 as a
+documented rule.
+Why: in an evaluation state `^top-state` is the evaluation state itself; look-ahead-bot's first version read nothing
+from it.
+
+## C. Possible library support
+
+- A standard hook in selection-world for an "other agent's reply" step (O-03, O-05, O-07).
+- Sharing `^perceived true` objects in the look-ahead world (already called for by L7-040; To-do row 63). look-ahead-bot
+  has its own rule that puts the perceived map into the look-ahead world.
