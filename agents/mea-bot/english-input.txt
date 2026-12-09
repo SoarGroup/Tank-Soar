@@ -26,8 +26,11 @@ the first one in this list that does not hold.
 
 What mea-bot remembers
 
-mea-bot remembers, by their x and y, the obstacles and the two chargers once its radar has seen
-them; they never move. It does not remember tanks, missiles or packs of missiles.
+mea-bot keeps a map of the battlefield: one square for every cell, 14 by 14, each joined to the
+squares north, east, south and west of it. At first every square is unknown. The first time its
+radar sees a cell, it records on the map whether the cell is open, an obstacle, the energy charger
+or the health charger; these never change. It does not remember tanks, missiles or packs of
+missiles.
 
 What mea-bot does each turn (its actions and when it chooses them)
 

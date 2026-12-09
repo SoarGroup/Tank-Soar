@@ -61,11 +61,18 @@ are L20). Values marked *(to set)* are for JL to choose.
   elaborations (e.g. "enemy ahead at distance 3", "missile incoming from the left"). Rules test values,
   never radar identifiers (radar cells are rebuilt with new identifiers on every move or turn).
   `^clock` and `^random` are tested only where a rule needs them.
-- **TS-010 The map holds fixed objects only (decision 2).** Obstacles and the two chargers seen by the
-  radar are recorded once at their computed x and y, o-supported, never tied to radar identifiers;
-  they never move, so the map is never revised. Tanks, missiles and missile packs are never
-  recorded. Recording rules are application rules like TS-002 (they fire with any selected task
-  operator on the top state). *(Whether open cells are also recorded: to set.)*
+- **TS-010 The map (decisions 2 and 8; structure accepted by JL, 8 Dec 2026).** The map is a full
+  14 x 14 grid created when the agent starts: `(<world> ^map <m>)`, `(<m> ^cell <c> ...)`, one cell
+  per map square, `(<c> ^x 1-14 ^y 1-14 ^content <k>)` with `<k>` one of unknown, open, obstacle,
+  energy-charger, health-charger. Each cell has fixed neighbour links `^north ^east ^south ^west`
+  (made once, marked static, L7-028); edge cells have no link off the map. A cell's `^content` is
+  set (o-supported) the first time the radar sees it, from unknown to what is there; obstacles and
+  chargers never move and open ground stays open, so a content is never revised. Tanks, missiles and
+  missile packs are never recorded. `(<m> ^energy-charger <c>)` and `(<m> ^health-charger <c>)` point
+  to the chargers' cells once seen. Elaborations give the tank's place: `^cell` (the cell at its x and
+  y) and `^ahead ^behind ^left ^right` (that cell's neighbours turned by its facing, TS-007), so rules
+  name cells by links, not by arithmetic on x and y. Recording rules fire with any selected task
+  operator on the top state, as TS-002. Size: about 1,200 working-memory elements, fixed.
 - **TS-011 Respawn.** On `^resurrect yes` the tank's position, facing and resources have been reset;
   the map stays valid. Incoming and rwaves are not trusted on that turn, because the environment
   swaps forward and backward on its first input after a respawn (a defect to be fixed in
