@@ -67,3 +67,7 @@ Summary:
 Measured with the clock: from 20:06:57 (the start of the work on mea-bot2) to 20:18:47 EST on 8 December 2026,
 when the evaluation series was complete, about 12 minutes. That covers the English, the rules, the fixes from the
 test games and the 90 evaluation games. The README and the To-do updates came after.
+
+## Converted 9 December 2026
+
+Converted to World-Conventions L7-045 to L7-048 (input interpretation, the view, `^self`): see `../CONVERSION-2026-12-09.md` and `../common/tank-world.soar`. The rule counts and results above are from before the conversion.

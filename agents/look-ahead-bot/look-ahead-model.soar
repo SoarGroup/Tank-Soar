@@ -1,98 +1,92 @@
-## look-ahead-model.soar -- look-ahead-bot: look-ahead in a fight, with the opponent modelled by the bot's own rules.
+## look-ahead-model.soar -- look-ahead-bot: look-ahead in a fight, with the other tank modelled by the bot's own rules.
+## Converted 9 December 2026 to World-Conventions L7-045 to L7-048 and L22-001 to L22-004 (multi-agent).
 ##
-## In a fight (the radar shows the enemy tank), the tank's normal proposals are rejected and every primitive action is
+## In a fight (the radar shows the enemy tank) the tank's normal proposals are rejected and every primitive action is
 ## proposed without preferences (combat candidates). They tie, and the library's look-ahead (selection-world) evaluates
-## each one in a copy of the world:
-##   1. the candidate is applied to the tank's copy (internal application, L10-007);
-##   2. the opponent replies: an operator-no-change substate takes the opponent's point of view (its senses are made from
-##      the world model) and the bot's own rules (look-ahead-bot-rules.soar) choose its action, which is applied to the
-##      opponent's copy;
-##   3. the outcome is scored as a numeric value (higher is better, ^better higher on the desireds): hits made and taken,
-##      whether the enemy is in the tank's line of fire, and whether the tank is in the enemy's.
-## The real state's senses are the input-link; the opponent's are elaborated here. Every bot rule reads ^senses.
+## each one in a copy of the world. The two tanks act at the same time (L22-004):
+##   1. the candidate is recorded as the tank's pending action (it is not applied yet);
+##   2. other-agent-action: a substate models the enemy (L22-002): ^agent-model true, ^self the enemy, ^other the tank
+##      (L22-001), its own desireds and memory. Its egocentric view comes from the shared view rules
+##      (../common/tank-world.soar, L7-045) on the world as it was before either action, and the bot's own rules choose
+##      its action, recorded as the enemy's pending action;
+##   3. resolve-moves applies both actions' moves and turns together (both entering one cell, or swapping cells, is a
+##      collision); resolve-fire then applies both missiles (a missile hits whatever is in the shooter's line up to the
+##      first obstacle);
+##   4. the outcome is scored (^numeric-value, ^better higher, L14-076): 10 per hit made, -10 per hit taken, +3 if the
+##      enemy is in the tank's line of fire, -3 if the tank is in the enemy's, -2 per collision.
+## What the tank cannot sense about the enemy is assumed and marked (L7-048): its facing (toward the tank, along the
+## longer offset), 5 missiles, 1000 health, 600 energy, shields off, radar on with range 10, not on a charger.
 ##
-## Model simplifications (english-input.txt, "Look-ahead"): one ply (the tank's action, then the opponent's reply); a
-## missile hits at once anything in the shooter's line up to the first obstacle; the enemy's facing, missiles and energy
-## are not sensed and are assumed (facing the tank, 5 missiles, 600 energy); the opponent hears no sound and sees no
-## incoming missiles.
+## Interim rules (until the library has them, Soar - To-do row 73): the copy of the world's ^self in look-ahead
+## (tank-world.soar), indifference and the default action in a model (L22-003); ^real false comes from the evaluation
+## state above the model.
 
 ## ---- the real state ----
 
-## The senses of the real state are the input-link.
-sp {look-ahead-bot*elaborate*senses*input-link
-   (state <s> ^name look-ahead-bot ^superstate nil ^io.input-link <il>)
--->
-   (<s> ^senses <il>)
-}
-
-## Look-ahead counts tie impasses as its steps (the opponent's reply is not a step).
+## Look-ahead counts tie impasses as its steps.
 sp {look-ahead-bot*elaborate*flags*look-ahead
    (state <s> ^name look-ahead-bot ^superstate nil ^flag-override <f>)
 -->
    (<f> ^iterative-step tie-impasse ^init-evaluation-depth one)
 }
 
-## The world's tanks (World-Conventions L7-029: ^objects.tank, ^type tank; the library makes ^objects): the tank
-## itself, from its senses.
-sp {look-ahead-bot*elaborate*world*tank*me
-   (state <s> ^name look-ahead-bot ^superstate nil ^combat true ^world.objects <objs> ^senses <il>)
-   (<il> ^x <x> ^y <y> ^direction <d> ^missiles <m> ^radar-status <r>)
--->
-   (<objs> ^tank <t>)
-   (<t> ^type tank ^object-handle me ^x <x> ^y <y> ^direction <d> ^missiles <m> ^radar <r> ^hits 0 ^collisions 0)
-}
-
-## The enemy, from the radar: its cell; its facing assumed toward the tank (along the longer of the two offsets).
+## The enemy's facing, assumed toward the tank along the longer of the two offsets (L7-048).
 sp {look-ahead-bot*elaborate*enemy-offset
-   (state <s> ^name look-ahead-bot ^superstate nil ^seen <sn> ^senses <il>)
-   (<sn> ^kind tank ^cell <c>)
-   (<c> ^x <ex> ^y <ey>)
-   (<il> ^x <x> ^y <y>)
+   (state <s> ^name look-ahead-bot ^superstate nil ^world <w>)
+   (<w> ^self <me> ^objects.tank <t>)
+   (<me> ^x <x> ^y <y>)
+   (<t> ^x <ex> ^y <ey>)
 -->
-   (<s> ^enemy-offset <o>)
-   (<o> ^cell <c> ^dx (- <ex> <x>) ^dy (- <ey> <y>) ^adx (abs (- <ex> <x>)) ^ady (abs (- <ey> <y>)))
+   (<t> ^dx (- <ex> <x>) ^dy (- <ey> <y>) ^adx (abs (- <ex> <x>)) ^ady (abs (- <ey> <y>)))
 }
 
 sp {look-ahead-bot*elaborate*enemy-facing*west
-   (state <s> ^name look-ahead-bot ^superstate nil ^enemy-offset <o>)
-   (<o> ^adx <ax> ^ady <= <ax> ^dx > 0)
+   (state <s> ^name look-ahead-bot ^superstate nil ^world.objects.tank <t>)
+   (<t> ^adx <ax> ^ady <= <ax> ^dx > 0)
 -->
-   (<o> ^assumed-facing west)
+   (<t> ^direction west)
 }
 
 sp {look-ahead-bot*elaborate*enemy-facing*east
-   (state <s> ^name look-ahead-bot ^superstate nil ^enemy-offset <o>)
-   (<o> ^adx <ax> ^ady <= <ax> ^dx < 0)
+   (state <s> ^name look-ahead-bot ^superstate nil ^world.objects.tank <t>)
+   (<t> ^adx <ax> ^ady <= <ax> ^dx < 0)
 -->
-   (<o> ^assumed-facing east)
+   (<t> ^direction east)
 }
 
 sp {look-ahead-bot*elaborate*enemy-facing*north
-   (state <s> ^name look-ahead-bot ^superstate nil ^enemy-offset <o>)
-   (<o> ^ady <ay> ^adx < <ay> ^dy > 0)
+   (state <s> ^name look-ahead-bot ^superstate nil ^world.objects.tank <t>)
+   (<t> ^ady <ay> ^adx < <ay> ^dy > 0)
 -->
-   (<o> ^assumed-facing north)
+   (<t> ^direction north)
 }
 
 sp {look-ahead-bot*elaborate*enemy-facing*south
-   (state <s> ^name look-ahead-bot ^superstate nil ^enemy-offset <o>)
-   (<o> ^ady <ay> ^adx < <ay> ^dy < 0)
+   (state <s> ^name look-ahead-bot ^superstate nil ^world.objects.tank <t>)
+   (<t> ^ady <ay> ^adx < <ay> ^dy < 0)
 -->
-   (<o> ^assumed-facing south)
+   (<t> ^direction south)
 }
 
-sp {look-ahead-bot*elaborate*world*tank*enemy
-   (state <s> ^name look-ahead-bot ^superstate nil ^combat true ^world.objects <objs> ^enemy-offset <o>)
-   (<o> ^cell <c> ^assumed-facing <d>)
-   (<c> ^x <x> ^y <y>)
+## The other assumed values, each marked (L7-048).
+sp {look-ahead-bot*elaborate*enemy-assumed
+   (state <s> ^name look-ahead-bot ^superstate nil ^world.objects.tank <t>)
 -->
-   (<objs> ^tank <t>)
-   (<t> ^type tank ^object-handle enemy ^x <x> ^y <y> ^direction <d> ^missiles 5 ^radar on ^hits 0 ^collisions 0)
+   (<t> ^missiles 5 ^health 1000 ^energy 600 ^shields off ^radar on ^radar-setting 10 ^energy-charger no
+        ^health-charger no ^hits 0 ^collisions 0
+        ^assumed direction missiles health energy shields radar radar-setting energy-charger health-charger)
+}
+
+## The tank's own score counts (for look-ahead).
+sp {look-ahead-bot*elaborate*self-counts
+   (state <s> ^name look-ahead-bot ^superstate nil ^world.self <me>)
+-->
+   (<me> ^hits 0 ^collisions 0)
 }
 
 ## A fight: the radar shows the enemy tank (its cell is known).
 sp {look-ahead-bot*elaborate*combat
-   (state <s> ^name look-ahead-bot ^superstate nil ^seen <sn>)
+   (state <s> ^name look-ahead-bot ^superstate nil ^seen <sn> ^world.objects.tank)
    (<sn> ^kind tank)
 -->
    (<s> ^combat true)
@@ -100,8 +94,8 @@ sp {look-ahead-bot*elaborate*combat
 
 ## Combat candidates: every primitive action, with no preferences, so that they tie and are evaluated by look-ahead.
 sp {look-ahead-bot*propose*combat*move
-   (state <s> ^name look-ahead-bot ^superstate nil ^combat true ^senses <il>)
-   (<il> ^clock <clk> ^blocked.{ << forward backward left right >> <rel> } no)
+   (state <s> ^name look-ahead-bot ^superstate nil ^combat true ^view <v>)
+   (<v> ^clock <clk> ^blocked.{ << forward backward left right >> <rel> } no)
 -->
    (<s> ^operator <o> +)
    (<o> ^name combat-action ^combat-candidate true ^task-operator true ^action-handle move ^argument1 <rel>
@@ -109,7 +103,7 @@ sp {look-ahead-bot*propose*combat*move
 }
 
 sp {look-ahead-bot*propose*combat*rotate
-   (state <s> ^name look-ahead-bot ^superstate nil ^combat true ^senses.clock <clk>)
+   (state <s> ^name look-ahead-bot ^superstate nil ^combat true ^view.clock <clk>)
 -->
    (<s> ^operator <o1> +, <o2> +)
    (<o1> ^name combat-action ^combat-candidate true ^task-operator true ^action-handle rotate ^argument1 left
@@ -119,8 +113,8 @@ sp {look-ahead-bot*propose*combat*rotate
 }
 
 sp {look-ahead-bot*propose*combat*fire
-   (state <s> ^name look-ahead-bot ^superstate nil ^combat true ^senses <il>)
-   (<il> ^clock <clk> ^missiles > 0)
+   (state <s> ^name look-ahead-bot ^superstate nil ^combat true ^view <v>)
+   (<v> ^clock <clk> ^missiles > 0)
 -->
    (<s> ^operator <o> +)
    (<o> ^name combat-action ^combat-candidate true ^task-operator true ^action-handle fire ^argument1 missile
@@ -128,7 +122,7 @@ sp {look-ahead-bot*propose*combat*fire
 }
 
 sp {look-ahead-bot*propose*combat*wait
-   (state <s> ^name look-ahead-bot ^superstate nil ^combat true ^senses.clock <clk>)
+   (state <s> ^name look-ahead-bot ^superstate nil ^combat true ^view.clock <clk>)
 -->
    (<s> ^operator <o> +)
    (<o> ^name combat-action ^combat-candidate true ^task-operator true ^action-handle move ^argument1 none
@@ -143,7 +137,7 @@ sp {look-ahead-bot*reject*non-combat
    (<s> ^operator <o> -)
 }
 
-## ---- look-ahead states: the world copy and the two points of view ----
+## ---- look-ahead: the evaluation state ----
 
 ## The map is shared with the look-ahead world (L7-040: a perceived map is not copied).
 sp {look-ahead-bot*elaborate*look-ahead*map
@@ -153,144 +147,46 @@ sp {look-ahead-bot*elaborate*look-ahead*map
    (<w> ^map <m>)
 }
 
-## The evaluation state: the tank is itself, the enemy the other.
+## The evaluation state's point of view: the copy of the world's ^self (L7-046; the real-state rule in tank-world.soar
+## covers real states only), and the copy of the enemy as ^other.
 sp {look-ahead-bot*elaborate*look-ahead*self
-   (state <s> ^real false -^opponent-model ^world.objects.tank <t> <t2>)
-   (<t> ^object-handle me)
-   (<t2> ^object-handle enemy)
+   (state <s> ^real false -^agent-model true ^world.self <me>)
 -->
-   (<s> ^self-tank <t> ^other-tank <t2>)
+   (<s> ^self <me>)
 }
 
-## Lines of fire (and radar): the cells ahead of each tank up to the first obstacle, with their distance.
-sp {look-ahead-bot*elaborate*ray*first
-   (state <s> ^real false ^world <w> ^external-top-state.directions.facing <f>)
-  -(<s> ^superstate.world <w>)
-   (<w> ^objects.tank <t> ^map.cell <c>)
-   (<t> ^x <x> ^y <y> ^direction <d>)
-   (<c> ^x <x> ^y <y>)
-   (<f> ^name <d> ^forward <abs>)
-   (<c> ^<abs> <n>)
-   (<n> -^content obstacle)
+sp {look-ahead-bot*elaborate*look-ahead*other
+   (state <s> ^real false -^agent-model true ^world.objects.tank <t>)
 -->
-   (<w> ^ray <r>)
-   (<r> ^tank <t> ^cell <n> ^distance 1 ^facing <f>)
+   (<s> ^other <t>)
 }
 
-sp {look-ahead-bot*elaborate*ray*next
-   (state <s> ^real false ^world <w>)
-  -(<s> ^superstate.world <w>)
-   (<w> ^ray <r>)
-   (<r> ^tank <t> ^cell <c> ^distance { <d> < 13 } ^facing <f>)
-   (<f> ^forward <abs>)
-   (<c> ^<abs> <n>)
-   (<n> -^content obstacle)
+## 1. Internal application (L10-007): an action is recorded as the pending action of the state's ^self; both tanks'
+## actions are applied together by resolve-moves and resolve-fire.
+sp {look-ahead-bot*apply*internal*pending
+   (state <s> ^internal-actions true ^operator <o> ^self <t> ^world <w>)
+   (<o> ^task-operator true ^action-handle <h> ^argument1 <a> ^pre-conditions-satisfied true)
 -->
-   (<w> ^ray <r2>)
-   (<r2> ^tank <t> ^cell <n> ^distance (+ <d> 1) ^facing <f>)
+   (<w> ^pending <p>)
+   (<p> ^tank <t> ^action-handle <h> ^argument1 <a>)
 }
 
-## A tank in the line of fire of another.
-sp {look-ahead-bot*elaborate*in-line
-   (state <s> ^real false ^world <w>)
-  -(<s> ^superstate.world <w>)
-   (<w> ^ray <r> ^objects.tank <t2>)
-   (<r> ^tank { <> <t2> <t> } ^cell <c> ^distance <d>)
-   (<c> ^x <x> ^y <y>)
-   (<t2> ^x <x> ^y <y>)
+## 2. The other tank's action, from a model of it (L22-002); required, so that nothing in the evaluation state
+## competes with it.
+sp {look-ahead-bot*propose*other-agent-action
+   (state <s> ^real false -^agent-model true ^self <me> ^other <t> ^world <w>)
+   (<w> ^pending.tank <me>)
+  -(<w> ^pending.tank <t>)
 -->
-   (<w> ^in-line <il>)
-   (<il> ^shooter <t> ^target <t2> ^distance <d>)
+   (<s> ^operator <o> !)
+   (<o> ^name other-agent-action)
 }
 
-## ---- internal application of the actions (L10-007), to the tank of the state's point of view ----
-
-sp {look-ahead-bot*apply*internal*move
-   (state <s> ^internal-actions true ^operator <o> ^self-tank <t> ^other-tank <ot> ^world.map.cell <c>
-              ^external-top-state.directions.facing <f>)
-   (<o> ^task-operator true ^action-handle move ^argument1 { <> none <rel> } ^pre-conditions-satisfied true)
-   (<t> ^x <x> ^y <y> ^direction <d>)
-   (<c> ^x <x> ^y <y>)
-   (<f> ^name <d> ^<rel> <abs>)
-   (<c> ^<abs> <n>)
-   (<n> -^content obstacle ^x <nx> ^y <ny>)
-  -(<ot> ^x <nx> ^y <ny>)
--->
-   (<t> ^x <x> - <nx> ^y <y> - <ny>)
-}
-
-sp {look-ahead-bot*apply*internal*move*collision
-   (state <s> ^internal-actions true ^operator <o> ^self-tank <t> ^other-tank <ot> ^world.map.cell <c>
-              ^external-top-state.directions.facing <f>)
-   (<o> ^task-operator true ^action-handle move ^argument1 { <> none <rel> } ^pre-conditions-satisfied true)
-   (<t> ^x <x> ^y <y> ^direction <d> ^collisions <k>)
-   (<c> ^x <x> ^y <y>)
-   (<f> ^name <d> ^<rel> <abs>)
-   (<c> ^<abs> <n>)
-   (<n> ^x <nx> ^y <ny>)
-   (<ot> ^x <nx> ^y <ny>)
--->
-   (<t> ^collisions <k> - (+ <k> 1))
-}
-
-sp {look-ahead-bot*apply*internal*rotate
-   (state <s> ^internal-actions true ^operator <o> ^self-tank <t> ^external-top-state.directions.facing <f>)
-   (<o> ^task-operator true ^action-handle rotate ^argument1 <side> ^pre-conditions-satisfied true)
-   (<t> ^direction <d>)
-   (<f> ^name <d> ^<side> <nd>)
--->
-   (<t> ^direction <d> - <nd>)
-}
-
-sp {look-ahead-bot*apply*internal*fire
-   (state <s> ^internal-actions true ^operator <o> ^self-tank <t>)
-   (<o> ^task-operator true ^action-handle fire ^pre-conditions-satisfied true)
-   (<t> ^missiles { > 0 <m> })
--->
-   (<t> ^missiles <m> - (- <m> 1))
-}
-
-sp {look-ahead-bot*apply*internal*fire*hit
-   (state <s> ^internal-actions true ^operator <o> ^self-tank <t> ^other-tank <ot> ^world.in-line <il>)
-   (<o> ^task-operator true ^action-handle fire ^pre-conditions-satisfied true)
-   (<t> ^missiles > 0)
-   (<il> ^shooter <t> ^target <ot>)
-   (<ot> ^hits <h>)
--->
-   (<ot> ^hits <h> - (+ <h> 1))
-}
-
-## Whose move it was.
-sp {look-ahead-bot*apply*internal*my-move
-   (state <s> ^internal-actions true ^operator <o> ^self-tank <t> ^world <w> -^opponent-model)
-   (<o> ^task-operator true ^pre-conditions-satisfied true)
--->
-   (<w> ^my-move-done true)
-}
-
-sp {look-ahead-bot*apply*internal*opponent-move
-   (state <s> ^internal-actions true ^operator <o> ^opponent-model true ^world <w>)
-   (<o> ^task-operator true ^pre-conditions-satisfied true)
--->
-   (<w> ^opponent-move-done true)
-}
-
-## ---- the opponent's reply ----
-
-sp {look-ahead-bot*propose*opponent-reply
-   (state <s> ^real false -^opponent-model ^self-tank <t> ^world <w>)
-   (<w> ^my-move-done true -^opponent-move-done true)
--->
-   (<s> ^operator <o> + >)
-   (<o> ^name opponent-reply)
-}
-
-## The opponent's point of view: a substate named like the bot, so that the bot's rules decide for the opponent.
-sp {look-ahead-bot*elaborate*opponent-model
+sp {look-ahead-bot*elaborate*agent-model
    (state <s> ^superstate <ss>)
-   (<ss> ^operator.name opponent-reply ^world <w> ^self-tank <me> ^other-tank <en> ^external-top-state.directions <dt>)
+   (<ss> ^operator.name other-agent-action ^world <w> ^self <me> ^other <t> ^external-top-state.directions <dt>)
 -->
-   (<s> ^name look-ahead-bot ^opponent-model true ^world <w> ^self-tank <en> ^other-tank <me> ^directions <dt>
+   (<s> ^name look-ahead-bot ^agent-model true ^world <w> ^self <t> ^other <me> ^directions <dt>
         ^desireds <ds> ^enemy-memory <em>)
    (<em> ^direction none ^expires -1 ^updated -1)
    (<ds> ^standing true ^desired-count 6 ^desired <d1> <d2> <d3> <d4> <d5> <d6>)
@@ -302,181 +198,216 @@ sp {look-ahead-bot*elaborate*opponent-model
    (<d6> ^name enemy-destroyed ^priority 6)
 }
 
-## The opponent chooses at random among its best proposals: no ties, so no look-ahead inside the model.
-sp {look-ahead-bot*compare*opponent-model*indifferent
-   (state <s> ^opponent-model true ^operator <o> +)
+## In a model every proposal is indifferent (L22-003, interim): it chooses at random among its best and never ties.
+sp {look-ahead-bot*compare*agent-model*indifferent
+   (state <s> ^agent-model true ^operator <o> +)
 -->
    (<s> ^operator <o> =)
 }
 
-## The opponent waits when nothing better is proposed (the bot's own wait is proposed only in the real state).
-sp {look-ahead-bot*propose*opponent-model*wait
-   (state <s> ^opponent-model true ^senses.clock <clk>)
+## The other tank's default action (L22-003): when nothing else applies, the other tank waits.
+sp {look-ahead-bot*propose*agent-model*wait
+   (state <s> ^agent-model true ^view.clock <clk>)
 -->
    (<s> ^operator <o> + <)
    (<o> ^name wait-turn ^task-operator true ^action-handle move ^argument1 none ^argument-count 1
         ^pre-conditions-satisfied true ^clock <clk>)
 }
 
-## The opponent's senses, from the world model.
-sp {look-ahead-bot*elaborate*opponent-senses
-   (state <s> ^opponent-model true ^self-tank <t> ^other-tank <ot> ^external-top-state.io.input-link.clock <clk>)
-   (<t> ^x <x> ^y <y> ^direction <d> ^missiles <m>)
-   (<ot> ^x <ox> ^y <oy>)
+## 3. Both actions applied together.
+sp {look-ahead-bot*propose*resolve-moves
+   (state <s> ^real false -^agent-model true ^self <me> ^other <t> ^world <w>)
+   (<w> ^pending.tank <me> ^pending.tank <t> -^moves-resolved true)
 -->
-   (<s> ^senses <se>)
-   (<se> ^clock <clk> ^x <x> ^y <y> ^direction <d> ^missiles <m> ^health 1000 ^energy 600
-         ^shield-status off ^radar-status on ^radar-setting 10 ^energyrecharger no ^healthrecharger no
-         ^sound silent ^blocked <b> ^incoming <i> ^rwaves <rw> ^radar <r>
-         ^smell <sm>)
-   (<i> ^forward no ^backward no ^left no ^right no)
-   (<sm> ^color red ^distance (+ (abs (- <ox> <x>)) (abs (- <oy> <y>))))
+   (<s> ^operator <o> !)
+   (<o> ^name resolve-moves)
 }
 
-## Blocked: no cell that way, an obstacle, or the other tank (^blocked-way); otherwise open.
-sp {look-ahead-bot*elaborate*opponent-senses*blocked*edge
-   (state <s> ^opponent-model true ^self-tank <t> ^world.map.cell <c> ^directions.facing <f>)
+## Where each move would take its tank: the neighbouring cell that way, unless it is an obstacle or off the map.
+sp {look-ahead-bot*elaborate*destination
+   (state <s> ^real false -^agent-model true ^world <w> ^external-top-state.directions.facing <f>)
+   (<w> ^pending <p> ^map.cell <c>)
+   (<p> ^tank <t> ^action-handle move ^argument1 { <> none <rel> })
    (<t> ^x <x> ^y <y> ^direction <d>)
    (<c> ^x <x> ^y <y>)
-   (<f> ^name <d> ^{ << forward backward left right >> <rel> } <abs>)
-  -(<c> ^<abs>)
--->
-   (<s> ^blocked-way <rel>)
-}
-
-sp {look-ahead-bot*elaborate*opponent-senses*blocked*obstacle
-   (state <s> ^opponent-model true ^self-tank <t> ^world.map.cell <c> ^directions.facing <f>)
-   (<t> ^x <x> ^y <y> ^direction <d>)
-   (<c> ^x <x> ^y <y>)
-   (<f> ^name <d> ^{ << forward backward left right >> <rel> } <abs>)
-   (<c> ^<abs>.content obstacle)
--->
-   (<s> ^blocked-way <rel>)
-}
-
-sp {look-ahead-bot*elaborate*opponent-senses*blocked*tank
-   (state <s> ^opponent-model true ^self-tank <t> ^other-tank <ot> ^world.map.cell <c> ^directions.facing <f>)
-   (<t> ^x <x> ^y <y> ^direction <d>)
-   (<c> ^x <x> ^y <y>)
-   (<f> ^name <d> ^{ << forward backward left right >> <rel> } <abs>)
+   (<f> ^name <d> ^<rel> <abs>)
    (<c> ^<abs> <n>)
-   (<n> ^x <nx> ^y <ny>)
-   (<ot> ^x <nx> ^y <ny>)
+   (<n> -^content obstacle ^x <nx> ^y <ny>)
 -->
-   (<s> ^blocked-way <rel>)
+   (<p> ^dest-x <nx> ^dest-y <ny>)
 }
 
-sp {look-ahead-bot*elaborate*opponent-senses*blocked*yes
-   (state <s> ^opponent-model true ^senses.blocked <b> ^blocked-way <rel>)
+## A move is stopped when the other tank ends in that cell (it stays, or moves there), or when the two swap cells.
+sp {look-ahead-bot*elaborate*destination*clash*stay
+   (state <s> ^real false -^agent-model true ^world <w>)
+   (<w> ^pending <p> ^pending { <> <p> <p2> })
+   (<p> ^dest-x <x> ^dest-y <y>)
+   (<p2> ^tank <t2> -^dest-x)
+   (<t2> ^x <x> ^y <y>)
 -->
-   (<b> ^<rel> yes)
+   (<p> ^clash true)
 }
 
-sp {look-ahead-bot*elaborate*opponent-senses*blocked*no
-   (state <s> ^opponent-model true ^senses.blocked <b> ^directions.facing.{ << forward backward left right >> <rel> })
-  -(<s> ^blocked-way <rel>)
+sp {look-ahead-bot*elaborate*destination*clash*same
+   (state <s> ^real false -^agent-model true ^world <w>)
+   (<w> ^pending <p> ^pending { <> <p> <p2> })
+   (<p> ^dest-x <x> ^dest-y <y>)
+   (<p2> ^dest-x <x> ^dest-y <y>)
 -->
-   (<b> ^<rel> no)
+   (<p> ^clash true)
 }
 
-## Radar waves: the other tank's radar is on and the tank is in its line; they come from the side the other tank is on.
-sp {look-ahead-bot*elaborate*opponent-senses*rwaves-from
-   (state <s> ^opponent-model true ^self-tank <t> ^other-tank <ot> ^world.in-line <il> ^directions.facing <f>)
-   (<il> ^shooter <ot> ^target <t>)
-   (<ot> ^radar on ^direction <od>)
-   (<f> ^name <od> ^backward <toward>)
+sp {look-ahead-bot*elaborate*destination*clash*swap
+   (state <s> ^real false -^agent-model true ^world <w>)
+   (<w> ^pending <p> ^pending { <> <p> <p2> })
+   (<p> ^tank <t> ^dest-x <x2> ^dest-y <y2>)
+   (<p2> ^tank <t2> ^dest-x <x> ^dest-y <y>)
+   (<t> ^x <x> ^y <y>)
+   (<t2> ^x <x2> ^y <y2>)
+-->
+   (<p> ^clash true)
+}
+
+sp {look-ahead-bot*apply*resolve-moves*move
+   (state <s> ^operator.name resolve-moves ^world.pending <p>)
+   (<p> ^tank <t> ^dest-x <nx> ^dest-y <ny> -^clash true)
+   (<t> ^x <x> ^y <y>)
+-->
+   (<t> ^x <x> - <nx> ^y <y> - <ny>)
+}
+
+sp {look-ahead-bot*apply*resolve-moves*collision
+   (state <s> ^operator.name resolve-moves ^world.pending <p>)
+   (<p> ^tank <t> ^clash true)
+   (<t> ^collisions <k>)
+-->
+   (<t> ^collisions <k> - (+ <k> 1))
+}
+
+sp {look-ahead-bot*apply*resolve-moves*rotate
+   (state <s> ^operator.name resolve-moves ^world.pending <p> ^external-top-state.directions.facing <f>)
+   (<p> ^tank <t> ^action-handle rotate ^argument1 <side>)
    (<t> ^direction <d>)
-   (<f2> ^name <d> ^{ << forward backward left right >> <rel> } <toward>)
-   (<s> ^directions.facing <f2>)
+   (<f> ^name <d> ^<side> <nd>)
 -->
-   (<s> ^rwaves-from <rel>)
+   (<t> ^direction <d> - <nd>)
 }
 
-sp {look-ahead-bot*elaborate*opponent-senses*rwaves*yes
-   (state <s> ^opponent-model true ^senses.rwaves <rw> ^rwaves-from <rel>)
+sp {look-ahead-bot*apply*resolve-moves*done
+   (state <s> ^operator.name resolve-moves ^world <w>)
 -->
-   (<rw> ^<rel> yes)
+   (<w> ^moves-resolved true)
 }
 
-sp {look-ahead-bot*elaborate*opponent-senses*rwaves*no
-   (state <s> ^opponent-model true ^senses.rwaves <rw> ^directions.facing.{ << forward backward left right >> <rel> })
-  -(<s> ^rwaves-from <rel>)
--->
-   (<rw> ^<rel> no)
-}
-
-## The radar: the other tank in the line ahead (center), or beside a cell of that line or of the tank's own cell.
-sp {look-ahead-bot*elaborate*opponent-senses*radar*center
-   (state <s> ^opponent-model true ^self-tank <t> ^other-tank <ot> ^world.in-line <il> ^senses.radar <r>)
-   (<il> ^shooter <t> ^target <ot> ^distance <d>)
--->
-   (<r> ^tank <it>)
-   (<it> ^distance <d> ^position center ^color red)
-}
-
-sp {look-ahead-bot*elaborate*opponent-senses*radar*side
-   (state <s> ^opponent-model true ^self-tank <t> ^other-tank <ot> ^world.ray <ry> ^senses.radar <r>)
-   (<ry> ^tank <t> ^cell <c> ^distance <d> ^facing <f>)
-   (<f> ^{ << left right >> <side> } <abs>)
+## Lines of fire after the moves: the cells ahead of each tank up to the first obstacle.
+sp {look-ahead-bot*elaborate*ray*first
+   (state <s> ^real false -^agent-model true ^world <w> ^external-top-state.directions.facing <f>)
+   (<w> ^moves-resolved true ^pending.tank <t> ^map.cell <c>)
+   (<t> ^x <x> ^y <y> ^direction <d>)
+   (<c> ^x <x> ^y <y>)
+   (<f> ^name <d> ^forward <abs>)
    (<c> ^<abs> <n>)
-   (<n> ^x <x> ^y <y>)
-   (<ot> ^x <x> ^y <y>)
+   (<n> -^content obstacle)
 -->
-   (<r> ^tank <it>)
-   (<it> ^distance <d> ^position <side> ^color red)
+   (<w> ^ray <r>)
+   (<r> ^tank <t> ^cell <n> ^distance 1 ^ahead <abs>)
 }
 
-sp {look-ahead-bot*elaborate*opponent-senses*radar*beside
-   (state <s> ^opponent-model true ^self-tank <t> ^other-tank <ot> ^world.map.cell <c> ^directions.facing <f>
-              ^senses.radar <r>)
-   (<t> ^x <tx> ^y <ty> ^direction <d>)
-   (<c> ^x <tx> ^y <ty>)
-   (<f> ^name <d> ^{ << left right >> <side> } <abs>)
+sp {look-ahead-bot*elaborate*ray*next
+   (state <s> ^real false -^agent-model true ^world <w>)
+   (<w> ^ray <r>)
+   (<r> ^tank <t> ^cell <c> ^distance { <d> < 13 } ^ahead <abs>)
    (<c> ^<abs> <n>)
-   (<n> ^x <x> ^y <y>)
-   (<ot> ^x <x> ^y <y>)
+   (<n> -^content obstacle)
 -->
-   (<r> ^tank <it>)
-   (<it> ^distance 0 ^position <side> ^color red)
+   (<w> ^ray <r2>)
+   (<r2> ^tank <t> ^cell <n> ^distance (+ <d> 1) ^ahead <abs>)
 }
 
-## ---- the value of an outcome (higher is better) ----
+sp {look-ahead-bot*elaborate*in-line
+   (state <s> ^real false -^agent-model true ^world <w>)
+   (<w> ^ray <r> ^pending.tank <t2>)
+   (<r> ^tank { <> <t2> <t> } ^cell <c>)
+   (<c> ^x <x> ^y <y>)
+   (<t2> ^x <x> ^y <y>)
+-->
+   (<w> ^in-line <il>)
+   (<il> ^shooter <t> ^target <t2>)
+}
 
+sp {look-ahead-bot*propose*resolve-fire
+   (state <s> ^real false -^agent-model true ^world <w>)
+   (<w> ^moves-resolved true -^fire-resolved true)
+-->
+   (<s> ^operator <o> !)
+   (<o> ^name resolve-fire)
+}
+
+sp {look-ahead-bot*apply*resolve-fire*hit
+   (state <s> ^operator.name resolve-fire ^world <w>)
+   (<w> ^pending <p> ^in-line <il>)
+   (<p> ^tank <t> ^action-handle fire)
+   (<t> ^missiles > 0)
+   (<il> ^shooter <t> ^target <t2>)
+   (<t2> ^hits <h>)
+-->
+   (<t2> ^hits <h> - (+ <h> 1))
+}
+
+sp {look-ahead-bot*apply*resolve-fire*missile
+   (state <s> ^operator.name resolve-fire ^world.pending <p>)
+   (<p> ^tank <t> ^action-handle fire)
+   (<t> ^missiles { > 0 <m> })
+-->
+   (<t> ^missiles <m> - (- <m> 1))
+}
+
+sp {look-ahead-bot*apply*resolve-fire*done
+   (state <s> ^operator.name resolve-fire ^world <w>)
+-->
+   (<w> ^fire-resolved true)
+}
+
+## 4. The value of the outcome (higher is better; L14-076).
 sp {look-ahead-bot*elaborate*value*can-shoot
-   (state <s> ^real false -^opponent-model ^self-tank <t> ^other-tank <ot> ^world.in-line <il>)
-   (<il> ^shooter <t> ^target <ot>)
+   (state <s> ^real false -^agent-model true ^self <me> ^other <t> ^world <w>)
+   (<w> ^fire-resolved true ^in-line <il>)
+   (<il> ^shooter <me> ^target <t>)
 -->
    (<s> ^can-shoot 3)
 }
 
 sp {look-ahead-bot*elaborate*value*can-shoot*no
-   (state <s> ^real false -^opponent-model ^self-tank <t> ^other-tank <ot> ^world <w>)
+   (state <s> ^real false -^agent-model true ^self <me> ^other <t> ^world <w>)
+   (<w> ^fire-resolved true)
   -{(<w> ^in-line <il>)
-    (<il> ^shooter <t> ^target <ot>)}
+    (<il> ^shooter <me> ^target <t>)}
 -->
    (<s> ^can-shoot 0)
 }
 
 sp {look-ahead-bot*elaborate*value*exposed
-   (state <s> ^real false -^opponent-model ^self-tank <t> ^other-tank <ot> ^world.in-line <il>)
-   (<il> ^shooter <ot> ^target <t>)
+   (state <s> ^real false -^agent-model true ^self <me> ^other <t> ^world <w>)
+   (<w> ^fire-resolved true ^in-line <il>)
+   (<il> ^shooter <t> ^target <me>)
 -->
    (<s> ^exposed 3)
 }
 
 sp {look-ahead-bot*elaborate*value*exposed*no
-   (state <s> ^real false -^opponent-model ^self-tank <t> ^other-tank <ot> ^world <w>)
+   (state <s> ^real false -^agent-model true ^self <me> ^other <t> ^world <w>)
+   (<w> ^fire-resolved true)
   -{(<w> ^in-line <il>)
-    (<il> ^shooter <ot> ^target <t>)}
+    (<il> ^shooter <t> ^target <me>)}
 -->
    (<s> ^exposed 0)
 }
 
 sp {look-ahead-bot*elaborate*numeric-value
-   (state <s> ^real false -^opponent-model ^self-tank <t> ^other-tank <ot> ^world <w> ^can-shoot <cs> ^exposed <ex>)
-   (<w> ^opponent-move-done true)
-   (<t> ^hits <hm> ^collisions <k>)
-   (<ot> ^hits <he>)
+   (state <s> ^real false -^agent-model true ^self <me> ^other <t> ^world.fire-resolved true ^can-shoot <cs>
+              ^exposed <ex>)
+   (<me> ^hits <hm> ^collisions <k>)
+   (<t> ^hits <he>)
 -->
    (<s> ^numeric-value (+ (* 10 (- <he> <hm>)) (- <cs> <ex>) (* -2 <k>)))
 }

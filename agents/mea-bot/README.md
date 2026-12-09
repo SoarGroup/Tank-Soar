@@ -52,3 +52,7 @@ Weaknesses seen in the turn traces, against obscure-bot:
 3. **Unshielded hits.** A missile fired from the next cell hits at once, before the incoming sensor can show it.
 
 An earlier version moved toward a sound, where the English says to turn toward it; it lost more health to collisions. It was corrected to follow the English before these tests.
+
+## Converted 9 December 2026
+
+Converted to World-Conventions L7-045 to L7-048 (input interpretation, the view, `^self`): see `../CONVERSION-2026-12-09.md` and `../common/tank-world.soar`. The rule counts and results above are from before the conversion.

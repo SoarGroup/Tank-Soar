@@ -5,5 +5,6 @@ pushd "../../../Soar-Lean-Agents/Soar/soar-library"
 source soar-library.soar
 popd
 chunk never
+source ../common/tank-world.soar
 source mea-bot-rules.soar
 source map-grid.soar

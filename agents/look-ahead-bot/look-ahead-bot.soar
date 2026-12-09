@@ -8,6 +8,7 @@ popd
 chunk never
 ## Matching hint for the 196 map cells (World-Conventions L7-036, L3-095).
 production optimize-attribute cell 196
+source ../common/tank-world.soar
 source look-ahead-bot-rules.soar
 source map-grid.soar
 source look-ahead-model.soar

@@ -81,3 +81,7 @@ README and the record-keeping came after.
 The three fixes found in testing: the library already gives the world its `^objects` (a second container doubled the
 tanks); in an evaluation state `^top-state` is that state, so the model uses `^external-top-state`; and the opponent
 model needs its own wait, or a model with nothing to do falls into a state no-change loop.
+
+## Converted 9 December 2026
+
+Converted to World-Conventions L7-045 to L7-048 (input interpretation, the view, `^self`) and L22-001 to L22-004 (the model of the other tank, simultaneous moves); the description of the model above is superseded by the header of `look-ahead-model.soar`: see `../CONVERSION-2026-12-09.md` and `../common/tank-world.soar`. The rule counts and results above are from before the conversion.

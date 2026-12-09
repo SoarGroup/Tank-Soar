@@ -94,7 +94,7 @@ sp {mea-bot3*elaborate*environment-output-map
 ## The tank's place: its cell on the map and its facing (from the direction table).
 sp {mea-bot3*elaborate*place
    (state <s> ^name mea-bot3
-              ^io.input-link <il>
+              ^view <il>
               ^world.map <m>
               ^directions.facing <f>)
    (<il> ^x <x> ^y <y> ^direction <dir>)
@@ -145,7 +145,7 @@ sp {mea-bot3*elaborate*radar-line*side
 ## position (left, center, right). The radar's own identifiers are not kept (TS-009).
 sp {mea-bot3*elaborate*seen*center
    (state <s> ^name mea-bot3
-              ^io.input-link.radar <r>
+              ^view.radar <r>
               ^place.line <l>)
    (<r> ^<kind> <item>)
    (<item> ^distance <d> ^position center)
@@ -157,7 +157,7 @@ sp {mea-bot3*elaborate*seen*center
 
 sp {mea-bot3*elaborate*seen*side
    (state <s> ^name mea-bot3
-              ^io.input-link.radar <r>
+              ^view.radar <r>
               ^place.line <l>)
    (<r> ^<kind> <item>)
    (<item> ^distance <d> ^position { << left right >> <side> })
@@ -180,14 +180,14 @@ sp {mea-bot3*elaborate*map*charger
 ## An enemy is near: within 4 cells by smell, or on the radar (MB-005). Smell distance can be the string none (TS-012).
 sp {mea-bot3*elaborate*enemy-near*smell
    (state <s> ^name mea-bot3
-              ^io.input-link.smell.distance { <= 4 })
+              ^view.smell.distance { <= 4 })
 -->
    (<s> ^enemy-near true)
 }
 
 sp {mea-bot3*elaborate*enemy-near*radar
    (state <s> ^name mea-bot3
-              ^io.input-link.radar.tank)
+              ^view.radar.tank)
 -->
    (<s> ^enemy-near true)
 }
@@ -195,7 +195,7 @@ sp {mea-bot3*elaborate*enemy-near*radar
 ## On a charger.
 sp {mea-bot3*elaborate*on-charger
    (state <s> ^name mea-bot3
-              ^io.input-link.<< energyrecharger healthrecharger >> yes)
+              ^view.<< energyrecharger healthrecharger >> yes)
 -->
    (<s> ^on-charger true)
 }
@@ -204,7 +204,7 @@ sp {mea-bot3*elaborate*on-charger
 
 ## 1. No missile is coming toward it.
 sp {mea-bot3*elaborate*desired*no-incoming*achieved
-   (state <s> ^name mea-bot3 ^desireds <ds> ^io.input-link.incoming <in>)
+   (state <s> ^name mea-bot3 ^desireds <ds> ^view.incoming <in>)
    (<ds> ^desired <d>)
    (<d> ^name no-incoming)
    (<in> ^forward no ^backward no ^left no ^right no)
@@ -213,7 +213,7 @@ sp {mea-bot3*elaborate*desired*no-incoming*achieved
 }
 
 sp {mea-bot3*elaborate*desired*no-incoming*unachieved
-   (state <s> ^name mea-bot3 ^desireds <ds> ^io.input-link.incoming.<side> yes)
+   (state <s> ^name mea-bot3 ^desireds <ds> ^view.incoming.<side> yes)
    (<ds> ^desired <d>)
    (<d> ^name no-incoming)
 -->
@@ -222,7 +222,7 @@ sp {mea-bot3*elaborate*desired*no-incoming*unachieved
 
 ## 2. Health at least 500; on the health charger, until it is 1000.
 sp {mea-bot3*elaborate*desired*health*achieved
-   (state <s> ^name mea-bot3 ^desireds <ds> ^io.input-link <il>)
+   (state <s> ^name mea-bot3 ^desireds <ds> ^view <il>)
    (<ds> ^desired <d>)
    (<d> ^name health)
    (<il> ^health >= 500 ^healthrecharger no)
@@ -231,7 +231,7 @@ sp {mea-bot3*elaborate*desired*health*achieved
 }
 
 sp {mea-bot3*elaborate*desired*health*achieved*full
-   (state <s> ^name mea-bot3 ^desireds <ds> ^io.input-link.health >= 1000)
+   (state <s> ^name mea-bot3 ^desireds <ds> ^view.health >= 1000)
    (<ds> ^desired <d>)
    (<d> ^name health)
 -->
@@ -239,7 +239,7 @@ sp {mea-bot3*elaborate*desired*health*achieved*full
 }
 
 sp {mea-bot3*elaborate*desired*health*unachieved*low
-   (state <s> ^name mea-bot3 ^desireds <ds> ^io.input-link.health < 500)
+   (state <s> ^name mea-bot3 ^desireds <ds> ^view.health < 500)
    (<ds> ^desired <d>)
    (<d> ^name health)
 -->
@@ -247,7 +247,7 @@ sp {mea-bot3*elaborate*desired*health*unachieved*low
 }
 
 sp {mea-bot3*elaborate*desired*health*unachieved*charging
-   (state <s> ^name mea-bot3 ^desireds <ds> ^io.input-link <il>)
+   (state <s> ^name mea-bot3 ^desireds <ds> ^view <il>)
    (<ds> ^desired <d>)
    (<d> ^name health)
    (<il> ^health { >= 500 < 1000 } ^healthrecharger yes)
@@ -257,7 +257,7 @@ sp {mea-bot3*elaborate*desired*health*unachieved*charging
 
 ## 3. Energy at least 300; on the energy charger, until it is 1000.
 sp {mea-bot3*elaborate*desired*energy*achieved
-   (state <s> ^name mea-bot3 ^desireds <ds> ^io.input-link <il>)
+   (state <s> ^name mea-bot3 ^desireds <ds> ^view <il>)
    (<ds> ^desired <d>)
    (<d> ^name energy)
    (<il> ^energy >= 300 ^energyrecharger no)
@@ -266,7 +266,7 @@ sp {mea-bot3*elaborate*desired*energy*achieved
 }
 
 sp {mea-bot3*elaborate*desired*energy*achieved*full
-   (state <s> ^name mea-bot3 ^desireds <ds> ^io.input-link.energy >= 1000)
+   (state <s> ^name mea-bot3 ^desireds <ds> ^view.energy >= 1000)
    (<ds> ^desired <d>)
    (<d> ^name energy)
 -->
@@ -274,7 +274,7 @@ sp {mea-bot3*elaborate*desired*energy*achieved*full
 }
 
 sp {mea-bot3*elaborate*desired*energy*unachieved*low
-   (state <s> ^name mea-bot3 ^desireds <ds> ^io.input-link.energy < 300)
+   (state <s> ^name mea-bot3 ^desireds <ds> ^view.energy < 300)
    (<ds> ^desired <d>)
    (<d> ^name energy)
 -->
@@ -282,7 +282,7 @@ sp {mea-bot3*elaborate*desired*energy*unachieved*low
 }
 
 sp {mea-bot3*elaborate*desired*energy*unachieved*charging
-   (state <s> ^name mea-bot3 ^desireds <ds> ^io.input-link <il>)
+   (state <s> ^name mea-bot3 ^desireds <ds> ^view <il>)
    (<ds> ^desired <d>)
    (<d> ^name energy)
    (<il> ^energy { >= 300 < 1000 } ^energyrecharger yes)
@@ -292,7 +292,7 @@ sp {mea-bot3*elaborate*desired*energy*unachieved*charging
 
 ## 4. At least 5 missiles [new: was 3].
 sp {mea-bot3*elaborate*desired*missiles*achieved
-   (state <s> ^name mea-bot3 ^desireds <ds> ^io.input-link.missiles >= 5)
+   (state <s> ^name mea-bot3 ^desireds <ds> ^view.missiles >= 5)
    (<ds> ^desired <d>)
    (<d> ^name missiles)
 -->
@@ -300,7 +300,7 @@ sp {mea-bot3*elaborate*desired*missiles*achieved
 }
 
 sp {mea-bot3*elaborate*desired*missiles*unachieved
-   (state <s> ^name mea-bot3 ^desireds <ds> ^io.input-link.missiles < 5)
+   (state <s> ^name mea-bot3 ^desireds <ds> ^view.missiles < 5)
    (<ds> ^desired <d>)
    (<d> ^name missiles)
 -->
@@ -309,7 +309,7 @@ sp {mea-bot3*elaborate*desired*missiles*unachieved
 
 ## 5. An enemy is found: another tank is on the radar. 6. The enemy is destroyed: no tank is on the radar.
 sp {mea-bot3*elaborate*desired*enemy-found*achieved
-   (state <s> ^name mea-bot3 ^desireds <ds> ^io.input-link.radar.tank)
+   (state <s> ^name mea-bot3 ^desireds <ds> ^view.radar.tank)
    (<ds> ^desired <d>)
    (<d> ^name enemy-found)
 -->
@@ -317,7 +317,7 @@ sp {mea-bot3*elaborate*desired*enemy-found*achieved
 }
 
 sp {mea-bot3*elaborate*desired*enemy-found*unachieved
-   (state <s> ^name mea-bot3 ^desireds <ds> ^io.input-link <il>)
+   (state <s> ^name mea-bot3 ^desireds <ds> ^view <il>)
    (<ds> ^desired <d>)
    (<d> ^name enemy-found)
   -(<il> ^radar.tank)
@@ -326,7 +326,7 @@ sp {mea-bot3*elaborate*desired*enemy-found*unachieved
 }
 
 sp {mea-bot3*elaborate*desired*enemy-destroyed*achieved
-   (state <s> ^name mea-bot3 ^desireds <ds> ^io.input-link <il>)
+   (state <s> ^name mea-bot3 ^desireds <ds> ^view <il>)
    (<ds> ^desired <d>)
    (<d> ^name enemy-destroyed)
   -(<il> ^radar.tank)
@@ -335,7 +335,7 @@ sp {mea-bot3*elaborate*desired*enemy-destroyed*achieved
 }
 
 sp {mea-bot3*elaborate*desired*enemy-destroyed*unachieved
-   (state <s> ^name mea-bot3 ^desireds <ds> ^io.input-link.radar.tank)
+   (state <s> ^name mea-bot3 ^desireds <ds> ^view.radar.tank)
    (<ds> ^desired <d>)
    (<d> ^name enemy-destroyed)
 -->
@@ -429,7 +429,7 @@ sp {mea-bot3*elaborate*searching*no-target
 
 ## An enemy is close: within 2 cells by smell (TS-012: the distance can be the string none).
 sp {mea-bot3*elaborate*enemy-close
-   (state <s> ^name mea-bot3 ^io.input-link.smell.distance { <= 2 })
+   (state <s> ^name mea-bot3 ^view.smell.distance { <= 2 })
 -->
    (<s> ^enemy-close true)
 }
@@ -437,13 +437,13 @@ sp {mea-bot3*elaborate*enemy-close
 ## A sign of an enemy, as an absolute direction (L7-042): the enemy on the radar (ahead), else a missile coming
 ## toward it (from that side), else another tank's radar reaching it (from that side).
 sp {mea-bot3*elaborate*enemy-cue*radar
-   (state <s> ^name mea-bot3 ^io.input-link.radar.tank ^place.facing.forward <d>)
+   (state <s> ^name mea-bot3 ^view.radar.tank ^place.facing.forward <d>)
 -->
    (<s> ^enemy-cue <d>)
 }
 
 sp {mea-bot3*elaborate*enemy-cue*incoming
-   (state <s> ^name mea-bot3 ^io.input-link <il> ^place.facing <f>)
+   (state <s> ^name mea-bot3 ^view <il> ^place.facing <f>)
    (<il> ^incoming.<side> yes)
   -(<il> ^radar.tank)
    (<f> ^<side> <d>)
@@ -452,7 +452,7 @@ sp {mea-bot3*elaborate*enemy-cue*incoming
 }
 
 sp {mea-bot3*elaborate*enemy-cue*rwaves
-   (state <s> ^name mea-bot3 ^io.input-link <il> ^place.facing <f>)
+   (state <s> ^name mea-bot3 ^view <il> ^place.facing <f>)
    (<il> ^rwaves.<side> yes)
   -(<il> ^radar.tank)
   -(<il> ^incoming.<any> yes)
@@ -464,16 +464,16 @@ sp {mea-bot3*elaborate*enemy-cue*rwaves
 ## The memory is updated with the selected task operator (TS-002): the direction of the sign, kept 10 turns
 ## (^expires), updated once per turn (^updated).
 sp {mea-bot3*apply*task-operator*enemy-memory*new
-   (state <s> ^name mea-bot3 ^superstate nil ^operator.task-operator true ^enemy-cue <d>
-              ^enemy-memory <em> ^io.input-link.clock <clk>)
+   (state <s> ^name mea-bot3 ^real true ^operator.task-operator true ^enemy-cue <d>
+              ^enemy-memory <em> ^view.clock <clk>)
    (<em> ^direction { <> <d> <old> } ^expires <e> ^updated { <> <clk> <u> })
 -->
    (<em> ^direction <old> - <d> ^expires <e> - (+ <clk> 10) ^updated <u> - <clk>)
 }
 
 sp {mea-bot3*apply*task-operator*enemy-memory*same
-   (state <s> ^name mea-bot3 ^superstate nil ^operator.task-operator true ^enemy-cue <d>
-              ^enemy-memory <em> ^io.input-link.clock <clk>)
+   (state <s> ^name mea-bot3 ^real true ^operator.task-operator true ^enemy-cue <d>
+              ^enemy-memory <em> ^view.clock <clk>)
    (<em> ^direction <d> ^expires <e> ^updated { <> <clk> <u> })
 -->
    (<em> ^expires <e> - (+ <clk> 10) ^updated <u> - <clk>)
@@ -481,7 +481,7 @@ sp {mea-bot3*apply*task-operator*enemy-memory*same
 
 ## The remembered direction, while it is fresh.
 sp {mea-bot3*elaborate*remembered-direction
-   (state <s> ^name mea-bot3 ^enemy-memory <em> ^io.input-link.clock <clk>)
+   (state <s> ^name mea-bot3 ^enemy-memory <em> ^view.clock <clk>)
    (<em> ^direction { <> none <d> } ^expires >= <clk>)
 -->
    (<s> ^remembered-direction <d>)
@@ -489,7 +489,7 @@ sp {mea-bot3*elaborate*remembered-direction
 
 ## The memory guides the search unless it says ahead and the cell ahead is blocked.
 sp {mea-bot3*elaborate*memory-guides
-   (state <s> ^name mea-bot3 ^remembered-direction <d> ^place.facing <f> ^io.input-link.blocked <b>)
+   (state <s> ^name mea-bot3 ^remembered-direction <d> ^place.facing <f> ^view.blocked <b>)
    (<f> ^{ << forward backward left right >> <rel> } <d>)
   -{(<f> ^forward <d>)
     (<b> ^forward yes)}
@@ -499,13 +499,13 @@ sp {mea-bot3*elaborate*memory-guides
 
 ## A cue to follow: a sound, radar waves, or the memory.
 sp {mea-bot3*elaborate*has-cue*sound
-   (state <s> ^name mea-bot3 ^io.input-link.sound <> silent)
+   (state <s> ^name mea-bot3 ^view.sound <> silent)
 -->
    (<s> ^has-cue true)
 }
 
 sp {mea-bot3*elaborate*has-cue*rwaves
-   (state <s> ^name mea-bot3 ^io.input-link.rwaves.<side> yes)
+   (state <s> ^name mea-bot3 ^view.rwaves.<side> yes)
 -->
    (<s> ^has-cue true)
 }
@@ -603,7 +603,7 @@ sp {mea-bot3*elaborate*step*north
 ## A step that can be taken: the move direction relative to the facing (L7-042), into a cell that is not blocked
 ## and not a remembered obstacle (MB-006).
 sp {mea-bot3*elaborate*step-move
-   (state <s> ^name mea-bot3 ^step-toward <abs> ^place <p> ^io.input-link.blocked <b>)
+   (state <s> ^name mea-bot3 ^step-toward <abs> ^place <p> ^view.blocked <b>)
    (<p> ^cell <c> ^facing <f>)
    (<c> ^<abs> <n>)
    (<n> -^content obstacle)
@@ -617,7 +617,7 @@ sp {mea-bot3*elaborate*step-move
 
 ## Able to return fire: a missile in stock and energy of at least 100 for the shields [new].
 sp {mea-bot3*elaborate*can-return-fire
-   (state <s> ^name mea-bot3 ^io.input-link <il>)
+   (state <s> ^name mea-bot3 ^view <il>)
    (<il> ^missiles > 0 ^energy >= 100)
 -->
    (<s> ^can-return-fire true)
@@ -625,7 +625,7 @@ sp {mea-bot3*elaborate*can-return-fire
 
 ## Return fire: a missile coming from ahead -> fire straight back, with shields up (goals 1 and 6) [new].
 sp {mea-bot3*propose*return-fire
-   (state <s> ^name mea-bot3 ^can-return-fire true ^io.input-link <il>)
+   (state <s> ^name mea-bot3 ^can-return-fire true ^view <il>)
    (<il> ^clock <clk> ^incoming.forward yes)
 -->
    (<s> ^operator <o> + >, =)
@@ -635,7 +635,7 @@ sp {mea-bot3*propose*return-fire
 
 ## Face the shooter: a missile coming from the left or right -> turn toward that side, with shields up [new].
 sp {mea-bot3*propose*face-shooter
-   (state <s> ^name mea-bot3 ^can-return-fire true ^io.input-link <il>)
+   (state <s> ^name mea-bot3 ^can-return-fire true ^view <il>)
    (<il> ^clock <clk> ^incoming.{ << left right >> <side> } yes)
   -(<il> ^incoming.forward yes)
 -->
@@ -646,7 +646,7 @@ sp {mea-bot3*propose*face-shooter
 
 ## Dodge: a missile coming from behind, or from ahead when it cannot return fire -> move to an open side (goal 1).
 sp {mea-bot3*propose*dodge*sideways
-   (state <s> ^name mea-bot3 ^focus no-incoming ^io.input-link <il>)
+   (state <s> ^name mea-bot3 ^focus no-incoming ^view <il>)
    (<il> ^clock <clk> ^incoming.{ << forward backward >> <from> } yes ^blocked.{ << left right >> <side> } no)
   -{(<s> ^can-return-fire true)
     (<il> ^incoming.forward yes)}
@@ -659,7 +659,7 @@ sp {mea-bot3*propose*dodge*sideways
 ## Dodge: a missile coming from the left or right, when it cannot return fire -> move forward or backward if open
 ## (goal 1).
 sp {mea-bot3*propose*dodge*ahead-behind
-   (state <s> ^name mea-bot3 ^focus no-incoming -^can-return-fire ^io.input-link <il>)
+   (state <s> ^name mea-bot3 ^focus no-incoming -^can-return-fire ^view <il>)
    (<il> ^clock <clk> ^incoming.<< left right >> yes ^blocked.{ << forward backward >> <side> } no)
 -->
    (<s> ^operator <o> + =)
@@ -669,7 +669,7 @@ sp {mea-bot3*propose*dodge*ahead-behind
 
 ## Go to the target: one step toward it.
 sp {mea-bot3*propose*go-to-target
-   (state <s> ^name mea-bot3 ^target <t> ^place.cell { <> <t> } ^step-move <rel> ^io.input-link.clock <clk>)
+   (state <s> ^name mea-bot3 ^target <t> ^place.cell { <> <t> } ^step-move <rel> ^view.clock <clk>)
 -->
    (<s> ^operator <o> + =)
    (<o> ^name go-to-target ^task-operator true ^action-handle move ^argument1 <rel> ^argument-count 1
@@ -679,7 +679,7 @@ sp {mea-bot3*propose*go-to-target
 ## Go to the target: no step toward it can be taken -> a detour, one move to any side that is open and not a known
 ## obstacle (chosen at random) [new].
 sp {mea-bot3*propose*go-to-target*detour
-   (state <s> ^name mea-bot3 ^target <t> ^place <p> -^step-move ^io.input-link <il>)
+   (state <s> ^name mea-bot3 ^target <t> ^place <p> -^step-move ^view <il>)
    (<p> ^cell { <> <t> <c> } ^facing <f>)
    (<il> ^clock <clk> ^blocked.{ << forward backward left right >> <rel> } no)
    (<f> ^<rel> <abs>)
@@ -693,7 +693,7 @@ sp {mea-bot3*propose*go-to-target*detour
 
 ## On the charger it needs: wait there until full (goals 2 and 3).
 sp {mea-bot3*propose*recharge
-   (state <s> ^name mea-bot3 ^focus << health energy >> ^target <t> ^place.cell <t> ^io.input-link.clock <clk>)
+   (state <s> ^name mea-bot3 ^focus << health energy >> ^target <t> ^place.cell <t> ^view.clock <clk>)
 -->
    (<s> ^operator <o> + =)
    (<o> ^name recharge ^task-operator true ^action-handle move ^argument1 none ^argument-count 1
@@ -703,7 +703,7 @@ sp {mea-bot3*propose*recharge
 ## Search: a sound ahead -> move forward if open; a sound to the side or behind -> turn toward it (behind: turn
 ## left), so that the radar, which looks ahead, can find the tank (english-input.txt, goal 5).
 sp {mea-bot3*propose*search*sound*ahead
-   (state <s> ^name mea-bot3 ^searching true -^enemy-close ^io.input-link <il>)
+   (state <s> ^name mea-bot3 ^searching true -^enemy-close ^view <il>)
    (<il> ^clock <clk> ^sound forward ^blocked.forward no)
 -->
    (<s> ^operator <o> + =)
@@ -712,7 +712,7 @@ sp {mea-bot3*propose*search*sound*ahead
 }
 
 sp {mea-bot3*propose*search*sound*side
-   (state <s> ^name mea-bot3 ^searching true ^io.input-link <il>)
+   (state <s> ^name mea-bot3 ^searching true ^view <il>)
    (<il> ^clock <clk> ^sound { << left right >> <side> })
 -->
    (<s> ^operator <o> + =)
@@ -721,7 +721,7 @@ sp {mea-bot3*propose*search*sound*side
 }
 
 sp {mea-bot3*propose*search*sound*behind
-   (state <s> ^name mea-bot3 ^searching true ^io.input-link <il>)
+   (state <s> ^name mea-bot3 ^searching true ^view <il>)
    (<il> ^clock <clk> ^sound backward)
 -->
    (<s> ^operator <o> + =)
@@ -732,7 +732,7 @@ sp {mea-bot3*propose*search*sound*behind
 ## Search: radar waves from a side or from behind -> turn toward them (behind: turn left); from ahead -> move
 ## forward if open [new].
 sp {mea-bot3*propose*search*rwaves*side
-   (state <s> ^name mea-bot3 ^searching true ^io.input-link <il>)
+   (state <s> ^name mea-bot3 ^searching true ^view <il>)
    (<il> ^clock <clk> ^rwaves.{ << left right >> <side> } yes)
 -->
    (<s> ^operator <o> + =)
@@ -741,7 +741,7 @@ sp {mea-bot3*propose*search*rwaves*side
 }
 
 sp {mea-bot3*propose*search*rwaves*behind
-   (state <s> ^name mea-bot3 ^searching true ^io.input-link <il>)
+   (state <s> ^name mea-bot3 ^searching true ^view <il>)
    (<il> ^clock <clk> ^rwaves.backward yes)
 -->
    (<s> ^operator <o> + =)
@@ -750,7 +750,7 @@ sp {mea-bot3*propose*search*rwaves*behind
 }
 
 sp {mea-bot3*propose*search*rwaves*ahead
-   (state <s> ^name mea-bot3 ^searching true ^io.input-link <il>)
+   (state <s> ^name mea-bot3 ^searching true ^view <il>)
    (<il> ^clock <clk> ^rwaves.forward yes ^blocked.forward no)
 -->
    (<s> ^operator <o> + =)
@@ -761,7 +761,7 @@ sp {mea-bot3*propose*search*rwaves*ahead
 ## Search: face the remembered direction of the enemy, then move forward while open [new]. Only when no sound or
 ## radar waves gives a direction now.
 sp {mea-bot3*propose*search*memory*forward
-   (state <s> ^name mea-bot3 ^searching true -^enemy-close ^memory-guides forward ^io.input-link <il>)
+   (state <s> ^name mea-bot3 ^searching true -^enemy-close ^memory-guides forward ^view <il>)
    (<il> ^clock <clk> ^sound silent)
   -(<il> ^rwaves.<side> yes)
 -->
@@ -771,7 +771,7 @@ sp {mea-bot3*propose*search*memory*forward
 }
 
 sp {mea-bot3*propose*search*memory*turn
-   (state <s> ^name mea-bot3 ^searching true ^memory-guides { << left right >> <side> } ^io.input-link <il>)
+   (state <s> ^name mea-bot3 ^searching true ^memory-guides { << left right >> <side> } ^view <il>)
    (<il> ^clock <clk> ^sound silent)
   -(<il> ^rwaves.<any> yes)
 -->
@@ -781,7 +781,7 @@ sp {mea-bot3*propose*search*memory*turn
 }
 
 sp {mea-bot3*propose*search*memory*behind
-   (state <s> ^name mea-bot3 ^searching true ^memory-guides backward ^io.input-link <il>)
+   (state <s> ^name mea-bot3 ^searching true ^memory-guides backward ^view <il>)
    (<il> ^clock <clk> ^sound silent)
   -(<il> ^rwaves.<any> yes)
 -->
@@ -792,7 +792,7 @@ sp {mea-bot3*propose*search*memory*behind
 
 ## Explore: one step toward the nearest unknown cell [new].
 sp {mea-bot3*propose*explore
-   (state <s> ^name mea-bot3 ^exploring true ^explore-target <t> ^step-move <rel> ^io.input-link.clock <clk>)
+   (state <s> ^name mea-bot3 ^exploring true ^explore-target <t> ^step-move <rel> ^view.clock <clk>)
 -->
    (<s> ^operator <o> + =)
    (<o> ^name explore ^task-operator true ^action-handle move ^argument1 <rel> ^argument-count 1
@@ -809,7 +809,7 @@ sp {mea-bot3*elaborate*explore-turn
 }
 
 sp {mea-bot3*propose*explore*turn
-   (state <s> ^name mea-bot3 ^explore-turn <side> ^io.input-link.clock <clk>)
+   (state <s> ^name mea-bot3 ^explore-turn <side> ^view.clock <clk>)
 -->
    (<s> ^operator <o> + =)
    (<o> ^name explore ^task-operator true ^action-handle rotate ^argument1 <side> ^argument-count 1
@@ -820,7 +820,7 @@ sp {mea-bot3*propose*explore*turn
 ## is blocked): move forward if
 ## open, else turn left or right (chosen at random).
 sp {mea-bot3*propose*search*forward
-   (state <s> ^name mea-bot3 ^exploring true -^step-move -^explore-turn ^io.input-link <il>)
+   (state <s> ^name mea-bot3 ^exploring true -^step-move -^explore-turn ^view <il>)
    (<il> ^clock <clk> ^blocked.forward no)
 -->
    (<s> ^operator <o> + =)
@@ -829,7 +829,7 @@ sp {mea-bot3*propose*search*forward
 }
 
 sp {mea-bot3*propose*search*turn
-   (state <s> ^name mea-bot3 ^exploring true -^step-move -^explore-turn ^io.input-link <il>)
+   (state <s> ^name mea-bot3 ^exploring true -^step-move -^explore-turn ^view <il>)
    (<il> ^clock <clk> ^blocked.forward yes)
 -->
    (<s> ^operator <o1> + =, <o2> + =)
@@ -841,7 +841,7 @@ sp {mea-bot3*propose*search*turn
 
 ## Attack: the enemy is straight ahead and it has a missile -> fire, whatever the focus [new: only for goal 6 before].
 sp {mea-bot3*propose*attack*fire
-   (state <s> ^name mea-bot3 ^seen <sn> ^io.input-link <il>)
+   (state <s> ^name mea-bot3 ^seen <sn> ^view <il>)
    (<sn> ^kind tank ^position center)
    (<il> ^clock <clk> ^missiles > 0)
 -->
@@ -852,7 +852,7 @@ sp {mea-bot3*propose*attack*fire
 
 ## Evade: an enemy within 2 cells by smell and no missiles -> move to an open side away from its sound [new].
 sp {mea-bot3*propose*evade
-   (state <s> ^name mea-bot3 ^enemy-close true ^io.input-link <il>)
+   (state <s> ^name mea-bot3 ^enemy-close true ^view <il>)
    (<il> ^clock <clk> ^missiles 0 ^sound <snd> ^blocked.{ << forward backward left right >> <rel> } no)
    (<il> -^sound <rel>)
 -->
@@ -863,7 +863,7 @@ sp {mea-bot3*propose*evade
 
 ## Attack without the radar: an enemy within 2 cells by smell and its sound straight ahead -> fire [new].
 sp {mea-bot3*propose*attack*fire*unseen
-   (state <s> ^name mea-bot3 ^enemy-close true ^io.input-link <il>)
+   (state <s> ^name mea-bot3 ^enemy-close true ^view <il>)
    (<il> ^clock <clk> ^sound forward ^missiles > 0)
   -(<il> ^radar.tank)
 -->
@@ -875,7 +875,7 @@ sp {mea-bot3*propose*attack*fire*unseen
 ## Attack: the enemy is at least 3 cells ahead to the left or right, and not within 2 by smell -> slide to that
 ## side, so that it is straight ahead [new: closer, it waits instead].
 sp {mea-bot3*propose*attack*slide
-   (state <s> ^name mea-bot3 ^focus enemy-destroyed -^enemy-close ^seen <sn> ^io.input-link <il>)
+   (state <s> ^name mea-bot3 ^focus enemy-destroyed -^enemy-close ^seen <sn> ^view <il>)
    (<sn> ^kind tank ^position { << left right >> <side> } ^distance >= 3)
    (<il> ^clock <clk> ^blocked.<side> no)
 -->
@@ -887,7 +887,7 @@ sp {mea-bot3*propose*attack*slide
 ## Attack: the enemy 1 or 2 cells ahead in a side column and the cell behind open -> move backward, to open the
 ## range for a slide [new].
 sp {mea-bot3*propose*attack*back-up
-   (state <s> ^name mea-bot3 ^focus enemy-destroyed ^seen <sn> ^io.input-link <il>)
+   (state <s> ^name mea-bot3 ^focus enemy-destroyed ^seen <sn> ^view <il>)
    (<sn> ^kind tank ^position << left right >> ^distance { > 0 <= 2 })
    (<il> ^clock <clk> ^blocked.backward no)
 -->
@@ -898,7 +898,7 @@ sp {mea-bot3*propose*attack*back-up
 
 ## Attack: the enemy is right beside it -> turn toward it.
 sp {mea-bot3*propose*attack*turn
-   (state <s> ^name mea-bot3 ^focus enemy-destroyed ^seen <sn> ^io.input-link.clock <clk>)
+   (state <s> ^name mea-bot3 ^focus enemy-destroyed ^seen <sn> ^view.clock <clk>)
    (<sn> ^kind tank ^position { << left right >> <side> } ^distance 0)
 -->
    (<s> ^operator <o> + =)
@@ -908,7 +908,7 @@ sp {mea-bot3*propose*attack*turn
 
 ## Chargers are dangerous: on a charger with an enemy near, leave it, whatever else it needs (MB-005).
 sp {mea-bot3*propose*leave-charger
-   (state <s> ^name mea-bot3 ^on-charger true ^enemy-near true ^io.input-link <il>)
+   (state <s> ^name mea-bot3 ^on-charger true ^enemy-near true ^view <il>)
    (<il> ^clock <clk> ^blocked.{ << forward backward left right >> <side> } no)
 -->
    (<s> ^operator <o> + >, =)
@@ -918,7 +918,7 @@ sp {mea-bot3*propose*leave-charger
 
 ## Wait: a turn with nothing better still sends a command (TS-005).
 sp {mea-bot3*propose*wait
-   (state <s> ^name mea-bot3 ^superstate nil ^io.input-link.clock <clk>)
+   (state <s> ^name mea-bot3 ^superstate nil ^view.clock <clk>)
 -->
    (<s> ^operator <o> + <)
    (<o> ^name wait-turn ^task-operator true ^action-handle move ^argument1 none ^argument-count 1
@@ -930,29 +930,28 @@ sp {mea-bot3*propose*wait
 ## Shields wanted: a missile coming toward it, an enemy on the radar within 5 cells, or an enemy within 2 cells by
 ## smell [new]; never below 100 energy (MB-004).
 sp {mea-bot3*elaborate*want-shields*incoming
-   (state <s> ^name mea-bot3 ^io.input-link <il>)
+   (state <s> ^name mea-bot3 ^view <il>)
    (<il> ^incoming.<side> yes ^energy >= 100)
 -->
    (<s> ^want-shields on)
 }
 
 sp {mea-bot3*elaborate*want-shields*enemy
-   (state <s> ^name mea-bot3 ^seen <sn> ^io.input-link.energy >= 100)
+   (state <s> ^name mea-bot3 ^seen <sn> ^view.energy >= 100)
    (<sn> ^kind tank ^distance <= 5)
 -->
    (<s> ^want-shields on)
 }
 
 sp {mea-bot3*elaborate*want-shields*close
-   (state <s> ^name mea-bot3 ^enemy-close true ^io.input-link.energy >= 100)
+   (state <s> ^name mea-bot3 ^enemy-close true ^view.energy >= 100)
 -->
    (<s> ^want-shields on)
 }
 
 sp {mea-bot3*apply*task-operator*shields*on
    (state <s> ^name mea-bot3 ^superstate nil ^operator.task-operator true ^want-shields on
-              ^io <io>)
-   (<io> ^input-link.shield-status off ^output-link <ol>)
+              ^io.output-link <ol> ^view.shield-status off)
   -(<ol> ^shields)
 -->
    (<ol> ^shields.switch on)
@@ -960,8 +959,7 @@ sp {mea-bot3*apply*task-operator*shields*on
 
 sp {mea-bot3*apply*task-operator*shields*off
    (state <s> ^name mea-bot3 ^superstate nil ^operator.task-operator true -^want-shields on
-              ^io <io>)
-   (<io> ^input-link.shield-status on ^output-link <ol>)
+              ^io.output-link <ol> ^view.shield-status on)
   -(<ol> ^shields)
 -->
    (<ol> ^shields.switch off)
@@ -970,54 +968,51 @@ sp {mea-bot3*apply*task-operator*shields*off
 ## Radar: off while recharging energy on the energy charger, and off below 200 energy; otherwise on, with range 10
 ## at 600 energy or more or [new] while an enemy is near, and range 6 otherwise.
 sp {mea-bot3*elaborate*want-radar*off*recharging
-   (state <s> ^name mea-bot3 ^focus energy ^io.input-link.energyrecharger yes)
+   (state <s> ^name mea-bot3 ^focus energy ^view.energyrecharger yes)
 -->
    (<s> ^want-radar off)
 }
 
 sp {mea-bot3*elaborate*want-radar*off*low
-   (state <s> ^name mea-bot3 ^io.input-link.energy < 200)
+   (state <s> ^name mea-bot3 ^view.energy < 200)
 -->
    (<s> ^want-radar off)
 }
 
 sp {mea-bot3*elaborate*radar-range*far
-   (state <s> ^name mea-bot3 -^want-radar off ^io.input-link.energy >= 600)
+   (state <s> ^name mea-bot3 -^want-radar off ^view.energy >= 600)
 -->
    (<s> ^radar-range 10)
 }
 
 sp {mea-bot3*elaborate*radar-range*fight
-   (state <s> ^name mea-bot3 -^want-radar off ^enemy-near true ^io.input-link.energy < 600)
+   (state <s> ^name mea-bot3 -^want-radar off ^enemy-near true ^view.energy < 600)
 -->
    (<s> ^radar-range 10)
 }
 
 sp {mea-bot3*elaborate*radar-range*near
-   (state <s> ^name mea-bot3 -^want-radar off -^enemy-near ^io.input-link.energy < 600)
+   (state <s> ^name mea-bot3 -^want-radar off -^enemy-near ^view.energy < 600)
 -->
    (<s> ^radar-range 6)
 }
 
 sp {mea-bot3*apply*task-operator*radar*on
-   (state <s> ^name mea-bot3 ^superstate nil ^operator.task-operator true -^want-radar off ^io <io>)
-   (<io> ^input-link.radar-status off ^output-link <ol>)
+   (state <s> ^name mea-bot3 ^superstate nil ^operator.task-operator true -^want-radar off ^io.output-link <ol> ^view.radar-status off)
   -(<ol> ^radar)
 -->
    (<ol> ^radar.switch on)
 }
 
 sp {mea-bot3*apply*task-operator*radar*off
-   (state <s> ^name mea-bot3 ^superstate nil ^operator.task-operator true ^want-radar off ^io <io>)
-   (<io> ^input-link.radar-status on ^output-link <ol>)
+   (state <s> ^name mea-bot3 ^superstate nil ^operator.task-operator true ^want-radar off ^io.output-link <ol> ^view.radar-status on)
   -(<ol> ^radar)
 -->
    (<ol> ^radar.switch off)
 }
 
 sp {mea-bot3*apply*task-operator*radar-power
-   (state <s> ^name mea-bot3 ^superstate nil ^operator.task-operator true ^radar-range <r> ^io <io>)
-   (<io> ^input-link.radar-setting <> <r> ^output-link <ol>)
+   (state <s> ^name mea-bot3 ^superstate nil ^operator.task-operator true ^radar-range <r> ^io.output-link <ol> ^view.radar-setting <> <r>)
   -(<ol> ^radar-power)
 -->
    (<ol> ^radar-power.setting <r>)
@@ -1026,7 +1021,7 @@ sp {mea-bot3*apply*task-operator*radar-power
 ## Map: a cell the radar sees is recorded the first time (TS-010): an obstacle, open ground (also under a pack of
 ## missiles), the energy charger or the health charger. A tank on a cell says nothing about the ground under it.
 sp {mea-bot3*apply*task-operator*map*obstacle
-   (state <s> ^name mea-bot3 ^superstate nil ^operator.task-operator true ^seen <sn>)
+   (state <s> ^name mea-bot3 ^real true ^operator.task-operator true ^radar-sighting <sn>)
    (<sn> ^kind obstacle ^cell <c>)
    (<c> ^content unknown)
 -->
@@ -1034,7 +1029,7 @@ sp {mea-bot3*apply*task-operator*map*obstacle
 }
 
 sp {mea-bot3*apply*task-operator*map*open
-   (state <s> ^name mea-bot3 ^superstate nil ^operator.task-operator true ^seen <sn>)
+   (state <s> ^name mea-bot3 ^real true ^operator.task-operator true ^radar-sighting <sn>)
    (<sn> ^kind << open missiles >> ^cell <c>)
    (<c> ^content unknown)
 -->
@@ -1042,7 +1037,7 @@ sp {mea-bot3*apply*task-operator*map*open
 }
 
 sp {mea-bot3*apply*task-operator*map*energy
-   (state <s> ^name mea-bot3 ^superstate nil ^operator.task-operator true ^seen <sn>)
+   (state <s> ^name mea-bot3 ^real true ^operator.task-operator true ^radar-sighting <sn>)
    (<sn> ^kind energy ^cell <c>)
    (<c> ^content unknown)
 -->
@@ -1050,7 +1045,7 @@ sp {mea-bot3*apply*task-operator*map*energy
 }
 
 sp {mea-bot3*apply*task-operator*map*health
-   (state <s> ^name mea-bot3 ^superstate nil ^operator.task-operator true ^seen <sn>)
+   (state <s> ^name mea-bot3 ^real true ^operator.task-operator true ^radar-sighting <sn>)
    (<sn> ^kind health ^cell <c>)
    (<c> ^content unknown)
 -->
@@ -1061,8 +1056,8 @@ sp {mea-bot3*apply*task-operator*map*health
 ## block is not a tank) [new: the radar sees only ahead; without this, unknown cells beside or behind the tank that are
 ## walls attract exploring forever].
 sp {mea-bot3*apply*task-operator*map*blocked
-   (state <s> ^name mea-bot3 ^superstate nil ^operator.task-operator true -^enemy-close ^place <p>
-              ^io.input-link.blocked.<rel> yes)
+   (state <s> ^name mea-bot3 ^real true ^operator.task-operator true -^enemy-close ^place <p>
+              ^view.blocked.<rel> yes)
    (<p> ^cell.<abs> <c> ^facing.<rel> <abs>)
    (<c> ^content unknown)
 -->
@@ -1071,7 +1066,7 @@ sp {mea-bot3*apply*task-operator*map*blocked
 
 ## Map: the tank's own cell is open ground, or the charger it is on; recorded only while unknown (L7-041).
 sp {mea-bot3*apply*task-operator*map*own-cell
-   (state <s> ^name mea-bot3 ^superstate nil ^operator.task-operator true ^place.cell <c> ^io.input-link <il>)
+   (state <s> ^name mea-bot3 ^real true ^operator.task-operator true ^place.cell <c> ^view <il>)
    (<il> ^energyrecharger no ^healthrecharger no)
    (<c> ^content unknown)
 -->
@@ -1079,16 +1074,16 @@ sp {mea-bot3*apply*task-operator*map*own-cell
 }
 
 sp {mea-bot3*apply*task-operator*map*own-cell*energy
-   (state <s> ^name mea-bot3 ^superstate nil ^operator.task-operator true ^place.cell <c>
-              ^io.input-link.energyrecharger yes)
+   (state <s> ^name mea-bot3 ^real true ^operator.task-operator true ^place.cell <c>
+              ^view.energyrecharger yes)
    (<c> ^content unknown)
 -->
    (<c> ^content unknown - energy-charger)
 }
 
 sp {mea-bot3*apply*task-operator*map*own-cell*health
-   (state <s> ^name mea-bot3 ^superstate nil ^operator.task-operator true ^place.cell <c>
-              ^io.input-link.healthrecharger yes)
+   (state <s> ^name mea-bot3 ^real true ^operator.task-operator true ^place.cell <c>
+              ^view.healthrecharger yes)
    (<c> ^content unknown)
 -->
    (<c> ^content unknown - health-charger)

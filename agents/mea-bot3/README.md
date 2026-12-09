@@ -69,3 +69,7 @@ Summary:
 Measured with the clock: 20:29:57 to 20:34:29 EST on 8 December 2026, about 5 minutes. That covers the To-do rows, the
 rules, the hits-landed measure and the 150 evaluation games. The English, this README and the record-keeping came
 after.
+
+## Converted 9 December 2026
+
+Converted to World-Conventions L7-045 to L7-048 (input interpretation, the view, `^self`): see `../CONVERSION-2026-12-09.md` and `../common/tank-world.soar`. The rule counts and results above are from before the conversion.

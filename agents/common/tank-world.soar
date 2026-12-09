@@ -1,0 +1,437 @@
+## tank-world.soar -- shared by the TankSoar bots (9 December 2026): input interpretation and the egocentric view,
+## under World-Conventions L7-045 (only input interpretation reads the input) and L7-046 (the point of view, ^self).
+##
+## 1. Input interpretation (the real top state only; the only rules that read ^io.input-link):
+##    - the tank itself is the world's ^self (L7-002): position, facing, health, energy, missiles, shields, radar,
+##      chargers, and its percepts of this turn (incoming missiles, radar waves, sound, smell, blocked sides), the
+##      relative ones turned into absolute directions (L7-042);
+##    - the turn number is the world's ^clock;
+##    - what the radar shows is placed on cells (^radar-sighting, for the bots' map recording), and the tanks and
+##      missile packs it shows become world objects (^objects.tank, ^objects.missiles, with ^x ^y).
+## 2. The egocentric view (any state with a ^self: real, look-ahead, or a model of another agent): (<s> ^view <v>),
+##    elaborated from the world and ^self only, never from the input. Its attributes keep the input-link's names, so
+##    the bots' decision rules read ^view where they read ^io.input-link before. A relation the world cannot support is
+##    absent (L7-045): another tank's percepts (sound, incoming missiles) are unknown, so its view has none.
+## 3. ^self defaults to the world's ^self (L7-046); a model of another agent sets its own (L22-001).
+
+## ---- 1. input interpretation ----
+
+sp {tank-world*interpret*self*position
+   (state <s> ^superstate nil ^io.input-link <il> ^world.self <me>)
+   (<il> ^x <x> ^y <y> ^direction <d>)
+-->
+   (<me> ^type tank ^x <x> ^y <y> ^direction <d> ^perceives true)
+}
+
+sp {tank-world*interpret*self*resources
+   (state <s> ^superstate nil ^io.input-link <il> ^world.self <me>)
+   (<il> ^health <h> ^energy <e> ^missiles <m>)
+-->
+   (<me> ^health <h> ^energy <e> ^missiles <m>)
+}
+
+sp {tank-world*interpret*self*settings
+   (state <s> ^superstate nil ^io.input-link <il> ^world.self <me>)
+   (<il> ^shield-status <sh> ^radar-status <r> ^radar-setting <rs> ^energyrecharger <ec> ^healthrecharger <hc>)
+-->
+   (<me> ^shields <sh> ^radar <r> ^radar-setting <rs> ^energy-charger <ec> ^health-charger <hc>)
+}
+
+sp {tank-world*interpret*clock
+   (state <s> ^superstate nil ^io.input-link.clock <c> ^world <w>)
+-->
+   (<w> ^clock <c>)
+}
+
+## Relative percepts become absolute directions (L7-042).
+sp {tank-world*interpret*self*incoming
+   (state <s> ^superstate nil ^io.input-link <il> ^world.self <me> ^directions.facing <f>)
+   (<il> ^direction <d> ^incoming.<rel> yes)
+   (<f> ^name <d> ^<rel> <abs>)
+-->
+   (<me> ^incoming-from <abs>)
+}
+
+sp {tank-world*interpret*self*rwaves
+   (state <s> ^superstate nil ^io.input-link <il> ^world.self <me> ^directions.facing <f>)
+   (<il> ^direction <d> ^rwaves.<rel> yes)
+   (<f> ^name <d> ^<rel> <abs>)
+-->
+   (<me> ^rwaves-from <abs>)
+}
+
+sp {tank-world*interpret*self*blocked
+   (state <s> ^superstate nil ^io.input-link <il> ^world.self <me> ^directions.facing <f>)
+   (<il> ^direction <d> ^blocked.<rel> yes)
+   (<f> ^name <d> ^<rel> <abs>)
+-->
+   (<me> ^blocked-toward <abs>)
+}
+
+sp {tank-world*interpret*self*sound*silent
+   (state <s> ^superstate nil ^io.input-link.sound silent ^world.self <me>)
+-->
+   (<me> ^heard silent)
+}
+
+sp {tank-world*interpret*self*sound*direction
+   (state <s> ^superstate nil ^io.input-link <il> ^world.self <me> ^directions.facing <f>)
+   (<il> ^direction <d> ^sound { <> silent <rel> })
+   (<f> ^name <d> ^<rel> <abs>)
+-->
+   (<me> ^heard <abs>)
+}
+
+## Smell distance can be the string none (TS-012).
+sp {tank-world*interpret*self*smell
+   (state <s> ^superstate nil ^io.input-link.smell <sm> ^world.self <me>)
+   (<sm> ^distance <dist> ^color <c>)
+-->
+   (<me> ^smell-distance <dist> ^smell-color <c>)
+}
+
+## The radar's sightings on cells, from the view's sight lines (^view.line, below), which in the real state come from
+## the tank's own position and facing.
+sp {tank-world*interpret*radar-sighting*center
+   (state <s> ^superstate nil ^io.input-link.radar <r> ^view.line <l>)
+   (<r> ^<kind> <item>)
+   (<item> ^distance <d> ^position center)
+   (<l> ^distance <d> ^cell <cell>)
+-->
+   (<s> ^radar-sighting <rs>)
+   (<rs> ^kind <kind> ^cell <cell> ^distance <d> ^position center)
+}
+
+sp {tank-world*interpret*radar-sighting*side
+   (state <s> ^superstate nil ^io.input-link.radar <r> ^view.line <l>)
+   (<r> ^<kind> <item>)
+   (<item> ^distance <d> ^position { << left right >> <side> })
+   (<l> ^distance <d> ^<side> <cell>)
+-->
+   (<s> ^radar-sighting <rs>)
+   (<rs> ^kind <kind> ^cell <cell> ^distance <d> ^position <side>)
+}
+
+## Tanks and missile packs the radar shows are world objects while they are shown.
+sp {tank-world*interpret*object*tank
+   (state <s> ^superstate nil ^io.input-link.radar.tank <item> ^radar-sighting <rs> ^world.objects <objs>)
+   (<item> ^distance <d> ^position <p> ^color <col>)
+   (<rs> ^kind tank ^distance <d> ^position <p> ^cell <c>)
+   (<c> ^x <x> ^y <y>)
+-->
+   (<objs> ^tank <t>)
+   (<t> ^type tank ^object-handle <col> ^color <col> ^x <x> ^y <y>)
+}
+
+sp {tank-world*interpret*object*missiles
+   (state <s> ^superstate nil ^radar-sighting <rs> ^world.objects <objs>)
+   (<rs> ^kind missiles ^cell <c>)
+   (<c> ^x <x> ^y <y>)
+-->
+   (<objs> ^missiles <m>)
+   (<m> ^type missiles ^x <x> ^y <y>)
+}
+
+## ---- 3. the point of view ----
+
+sp {tank-world*elaborate*self*default
+   (state <s> ^world.self <me> -^agent-model true)
+-->
+   (<s> ^self <me>)
+}
+
+## Look-ahead (interim, until the library copies the world's ^self in full, Soar - To-do row 73): the copy of the
+## world's ^self gets every constant attribute of the original (the library copies only ^mobile, L20-005).
+sp {tank-world*elaborate*look-ahead*copy-self
+   (state <s> ^world <w>)
+   (<w> ^duplicate-of.self <old> ^self <new>)
+   (<old> ^{ <> mobile <a> } <v>)
+-->
+   (<new> ^<a> <v>)
+}
+
+## The other tanks of a state's point of view: the world's tanks, and the world's ^self when it is not the state's
+## ^self (in a model of another agent, L22-001).
+sp {tank-world*elaborate*other-tank*object
+   (state <s> ^self <me> ^world.objects.tank { <> <me> <t> })
+-->
+   (<s> ^other-tank <t>)
+}
+
+sp {tank-world*elaborate*other-tank*world-self
+   (state <s> ^self <me> ^world.self { <> <me> <t> })
+-->
+   (<s> ^other-tank <t>)
+}
+
+## ---- 2. the egocentric view ----
+
+sp {tank-world*elaborate*view
+   (state <s> ^self <me>)
+   (<me> ^x <x> ^y <y> ^direction <d>)
+-->
+   (<s> ^view <v>)
+   (<v> ^x <x> ^y <y> ^direction <d> ^blocked <b> ^radar <r>)
+}
+
+sp {tank-world*elaborate*view*clock
+   (state <s> ^view <v> ^external-top-state.world.clock <c>)
+-->
+   (<v> ^clock <c>)
+}
+
+sp {tank-world*elaborate*view*resources
+   (state <s> ^view <v> ^self <me>)
+   (<me> ^health <h> ^energy <e> ^missiles <m>)
+-->
+   (<v> ^health <h> ^energy <e> ^missiles <m>)
+}
+
+sp {tank-world*elaborate*view*settings
+   (state <s> ^view <v> ^self <me>)
+   (<me> ^shields <sh> ^radar <r> ^radar-setting <rs> ^energy-charger <ec> ^health-charger <hc>)
+-->
+   (<v> ^shield-status <sh> ^radar-status <r> ^radar-setting <rs> ^energyrecharger <ec> ^healthrecharger <hc>)
+}
+
+## The view's sight lines: line 0 is the tank's own row; line d + 1 is the cell ahead of line d, up to the first
+## obstacle on the map; each line has its left and right cells.
+sp {tank-world*elaborate*view*line*0
+   (state <s> ^view <v> ^world.map.cell <c>)
+   (<v> ^x <x> ^y <y>)
+   (<c> ^x <x> ^y <y>)
+-->
+   (<v> ^line <l>)
+   (<l> ^distance 0 ^cell <c>)
+}
+
+sp {tank-world*elaborate*view*line*next
+   (state <s> ^view <v> ^external-top-state.directions.facing <f>)
+   (<v> ^direction <d> ^line <l>)
+   (<f> ^name <d> ^forward <ahead>)
+   (<l> ^distance { <dist> < 14 } ^cell <c>)
+   (<c> ^<ahead> <n>)
+   (<n> -^content obstacle)
+-->
+   (<v> ^line <l2>)
+   (<l2> ^distance (+ <dist> 1) ^cell <n>)
+}
+
+sp {tank-world*elaborate*view*line*side
+   (state <s> ^view <v> ^external-top-state.directions.facing <f>)
+   (<v> ^direction <d> ^line <l>)
+   (<f> ^name <d> ^{ << left right >> <side> } <abs>)
+   (<l> ^cell <c>)
+   (<c> ^<abs> <n>)
+-->
+   (<l> ^<side> <n>)
+}
+
+## Blocked: the tank's own percept, or no cell that way, a known obstacle, or another tank there.
+sp {tank-world*elaborate*view*blocked-way*percept
+   (state <s> ^view <v> ^self <me> ^external-top-state.directions.facing <f>)
+   (<v> ^direction <d>)
+   (<me> ^blocked-toward <abs>)
+   (<f> ^name <d> ^{ << forward backward left right >> <rel> } <abs>)
+-->
+   (<v> ^blocked-way <rel>)
+}
+
+sp {tank-world*elaborate*view*blocked-way*edge
+   (state <s> ^view <v> ^external-top-state.directions.facing <f>)
+   (<v> ^direction <d> ^line <l>)
+   (<l> ^distance 0 ^cell <c>)
+   (<f> ^name <d> ^{ << forward backward left right >> <rel> } <abs>)
+  -(<c> ^<abs>)
+-->
+   (<v> ^blocked-way <rel>)
+}
+
+sp {tank-world*elaborate*view*blocked-way*obstacle
+   (state <s> ^view <v> ^external-top-state.directions.facing <f>)
+   (<v> ^direction <d> ^line <l>)
+   (<l> ^distance 0 ^cell <c>)
+   (<f> ^name <d> ^{ << forward backward left right >> <rel> } <abs>)
+   (<c> ^<abs>.content obstacle)
+-->
+   (<v> ^blocked-way <rel>)
+}
+
+sp {tank-world*elaborate*view*blocked-way*tank
+   (state <s> ^view <v> ^other-tank <t> ^external-top-state.directions.facing <f>)
+   (<v> ^direction <d> ^line <l>)
+   (<l> ^distance 0 ^cell <c>)
+   (<f> ^name <d> ^{ << forward backward left right >> <rel> } <abs>)
+   (<c> ^<abs> <n>)
+   (<n> ^x <x> ^y <y>)
+   (<t> ^x <x> ^y <y>)
+-->
+   (<v> ^blocked-way <rel>)
+}
+
+sp {tank-world*elaborate*view*blocked*yes
+   (state <s> ^view <v>)
+   (<v> ^blocked <b> ^blocked-way <rel>)
+-->
+   (<b> ^<rel> yes)
+}
+
+sp {tank-world*elaborate*view*blocked*no
+   (state <s> ^view <v> ^external-top-state.directions.facing.{ << forward backward left right >> <rel> })
+   (<v> ^blocked <b> -^blocked-way <rel>)
+-->
+   (<b> ^<rel> no)
+}
+
+## The tank's own percepts (only a tank that perceives has them; another tank's are unknown, so absent).
+sp {tank-world*elaborate*view*percepts
+   (state <s> ^view <v> ^self <me>)
+   (<me> ^perceives true)
+-->
+   (<v> ^incoming <i> ^rwaves <rw>)
+}
+
+sp {tank-world*elaborate*view*incoming*yes
+   (state <s> ^view <v> ^self <me> ^external-top-state.directions.facing <f>)
+   (<v> ^direction <d> ^incoming <i>)
+   (<me> ^incoming-from <abs>)
+   (<f> ^name <d> ^{ << forward backward left right >> <rel> } <abs>)
+-->
+   (<i> ^<rel> yes)
+}
+
+sp {tank-world*elaborate*view*incoming*no
+   (state <s> ^view <v> ^self <me> ^external-top-state.directions.facing <f>)
+   (<v> ^direction <d> ^incoming <i>)
+   (<f> ^name <d> ^{ << forward backward left right >> <rel> } <abs>)
+  -(<me> ^incoming-from <abs>)
+-->
+   (<i> ^<rel> no)
+}
+
+sp {tank-world*elaborate*view*rwaves*yes
+   (state <s> ^view <v> ^self <me> ^external-top-state.directions.facing <f>)
+   (<v> ^direction <d> ^rwaves <rw>)
+   (<me> ^rwaves-from <abs>)
+   (<f> ^name <d> ^{ << forward backward left right >> <rel> } <abs>)
+-->
+   (<rw> ^<rel> yes)
+}
+
+sp {tank-world*elaborate*view*rwaves*no
+   (state <s> ^view <v> ^self <me> ^external-top-state.directions.facing <f>)
+   (<v> ^direction <d> ^rwaves <rw>)
+   (<f> ^name <d> ^{ << forward backward left right >> <rel> } <abs>)
+  -(<me> ^rwaves-from <abs>)
+-->
+   (<rw> ^<rel> no)
+}
+
+sp {tank-world*elaborate*view*sound*silent
+   (state <s> ^view <v> ^self.heard silent)
+-->
+   (<v> ^sound silent)
+}
+
+sp {tank-world*elaborate*view*sound*direction
+   (state <s> ^view <v> ^self <me> ^external-top-state.directions.facing <f>)
+   (<v> ^direction <d>)
+   (<me> ^heard { <> silent <abs> })
+   (<f> ^name <d> ^{ << forward backward left right >> <rel> } <abs>)
+-->
+   (<v> ^sound <rel>)
+}
+
+## Smell: the tank's own percept; for a tank without one, the distance to another tank whose cell is known.
+sp {tank-world*elaborate*view*smell*percept
+   (state <s> ^view <v> ^self <me>)
+   (<me> ^smell-distance <dist> ^smell-color <c>)
+-->
+   (<v> ^smell <sm>)
+   (<sm> ^distance <dist> ^color <c>)
+}
+
+sp {tank-world*elaborate*view*smell*known-tank
+   (state <s> ^view <v> ^self <me> ^other-tank <t>)
+   (<me> ^x <x> ^y <y> -^smell-distance)
+   (<t> ^x <tx> ^y <ty> ^color <c>)
+-->
+   (<v> ^smell <sm>)
+   (<sm> ^distance (+ (abs (- <tx> <x>)) (abs (- <ty> <y>))) ^color <c>)
+}
+
+## Objects a radar can show besides tanks: missile packs.
+sp {tank-world*elaborate*radar-object*missiles
+   (state <s> ^view <v> ^world.objects.missiles <m>)
+-->
+   (<s> ^radar-object <m>)
+}
+
+## Radar waves for a tank without percepts of its own (a model of another agent): another tank with its radar on whose
+## line of sight (up to the first obstacle) reaches this tank; they come from the side that tank is on.
+sp {tank-world*elaborate*view*rwaves*computed*structure
+   (state <s> ^view <v> ^self <me>)
+   (<me> -^perceives true)
+-->
+   (<v> ^rwaves <rw>)
+}
+
+sp {tank-world*elaborate*other-line*first
+   (state <s> ^view <v> ^self <me> ^other-tank <t> ^world.map.cell <c> ^external-top-state.directions.facing <f>)
+   (<me> -^perceives true)
+   (<t> ^x <x> ^y <y> ^direction <d> ^radar on)
+   (<c> ^x <x> ^y <y>)
+   (<f> ^name <d> ^forward <abs>)
+   (<c> ^<abs> <n>)
+   (<n> -^content obstacle)
+-->
+   (<s> ^other-line <ol>)
+   (<ol> ^tank <t> ^cell <n> ^distance 1 ^ahead <abs>)
+}
+
+sp {tank-world*elaborate*other-line*next
+   (state <s> ^other-line <ol>)
+   (<ol> ^tank <t> ^cell <c> ^distance { <d> < 13 } ^ahead <abs>)
+   (<c> ^<abs> <n>)
+   (<n> -^content obstacle)
+-->
+   (<s> ^other-line <ol2>)
+   (<ol2> ^tank <t> ^cell <n> ^distance (+ <d> 1) ^ahead <abs>)
+}
+
+sp {tank-world*elaborate*view*rwaves*computed
+   (state <s> ^view <v> ^self <me> ^other-line <ol> ^external-top-state.directions.facing <f>)
+   (<v> ^direction <d> ^rwaves <rw>)
+   (<me> -^perceives true ^x <x> ^y <y>)
+   (<ol> ^cell <c> ^ahead <abs>)
+   (<c> ^x <x> ^y <y>)
+   (<f> ^name <abs> ^backward <toward>)
+   (<f2> ^name <d> ^{ << forward backward left right >> <rel> } <toward>)
+   (<s> ^external-top-state.directions.facing <f2>)
+-->
+   (<rw> ^<rel> yes)
+}
+
+## The radar (when on, within its range): tanks and missile packs on the world's cells, straight ahead (center) or
+## beside a line (left, right).
+sp {tank-world*elaborate*view*radar*center
+   (state <s> ^view <v> ^<< other-tank radar-object >> <o>)
+   (<v> ^radar-status on ^radar-setting <range> ^radar <r> ^line <l>)
+   (<l> ^distance { > 0 <= <range> <dist> } ^cell <c>)
+   (<c> ^x <x> ^y <y>)
+   (<o> ^type <kind> ^x <x> ^y <y>)
+-->
+   (<r> ^<kind> <item>)
+   (<item> ^distance <dist> ^position center)
+}
+
+sp {tank-world*elaborate*view*radar*side
+   (state <s> ^view <v> ^<< other-tank radar-object >> <o>)
+   (<v> ^radar-status on ^radar-setting <range> ^radar <r> ^line <l>)
+   (<l> ^distance { <= <range> <dist> } ^{ << left right >> <side> } <c>)
+   (<c> ^x <x> ^y <y>)
+   (<o> ^type <kind> ^x <x> ^y <y>)
+-->
+   (<r> ^<kind> <item>)
+   (<item> ^distance <dist> ^position <side>)
+}

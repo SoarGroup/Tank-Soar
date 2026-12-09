@@ -23,18 +23,22 @@ Look-ahead (in a fight)
 A fight is when its radar shows the enemy tank. In a fight it does not use the actions below; it
 considers every action it can take this turn (move forward, backward, left or right into an open
 cell, turn left or right, fire if it has a missile, or wait) and looks ahead one turn for each:
-  - It imagines taking the action.
-  - It imagines the enemy's reply. It assumes the enemy thinks as it does itself: it puts itself in the
-    enemy's place, works out what the enemy would sense there, and uses its own knowledge of what to do
-    (everything in this statement except this section) to choose the enemy's action.
+  - The two tanks act at the same time. It imagines what the enemy will do this turn, from the
+    situation as it is now: it assumes the enemy thinks as it does itself, puts itself in the enemy's
+    place, works out what the enemy would sense there, and uses its own knowledge of what to do
+    (everything in this statement except this section) to choose the enemy's action. When nothing else
+    applies, the enemy waits.
+  - It imagines both actions taking effect together: if both tanks move into the same cell, or swap
+    cells, neither moves and both bump; then any missiles fly.
   - It scores the outcome: 10 for each hit on the enemy, minus 10 for each hit on itself, 3 if the
     enemy is then in its line of fire, minus 3 if it is in the enemy's line of fire, minus 2 for
     bumping into the enemy.
-It takes the action with the best score.
+It takes the action with the best score. It may take up to 100 decisions per turn to choose (about
+80 are used: 8 actions, about 9 decisions each).
 What it assumes in the look-ahead, because it cannot sense it or to keep the look-ahead small:
   - A missile hits at once whatever is in the shooter's line, up to the first obstacle.
   - The enemy faces it (along the longer of the two distances between them), has 5 missiles, 600
-    energy and full health, and has its radar on with range 10.
+    energy and full health, its shields off, its radar on with range 10, and is not on a charger.
   - In the enemy's place it hears no sound and senses no missile coming toward it; it smells the tank
     at their distance; it senses radar waves when the tank faces it with its radar on.
   - Unknown cells of the map are open.
