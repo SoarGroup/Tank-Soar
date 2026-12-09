@@ -1,0 +1,9 @@
+## trace-turns.soar -- optional: source after mea-bot2.soar to write one line per turn (clock, health, energy, missiles,
+## shields, radar, place, facing, operator) and the focus. Used for the test runs in README.md.
+sp {probe*turn
+   (state <s> ^name mea-bot2 ^operator <o> ^io.input-link <il>)
+   (<o> ^task-operator true ^name <n> ^action-handle <a> ^argument1 <arg>)
+   (<il> ^clock <c> ^health <h> ^energy <e> ^missiles <m> ^shield-status <sh> ^radar-status <rs> ^x <x> ^y <y> ^direction <d>)
+-->
+   (write (crlf) |T | <c> | h=| <h> | e=| <e> | m=| <m> | sh=| <sh> | rs=| <rs> | at | <x> |,| <y> | | <d> | op=| <n> |:| <a> | | <arg>)}
+sp {probe*focus (state <s> ^name mea-bot2 ^focus <f> ^operator.task-operator true ^io.input-link.clock <c>) --> (write | focus=| <f>)}
