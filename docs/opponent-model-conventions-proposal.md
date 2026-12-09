@@ -96,6 +96,15 @@ tank did nothing for whole turns.
 **O-10. Look-ahead reaches the real state through `^external-top-state`.** WITHDRAWN (JL, 9 Dec 2026): already
 L6-014 (Accepted). look-ahead-bot's first version broke L6-014; the lesson is to check generated rules against the spec.
 
+## Placement (JL, 9 Dec 2026)
+
+| Goes to | Conventions |
+|---|---|
+| Main World-Conventions (with the rows they extend) | O-01 and the L3-020 revision; O-02 first part (`^self` on every state, default `^world.self`); O-04; O-06; O-08; O-09 |
+| New "Multi-agent" sheet in World-Conventions-v6.xlsx, with its own section in the spec (like the Thor-specific sheet; one ID scheme) | O-02 second part (`^self`/`^other` in a model); O-03; O-05; O-07 |
+
+The multi-agent rows refer back to the main rows they depend on (O-01, O-02, O-04, O-06, O-08).
+
 ## Cross-check against the spec (World-Conventions-Spec-v8, 9 Dec 2026)
 
 | Proposal | Existing rows | Relation |
