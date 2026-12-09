@@ -1,9 +1,9 @@
-mea-bot: English input (DRAFT, 8 December 2026, for JL's review)
+mea-bot: English input (8 December 2026; thresholds accepted by JL)
 
 English statement of the first TankSoar tank generated from English. The world (what a tank senses
 and can do, and the rules of the game) is described in english/tanksoar-environment.md and is not
 repeated here. Conventions: docs/conventions.md (TS-nnn for every TankSoar agent, MB-nnn for this
-bot); decisions: docs/decisions.md. Every number marked [proposed] is a proposal for JL to change.
+bot); decisions: docs/decisions.md. Every number marked is a proposal for JL to change.
 
 The tank
 
@@ -17,9 +17,9 @@ What mea-bot keeps true (standing goals, in order of importance)
 mea-bot keeps these conditions true for as long as it runs. When several do not hold, it works on
 the first one in this list that does not hold.
   1. No missile is coming toward it.
-  2. Its health is at least 500. [proposed]
-  3. Its energy is at least 300. [proposed]
-  4. It has at least 3 missiles. [proposed]
+  2. Its health is at least 500.
+  3. Its energy is at least 300.
+  4. It has at least 3 missiles.
   5. It has found an enemy: another tank is on its radar.
   6. The enemy it has found is destroyed: the enemy is straight ahead in the centre of the radar
      and mea-bot fires at it.
@@ -59,10 +59,10 @@ In every turn: if it has nothing better to do, it waits.
 Settings (made in the same turn as its action)
 
   - Shields: on while a missile is coming toward it or an enemy is on its radar within 5 cells
-    [proposed]; off otherwise, and off whenever its energy is below 100 [proposed].
-  - Radar: on with range 8 [proposed] while its energy is at least 200 [proposed]; off below that.
+   ; off otherwise, and off whenever its energy is below 100.
+  - Radar: on with range 8 while its energy is at least 200; off below that.
   - Chargers are dangerous: when it is on a charger and an enemy is within 4 cells by smell
-    [proposed] or on its radar, it leaves the charger (moves to any open cell), whatever its health
+    or on its radar, it leaves the charger (moves to any open cell), whatever its health
     or energy.
 
 Output (the environment's command form; each action is its own command with one parameter)

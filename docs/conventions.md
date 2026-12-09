@@ -93,11 +93,11 @@ are L20). Values marked *(to set)* are for JL to choose.
 - **MB-001 Task.** One ongoing task (`^flags.run-mode ongoing`) whose desireds are standing (`^standing true`, L8-038);
   no look-ahead (TS-013); operators chosen by means-ends analysis: an operator is proposed for an
   unachieved desired it can help achieve (`^flags.mea-operator-selection true`).
-- **MB-002 Desireds** *(thresholds to set)*, in priority order:
+- **MB-002 Desireds** (thresholds accepted by JL, 8 Dec 2026), in priority order:
   1. not hit: no missile incoming (achieved by shields, by moving out of the line, or by leaving it);
-  2. health at least H;
-  3. energy at least E;
-  4. missiles at least M;
+  2. health at least 500;
+  3. energy at least 300;
+  4. missiles at least 3;
   5. an enemy found: an enemy tank is on the radar (JL, 8 Dec 2026: a desired to find an enemy);
   6. the enemy destroyed: the enemy found is in the centre column ahead and is fired at.
   When several are unachieved, the earlier one is pursued first (desired preferences).
@@ -108,11 +108,11 @@ are L20). Values marked *(to set)* are for JL to choose.
   or behind; for the desired to find an enemy: turn toward the sound, or toward the smell, and move
   forward if open (else turn) when neither tells a direction; turn or move to bring a found enemy
   into the centre column; wait (TS-005).
-- **MB-004 Settings** (TS-002) *(values to set)*: shields on while a missile is incoming or an enemy
-  is on the radar within D cells, off otherwise; radar on with range R while energy is above E2,
-  off below it.
+- **MB-004 Settings** (TS-002): shields on while a missile is incoming or an enemy is on the radar
+  within 5 cells, off otherwise and below 100 energy; radar on with range 8 while energy is at
+  least 200, off below it.
 - **MB-005 Chargers are dangerous with an enemy near.** Being hit or rammed on a charger is fatal:
-  mea-bot leaves a charger when smell distance is at most N or an enemy is on the radar *(N to set)*.
+  mea-bot leaves a charger when smell distance is at most 4 or an enemy is on the radar.
 - **MB-006 No route planning.** Without look-ahead, the step toward a charger is chosen greedily on
   the map (shorter Manhattan distance, not blocked, not a remembered obstacle); it can stall behind
   trees, in which case wander takes over. A route method (e.g. follow a wall) would have to be
