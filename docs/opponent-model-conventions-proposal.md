@@ -1,17 +1,20 @@
 # Proposed conventions: modelling other agents, and look-ahead in ongoing tasks
 
-Status: **proposed** (8 Dec 2026), for JL to accept, change or reject one at a time. Drawn from building
+Status: **under review** (proposed 8 Dec 2026; review started 9 Dec 2026), for JL to accept, change or reject one at a time. Drawn from building
 `agents/look-ahead-bot` (mea-bot3 with one-turn look-ahead in a fight, the opponent modelled by the bot's own rules).
 World-Conventions IDs will be given when accepted, as for the grid set (G-01 to G-12 became L7-033 to L7-044).
 
 ## A. Representing another agent's point of view
 
-**O-01. Perception through one place.**
-Proposed: an agent's rules read what it senses from `(<s> ^senses ...)`, never from `^io.input-link` directly. In the
-real state an elaboration sets `^senses` to the input-link.
-Why: with that one change, look-ahead-bot's 114 rules (mea-bot3's) decided for the enemy without any other edit. No cost
-in the real state.
-Question: the default for every agent, or only for agents that model others?
+**O-01. Only input interpretation reads the input.** ACCEPTED (JL, 9 Dec 2026), revised from the first proposal.
+Only input-interpretation rules read the input. They put what is sensed, the agent itself included, into the scene and
+world. Egocentric relations (blocked forward, an enemy on the left, a missile from behind) are elaborations computed
+from the world and the agent's point of view, never read from the input. A relation the world cannot support (for
+example sound, in a model) is absent; rules do not treat absent as "no".
+Extends L20-049, L3-092 and L1-021 (Thor-Soar, 30 Nov 2026) to every agent. No `^senses` layer (first proposal, rejected
+in favour of this). Impact: Thor-Soar already follows it; library, puzzle and Rosie agents unaffected; the TankSoar bots
+(mea-bot to look-ahead-bot) are to be converted; the generator writes input-interpretation rules apart from decision
+rules.
 
 **O-02. The agent and the other agents are world objects.**
 Proposed: each agent, the self included, is a typed object of the world (`^objects.<type>`, L7-029), and the state
