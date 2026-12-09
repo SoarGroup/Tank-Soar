@@ -36,10 +36,11 @@ egocentric relations come out from the other agent's point of view with no extra
 same form serves cooperating agents; "opponent" is only TankSoar's wording (look-ahead-bot: `opponent-reply`,
 `^opponent-model`, to be renamed).
 
-**O-04. Rules that act on the real world say so.**
-Proposed: rules that must act only in the real situation (settings, map recording, memory) test `^real true` and
-`-^agent-model`, not `^superstate nil`.
-Why: look-ahead-bot used `^superstate nil`; it worked, but the reason was implicit.
+**O-04. Rules for the real situation test `^real true`.** ACCEPTED (JL, 9 Dec 2026), revised from the first proposal.
+Rules that may act only on the real situation (settings, recording the map, memory, the external wait) test `^real true`
+(L7-004), never `^superstate nil`. The library gives a model of another agent (a substate of `other-agent-action`,
+O-03) `^real false` wherever it is created, as it does for evaluate-operator states, so `^real true` stays the one test.
+Library change (soar-base): do not copy `^real` into an `other-agent-action` substate; mark it `^real false`.
 
 **O-05. A model can always act, and never looks ahead itself.**
 Proposed: an opponent model has its own default action (a worst-preference wait), and every proposal in it is made
