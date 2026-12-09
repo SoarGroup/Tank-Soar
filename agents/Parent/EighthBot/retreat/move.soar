@@ -1,3 +1,5 @@
+### 9 Dec 2026: the fixed radar-power setting 13 removed here; elaborations/radar.soar sets the efficient setting, and
+### two radar-power commands in one turn are rejected by TankSoar.
 echo "\nLoading retreat/move.soar"
 
 sp {retreat*propose*move
@@ -12,6 +14,5 @@ sp {retreat*propose*move
    (<o> ^name move
         ^actions <a>)
    (<a> ^move.direction <ndir>
-        ^radar.switch on
-        ^radar-power.setting 13)
+        ^radar.switch on)
        }

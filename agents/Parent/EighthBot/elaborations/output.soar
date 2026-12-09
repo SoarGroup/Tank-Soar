@@ -18,3 +18,14 @@ sp {apply*operator*remove-command
    (<value> ^status complete)
 -->
    (<ol> ^<att> <value> -)}
+
+## Added 9 Dec 2026: TankSoar (Gridmap2D) marks a second command of the same kind in one turn with ^status error and
+## never removes it; remove those too, so they do not pile up on the output-link.
+sp {apply*operator*remove-command*error
+:o-support
+   (state <s> ^superstate nil
+              ^io.output-link <ol>)
+   (<ol> ^<att> <value>)
+   (<value> ^status error)
+-->
+   (<ol> ^<att> <value> -)}

@@ -28,7 +28,8 @@ sp {propose*shoot-and-duck*stage-three*wait
 sp {propose*shoot-and-duck*stage-three*slide-back
    (state <s> ^name attack*shoot-and-duck
               ^io.input-link <il>
-              ^status.manuever <man>)
+              ^status.manuever <man>
+              ^top-state.shield-commands.on <on>)
    (<man> ^action slide-back
           ^direction <dir>
           ^delay <del>)
@@ -39,7 +40,7 @@ sp {propose*shoot-and-duck*stage-three*slide-back
         ^actions <a>)
    (<a> ^move.direction <dir>
         ^fire.weapon missile
-        ^shields.switch on)  ## may be moving into fire
+        ^shields <on>)  ## may be moving into fire
 #                        (write (crlf) |slide-back-shields-on|)
 }
 

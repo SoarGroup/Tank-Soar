@@ -1,3 +1,5 @@
+### 9 Dec 2026: the fixed radar-power setting 13 removed here; elaborations/radar.soar sets the efficient setting, and
+### two radar-power commands in one turn are rejected by TankSoar.
 echo "\nLoading explore/turn.soar "
 
 ################################
@@ -25,8 +27,7 @@ sp {explore*propose*turn*not-blocked
    (<o> ^name turn 
         ^actions <a>)
    (<a> ^rotate.direction <dirA>
-        ^radar.switch on
-        ^radar-power.setting 13)}
+        ^radar.switch on)}
 
 
 ## turn towards least visited direction if blocked in front
@@ -48,8 +49,7 @@ sp {explore*propose*turn*blocked-side
    (<o> ^name turn 
         ^actions <a>)
    (<a> ^rotate.direction <dirA>
-        ^radar.switch on
-        ^radar-power.setting 13)}
+        ^radar.switch on)}
 
 
 
@@ -73,8 +73,7 @@ sp {explore*propose*turn*blocked-front
    (<o> ^name turn 
         ^actions <a>)
    (<a> ^rotate.direction <dirA>
-        ^radar.switch on
-        ^radar-power.setting 13)}
+        ^radar.switch on)}
 
 
 ## turn if blocked forward and to one side
@@ -89,8 +88,7 @@ sp {explore*propose*turn*blocked-front-side
    (<o> ^name turn 
         ^actions <a>)
    (<a> ^rotate.direction <dir>
-        ^radar.switch on
-        ^radar-power.setting 13)}
+        ^radar.switch on)}
 
 
 

@@ -2,11 +2,12 @@ echo "\nLoading attack/elaborations"
 
 
 ### TURN RADAR ON WHEN ATTACKING
+### 9 Dec 2026: fixed to ^radar.switch on; it was ^actions.radar.switch on, but <a> is already the actions.
 sp {elaborate*radar*attack-on
    (state <s> ^name attack
               ^operator.actions <a>)
 -->
-   (<a> ^actions.radar.switch on)
+   (<a> ^radar.switch on)
 }
 
 
