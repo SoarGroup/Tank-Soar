@@ -96,6 +96,17 @@ tank did nothing for whole turns.
 **O-10. Look-ahead reaches the real state through `^external-top-state`.** WITHDRAWN (JL, 9 Dec 2026): already
 L6-014 (Accepted). look-ahead-bot's first version broke L6-014; the lesson is to check generated rules against the spec.
 
+## Cross-check against the spec (World-Conventions-Spec-v8, 9 Dec 2026)
+
+| Proposal | Existing rows | Relation |
+|---|---|---|
+| O-01 | L20-049, L3-092, L1-021, L0-112, L7-042 | Extends them to every agent. **L3-020** ("copy input values, or the whole ^io, onto a substate") conflicts in part: under O-01 a substate reads the world, not copied input. To decide. |
+| O-02 | L7-002, L7-015, L20-005 | Builds on the library's `^world.self`. |
+| O-04 | L7-004 | Uses it; adds `^real false` for models of other agents. |
+| O-08 | L14-008, L14-032 | Uses them (`^better` on the desireds, `^numeric-value` on the evaluation state); adds that tasks with standing desireds must define a value. |
+| O-09 | L6-009 | The budget is agent-world's `max-nil-output-cycles 100`; raising it is a task override. |
+| O-10 | L6-014 | Duplicate; withdrawn. |
+
 ## C. Possible library support
 
 - A standard hook in selection-world for an "other agent's reply" step (O-03, O-05, O-07).
