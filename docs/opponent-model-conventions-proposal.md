@@ -52,10 +52,14 @@ Why: without a default action a model with nothing to do fell into a loop of nes
 without indifference a tie in the model would start a look-ahead within the look-ahead.
 Possible later extension (not part of the convention): models that look ahead themselves, with a depth limit.
 
-**O-06. Assumptions are stated where they are used.**
-Proposed: what the agent cannot sense about another agent is written as an assumption in the English and marked on
-the world object (for example `^assumed facing`), so it can be reviewed and later replaced by what was last observed.
-Why: look-ahead-bot assumes the enemy faces it, has 5 missiles and 600 energy; these are in its English only.
+**O-06. Assumptions are stated and marked.** ACCEPTED (JL, 9 Dec 2026), revised from the first proposal.
+(1) Every value the agent assumes about an object it cannot fully sense is written in the English as an assumption, with
+the reason. (2) An assumed attribute is marked on the object by name, e.g. `(<tank> ^facing west ^assumed facing
+^assumed missiles)`; rules that care can tell assumed from sensed, others read the value as usual. (3) When the attribute
+is sensed, the sensed value replaces the assumed one and the mark is removed; a value seen earlier but not now is
+remembered, not assumed, and is not marked. (4) The mark is copied into look-ahead with the object.
+Thor-Soar: the placeholder properties of `thor-soar*apply*assume-successful-grounding*placeholder-properties` (L13) use
+the same mark (one rule to change).
 
 ## B. Look-ahead in an ongoing, real-time task
 
