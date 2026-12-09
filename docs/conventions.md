@@ -62,7 +62,7 @@ are L20). Values marked *(to set)* are for JL to choose.
   never radar identifiers (radar cells are rebuilt with new identifiers on every move or turn).
   `^clock` and `^random` are tested only where a rule needs them.
 - **TS-010 The map (decisions 2 and 8; structure accepted by JL, 8 Dec 2026).** The map is a full
-  14 x 14 grid created when the agent starts: `(<world> ^map <m>)`, `(<m> ^cell <c> ...)`, one cell
+  14 x 14 grid created when the agent starts: `(<world> ^map <m>)`, `(<m> ^cell <c> ...)`, map and cells marked `^perceived true` (grid convention G-08), one cell
   per map square, `(<c> ^x 1-14 ^y 1-14 ^content <k>)` with `<k>` one of unknown, open, obstacle,
   energy-charger, health-charger. Each cell has fixed neighbour links `^north ^east ^south ^west`
   (made once, marked static, L7-028); edge cells have no link off the map. A cell's `^content` is

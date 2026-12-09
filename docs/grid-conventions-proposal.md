@@ -90,7 +90,7 @@ yet, but:
 
 **Without look-ahead**
 
-- **G-07 Cells may hold changing information.**
+- **G-07 Cells may hold changing information (world state changed by operators).**
   - In a task with no look-ahead, nothing is copied. Cells may hold attributes that change
     (`^content`, `^visited`, `^last-seen`), written by operator applications or by rules that fire with
     an operator (TS-002), and the links may still be direct (G-03).
@@ -100,17 +100,20 @@ yet, but:
 
 **Knowledge built from perception**
 
-- **G-08 A map built from perception is memory, not world.**
-  - A map that an agent builds from what it senses (TankSoar's map of terrain seen by radar) is kept
-    on the top state, `(<top> ^map <m>)`, not on `^world`. It changes only in the real state, by
-    perception rules, and never by an operator.
-  - Look-ahead states read it through `^top-state.map` and never copy it, so with or without
-    look-ahead its cells may hold `^content` (unknown until seen) and direct links.
-  - The world holds only what operators change (in TankSoar, the tank's own cell, facing and
-    resources), each pointing at map cells by identifier (safe by fact 1, since the map is never
-    copied).
-  - In mea-bot, this moves `^world.map` to the top state. Today it makes no difference, because
-    mea-bot does no look-ahead.
+- **G-08 A map built from perception is part of the world, marked perceived (JL, 8 Dec 2026).**
+  - A map that an agent builds from what it senses (TankSoar's map of terrain seen by radar) stays in
+    the world, `(<w> ^map <m>)`: conceptually it is the agent's knowledge of the world.
+  - The map and its cells are marked `^perceived true`. Such an object is changed only by perception
+    rules in the real state, never by an operator, and a look-ahead copy treats it as it treats a
+    `^static true` object (L7-028): the copy holds the same identifier, and the copy map maps it to
+    itself. Its direct links (G-03) therefore stay correct in every copy, and nothing of the map is
+    copied.
+  - A look-ahead sees the map as currently known. A perception rule that changes a cell while a
+    look-ahead is under way changes it for that look-ahead too, which is what the look-ahead should
+    use.
+  - Needs a library change before any task with look-ahead uses it: selection-world's world copy must
+    share `^perceived true` objects as it shares static ones. mea-bot does no look-ahead, so for now
+    the mark only records the convention.
 - **G-09 Unknown and revision.**
   - A remembered cell's content starts as `unknown`. It is set when first sensed, and revised only for
     a property the task says can change (G-06).
@@ -139,7 +142,8 @@ yet, but:
 | Task | Change |
 |---|---|
 | eight-puzzle, fifteen-puzzle, Rosie grid puzzles | None: they already follow G-02 and G-05 with undirected shared adjacency; G-01's coordinates and G-04's hints would be checked. |
-| mea-bot | G-08: move the map from `^world.map` to the top state. |
+| mea-bot | G-08: mark the map and its cells `^perceived true` (done 8 Dec 2026); the map stays in `^world`. |
+| selection-world | G-08: the look-ahead world copy shares `^perceived true` objects like static ones (needed only when a task with a perceived map uses look-ahead). |
 | TankSoar conventions | TS-007, TS-008 and TS-010 would cite G-10, G-08 and G-03. |
 | Generators | Choose G-05 or G-07 from whether the task has look-ahead (the test of L7-022); write G-03 links or the shared `adjacent` relation; write G-04 hints. |
 | World-Conventions | G-01 to G-12 as rows of a new group (e.g. "L7 World: grids"), citing L7-017 to L7-028 and L14-026. |
