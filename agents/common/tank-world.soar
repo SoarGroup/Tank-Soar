@@ -141,11 +141,16 @@ sp {tank-world*elaborate*self*default
 }
 
 ## Look-ahead (interim, until the library copies the world's ^self in full, Soar - To-do row 73): the copy of the
-## world's ^self gets every constant attribute of the original (the library copies only ^mobile, L20-005).
+## world's ^self gets every constant attribute of the original (the library copies only ^mobile, L20-005), except the
+## percepts of the real turn, which say nothing about an imagined one (its view is computed from the world instead).
+## The copy is o-supported, so that internal actions can change it (an i-supported copy kept the old value beside the
+## new one).
 sp {tank-world*elaborate*look-ahead*copy-self
+   :o-support
    (state <s> ^world <w>)
    (<w> ^duplicate-of.self <old> ^self <new>)
-   (<old> ^{ <> mobile <a> } <v>)
+   (<old> ^{ << type x y direction health energy missiles shields radar radar-setting energy-charger health-charger
+               hits collisions turns-done >> <a> } <v>)
 -->
    (<new> ^<a> <v>)
 }
