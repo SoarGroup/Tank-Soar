@@ -82,11 +82,14 @@ what matters most in TankSoar, hits).
 Why: standing desireds never succeed or fail, so look-ahead has nothing else to compare. look-ahead-bot: 10 per hit
 made, -10 per hit taken, +/-3 for lines of fire, -2 per collision.
 
-**O-09. Look-ahead fits the decision budget of a turn.**
-Proposed: for an agent in an environment that waits a fixed number of decisions for output (TankSoar: 100), the number
-of candidates times the decisions per evaluation stays within that budget; the task's English states it.
-Why: look-ahead-bot uses about 60 (8 candidates x 7). A second turn of look-ahead would not fit without fewer
-candidates.
+**O-09. Look-ahead fits the decision budget of a turn.** ACCEPTED (JL, 9 Dec 2026), revised from the first proposal.
+(1) The English of a task that looks ahead in an ongoing environment states the decision budget per environment step
+(TankSoar: Soar's `max-nil-output-cycles`, 100) and whether it can be raised (yes in a simulation that waits for its
+agents; no in real time). (2) The look-ahead is designed to fit: candidates x decisions per evaluation, plus the other
+agent's prediction (once per turn under O-07). (3) Test runs check that no look-ahead was cut off (the library writes
+"no longer the tied item" when a tied candidate is removed before its evaluation finishes).
+Why: look-ahead-bot uses about 60 decisions (8 x 7); in its first version evaluations hung, the input changed, and the
+tank did nothing for whole turns.
 
 **O-10. Look-ahead reaches the real state through `^external-top-state`.**
 Proposed: rules in look-ahead states read the real state through `^external-top-state`; this goes with L10-017 as a
