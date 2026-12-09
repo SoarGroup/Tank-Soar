@@ -63,11 +63,15 @@ the same mark (one rule to change).
 
 ## B. Look-ahead in an ongoing, real-time task
 
-**O-07. The world model says who moves when.**
-Proposed: a task's world model declares whether agents act simultaneously or in turn. With simultaneous turns the
-other agent decides on the world as it was before the agent's own move.
-Why: in look-ahead-bot the enemy replied after the tank's move, so the model never predicted both tanks entering one
-cell: 6 collisions a game against obscure-bot (mea-bot3: 0.3).
+**O-07. The world model says who moves when.** ACCEPTED (JL, 9 Dec 2026), revised from the first proposal.
+(1) A task's world model declares whether agents act simultaneously (TankSoar) or in turn (board games, dialogue).
+(2) Simultaneous: the other agent's action is predicted from the world as it was before the agent's own action, and both
+are applied together; clashes are resolved by the task's action model following the environment's rules (both entering
+one cell is a collision; both missiles fly). One turn ahead the prediction does not depend on the candidate, so it can
+be made once per turn (look-ahead-bot: 1 model run instead of 8). (3) In turn: the other agent's action is predicted
+from the world after the agent's action.
+Why: look-ahead-bot predicted the enemy's reply after its own move, so it never predicted both tanks entering one cell:
+6 collisions a game against obscure-bot (mea-bot3: 0.3). look-ahead-bot is to be changed to simultaneous.
 
 **O-08. Standing desireds are evaluated with numbers.**
 Proposed: a task with standing desireds (L8-038) that uses look-ahead gives each outcome a `^numeric-value` and sets
