@@ -1,6 +1,6 @@
 # Proposed conventions: modelling other agents, and look-ahead in ongoing tasks
 
-Status: **reviewed** 9 Dec 2026 (proposed 8 Dec 2026): O-01 to O-09 accepted (revised), O-10 withdrawn, L3-020 to be revised, for JL to accept, change or reject one at a time. Drawn from building
+Status: **reviewed and entered** 9 Dec 2026 (proposed 8 Dec 2026): O-01 to O-09 accepted (revised), O-10 withdrawn, L3-020 revised. World-Conventions IDs: O-01 L7-045; O-02 L7-046 and L22-001; O-03 L22-002; O-04 L7-047 (reconciled with L6-015) and L22-002; O-05 L22-003; O-06 L7-048; O-07 L22-004; O-08 L14-076; O-09 L15-029; new level L22 Multi-agent (sheet Multi-agent), for JL to accept, change or reject one at a time. Drawn from building
 `agents/look-ahead-bot` (mea-bot3 with one-turn look-ahead in a fight, the opponent modelled by the bot's own rules).
 World-Conventions IDs will be given when accepted, as for the grid set (G-01 to G-12 became L7-033 to L7-044).
 
