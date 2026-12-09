@@ -16,11 +16,15 @@ in favour of this). Impact: Thor-Soar already follows it; library, puzzle and Ro
 (mea-bot to look-ahead-bot) are to be converted; the generator writes input-interpretation rules apart from decision
 rules.
 
-**O-02. The agent and the other agents are world objects.**
-Proposed: each agent, the self included, is a typed object of the world (`^objects.<type>`, L7-029), and the state
-names the point of view with `^self-<type>` and `^other-<type>` (look-ahead-bot: `^self-tank`, `^other-tank`).
-Internal application rules (L10-007) act on `^self-<type>`, so one set of action rules serves every point of view.
-Why: look-ahead-bot's move, turn and fire rules serve both the tank and its modelled enemy.
+**O-02. The point of view: `^self` and `^other`.** ACCEPTED (JL, 9 Dec 2026), revised from the first proposal.
+The agent is an object in the scene and world (the tank in TankSoar; the robot with its pose in Thor). Each state names
+its point of view with `^self <object>`, and `^other <object>` for each other agent it models. Egocentric elaborations
+(O-01) and internal application rules (L10-007) act on `^self`, so one set of rules serves every point of view. In the
+real state `^self` is the agent's own object; in a model of another agent, that agent's object.
+Impact: Thor-Soar adds one rule pointing `^self` at `^scene.self` (its 15 rules reading `^scene.self.pose` may stay);
+to check on the PC: whether Thor's look-ahead moves the agent's pose in its world copy (then `^self` points at the copy
+in look-ahead states). TankSoar bots: `^self-tank`/`^other-tank` become `^self`/`^other`. Agents without a body: not
+applicable.
 
 **O-03. An opponent model is a substate.**
 Proposed: the other agent's reply is an operator (look-ahead-bot: `opponent-reply`) whose operator-no-change substate
